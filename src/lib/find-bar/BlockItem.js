@@ -24,6 +24,12 @@ export default class BlockItem {
          * @type {?string}
          */
         this.variableName = null;
+        /**
+         * The id of the target this entry was collected from. Null for entries
+         * that predate the field; navigation then assumes the current target.
+         * @type {?string}
+         */
+        this.targetId = null;
     }
 
     /**
