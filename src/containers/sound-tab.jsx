@@ -16,7 +16,6 @@ import searchIcon from '../components/action-menu/icon--search.svg';
 import RecordModal from './record-modal.jsx';
 
 import SoundEditor from './sound-editor.jsx';
-import SoundLibrary from './sound-library.jsx';
 import SoundEditorNotSupported from '../components/tw-sound-editor-not-supported/sound-editor-not-supported.jsx';
 
 import {getSoundLibrary} from '../lib/libraries/tw-async-libraries';
@@ -25,11 +24,11 @@ import errorBoundaryHOC from '../lib/components/error-boundary-hoc.jsx';
 import DragConstants from '../lib/constants/drag-constants';
 import downloadBlob from '../lib/utils/download-blob';
 import SharedAudioContext from '../lib/audio/shared-audio-context.js';
+import soundThumbnail from '../lib/audio/sound-thumbnail.js';
 
 import {connect} from 'react-redux';
 
 import {
-    closeSoundLibrary,
     openSoundLibrary,
     openSoundRecorder
 } from '../reducers/modals';
@@ -218,9 +217,13 @@ class SoundTab extends React.Component {
 
         const sprite = vm.editingTarget.sprite;
 
-        const sounds = sprite.sounds ? sprite.sounds.map(sound => (
+        const thumbnailColor = getComputedStyle(document.documentElement)
+            .getPropertyValue('--looks-secondary')
+            .trim() || '#855cd6';
+        const sounds = sprite.sounds ? sprite.sounds.map((sound, index) => (
             {
-                url: isRtl ? soundIconRtl : soundIcon,
+                url: soundThumbnail(sound.assetId, isSupported ? vm.getSoundBuffer(index) : null, thumbnailColor) ||
+                    (isRtl ? soundIconRtl : soundIcon),
                 name: sound.name,
                 details: (sound.sampleCount / sound.rate).toFixed(2),
                 dragPayload: sound
@@ -293,6 +296,7 @@ SoundTab.propTypes = {
     onNewSoundFromRecordingClick: PropTypes.func.isRequired,
     onShowImporting: PropTypes.func.isRequired,
     soundRecorderVisible: PropTypes.bool,
+    theme: PropTypes.object, // eslint-disable-line react/forbid-prop-types, react/no-unused-prop-types
     sprites: PropTypes.shape({
         id: PropTypes.shape({
             sounds: PropTypes.arrayOf(PropTypes.shape({
@@ -313,7 +317,8 @@ const mapStateToProps = state => ({
     isRtl: state.locales.isRtl,
     sprites: state.scratchGui.targets.sprites,
     stage: state.scratchGui.targets.stage,
-    soundRecorderVisible: state.scratchGui.modals.soundRecorder
+    soundRecorderVisible: state.scratchGui.modals.soundRecorder,
+    theme: state.scratchGui.theme ? state.scratchGui.theme.theme : null
 });
 
 const mapDispatchToProps = dispatch => ({

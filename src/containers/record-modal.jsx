@@ -10,6 +10,7 @@ import RecordModalComponent from '../components/record-modal/record-modal.jsx';
 import {
     closeSoundRecorder
 } from '../reducers/modals';
+import {showStandardAlert} from '../reducers/alerts';
 
 class RecordModal extends React.Component {
     constructor (props) {
@@ -22,7 +23,6 @@ class RecordModal extends React.Component {
             'handleBack',
             'handleSubmit',
             'handleCancel',
-            'handleSetPlayhead',
             'handleSetTrimStart',
             'handleSetTrimEnd'
         ]);
@@ -30,28 +30,34 @@ class RecordModal extends React.Component {
         this.state = {
             samples: null,
             encoding: false,
-            levels: null,
-            playhead: null,
             playing: false,
             recording: false,
             sampleRate: null,
             trimStart: 0,
             trimEnd: 1
         };
+        this._isMounted = false;
+        this.submitPromise = null;
+    }
+    componentDidMount () {
+        this._isMounted = true;
+    }
+    componentWillUnmount () {
+        this._isMounted = false;
     }
     handleRecord () {
         this.setState({recording: true});
     }
     handleStopRecording (samples, sampleRate, levels, trimStart, trimEnd) {
         if (samples.length > 0) {
-            this.setState({samples, sampleRate, levels, trimStart, trimEnd, recording: false});
+            this.setState({samples, sampleRate, trimStart, trimEnd, recording: false});
         }
     }
     handlePlay () {
         this.setState({playing: true});
     }
     handleStopPlaying () {
-        this.setState({playing: false, playhead: null});
+        this.setState({playing: false});
     }
     handleBack () {
         this.setState({playing: false, samples: null});
@@ -62,32 +68,45 @@ class RecordModal extends React.Component {
     handleSetTrimStart (trimStart) {
         this.setState({trimStart});
     }
-    handleSetPlayhead (playhead) {
-        this.setState({playhead});
-    }
     handleSubmit () {
-        this.setState({encoding: true}, () => {
-            const sampleCount = this.state.samples.length;
-            const startIndex = Math.floor(this.state.trimStart * sampleCount);
-            const endIndex = Math.floor(this.state.trimEnd * sampleCount);
-            const clippedSamples = this.state.samples.slice(startIndex, endIndex);
+        if (this.submitPromise) return this.submitPromise;
+        const targetId = this.props.vm.editingTarget && this.props.vm.editingTarget.id;
+        this.submitPromise = new Promise(resolve => {
+            this.setState({encoding: true}, () => {
+                const sampleCount = this.state.samples.length;
+                const startIndex = Math.floor(this.state.trimStart * sampleCount);
+                const endIndex = Math.floor(this.state.trimEnd * sampleCount);
+                const clippedSamples = this.state.samples.slice(startIndex, endIndex);
 
-            encodeAndAddSoundToVM(this.props.vm, clippedSamples, this.state.sampleRate, 'recording1',
-                () => {
-                    this.props.onClose();
-                    this.props.onNewSound();
-                });
+                encodeAndAddSoundToVM(this.props.vm, clippedSamples, this.state.sampleRate, 'recording1',
+                    () => {
+                        if (this._isMounted) {
+                            this.props.onClose();
+                            if (this.props.onNewSound) this.props.onNewSound(targetId);
+                        }
+                        resolve(true);
+                    }, targetId)
+                    .catch(() => {
+                        if (this._isMounted) {
+                            this.setState({encoding: false});
+                            this.props.onShowImportError();
+                        }
+                        resolve(false);
+                    });
+            });
+        }).finally(() => {
+            this.submitPromise = null;
         });
+        return this.submitPromise;
     }
     handleCancel () {
+        if (this.state.encoding) return;
         this.props.onClose();
     }
     render () {
         return (
             <RecordModalComponent
                 encoding={this.state.encoding}
-                levels={this.state.levels}
-                playhead={this.state.playhead}
                 playing={this.state.playing}
                 recording={this.state.recording}
                 sampleRate={this.state.sampleRate}
@@ -98,7 +117,6 @@ class RecordModal extends React.Component {
                 onCancel={this.handleCancel}
                 onPlay={this.handlePlay}
                 onRecord={this.handleRecord}
-                onSetPlayhead={this.handleSetPlayhead}
                 onSetTrimEnd={this.handleSetTrimEnd}
                 onSetTrimStart={this.handleSetTrimStart}
                 onStopPlaying={this.handleStopPlaying}
@@ -112,6 +130,7 @@ class RecordModal extends React.Component {
 RecordModal.propTypes = {
     onClose: PropTypes.func,
     onNewSound: PropTypes.func,
+    onShowImportError: PropTypes.func.isRequired,
     vm: PropTypes.instanceOf(VM)
 };
 
@@ -122,10 +141,13 @@ const mapStateToProps = state => ({
 const mapDispatchToProps = dispatch => ({
     onClose: () => {
         dispatch(closeSoundRecorder());
-    }
+    },
+    onShowImportError: () => dispatch(showStandardAlert('assetImportError'))
 });
 
 export default connect(
     mapStateToProps,
     mapDispatchToProps
 )(RecordModal);
+
+export {RecordModal};

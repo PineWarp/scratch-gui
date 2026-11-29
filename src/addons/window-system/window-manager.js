@@ -24,6 +24,21 @@ const css = `
   scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
 }
 
+/* Dragging keeps the window's appearance untouched: the movement is fully
+   composited (see _startDragAnimations), so no per-frame style work runs and
+   the frosted glass stays exactly as it is (same blur radius, same tint).
+   The only extras are non-visual: promote the window to its own layer and
+   stop hit-testing the big content tree, so hover states do not restyle
+   hundreds of cards while the cursor sweeps across them. */
+body .addon-window.mw-window-dragging {
+  will-change: transform;
+}
+
+body .addon-window.mw-window-dragging .addon-window-content,
+body .addon-window.mw-window-dragging .addon-window-content * {
+  pointer-events: none !important;
+}
+
 .addon-window-content::-webkit-scrollbar {
   width: 12px;
   height: 12px;
@@ -224,6 +239,8 @@ class AddonWindow {
         this.onMove = options.onMove || (() => {});
         
         this._animTimer = null; // Track pending animation timeout
+        this._openRaf1 = null; // First RAF of the deferred open animation
+        this._openRaf2 = null; // Second RAF that actually starts the transition
         this.element = null;
         this.headerElement = null;
         this.contentElement = null;
@@ -263,7 +280,6 @@ class AddonWindow {
             display: none;
             flex-direction: column;
             overflow: hidden;
-            transition: none !important;
         `;
 
         this.element.addEventListener('pointerdown', () => this.bringToFront());
@@ -486,6 +502,15 @@ class AddonWindow {
                 y: e.clientY - currentY
             };
 
+            // Drag with a compositor-only transform instead of left/top, so a
+            // big window (library grids) is just moved, not re-painted.
+            this._dragStartX = currentX;
+            this._dragStartY = currentY;
+            this.element.style.transition = 'none';
+            this.element.style.transform = '';
+            this._startDragAnimations();
+            this.element.classList.add('mw-window-dragging');
+
             try {
                 this.headerElement.setPointerCapture(e.pointerId);
             } catch (err) {
@@ -500,6 +525,68 @@ class AddonWindow {
         });
     }
     
+    // Moving by rewriting inline styles invalidates the style of the whole
+    // window subtree. For a library window (hundreds of cards) that costs
+    // 8-25ms per frame, so the window keeps lagging behind the cursor even
+    // when it is composited. Instead we drive two paused additive animations
+    // (x and y) and only move their currentTime: the compositor does the rest
+    // and no style recalculation happens per frame.
+    _startDragAnimations () {
+        this._cancelDragAnimations();
+        this._dragAnimMax = 10000;
+        try {
+            const max = this._dragAnimMax;
+            const ax = this.element.animate(
+                [
+                    {transform: `translate3d(${-max}px, 0px, 0px)`},
+                    {transform: `translate3d(${max}px, 0px, 0px)`}
+                ],
+                {duration: max * 2, fill: 'both', easing: 'linear'}
+            );
+            const ay = this.element.animate(
+                [
+                    {transform: `translate3d(0px, ${-max}px, 0px)`},
+                    {transform: `translate3d(0px, ${max}px, 0px)`}
+                ],
+                {duration: max * 2, fill: 'both', easing: 'linear'}
+            );
+            ay.effect.composite = 'add';
+            if (ay.effect.composite !== 'add') {
+                ax.cancel();
+                ay.cancel();
+                return;
+            }
+            ax.pause();
+            ay.pause();
+            ax.currentTime = max;
+            ay.currentTime = max;
+            this._dragAnims = {ax, ay};
+        } catch (err) {
+            this._cancelDragAnimations();
+        }
+    }
+
+    _setDragOffset (dx, dy) {
+        if (this._dragAnims) {
+            const max = this._dragAnimMax;
+            this._dragAnims.ax.currentTime = max + dx;
+            this._dragAnims.ay.currentTime = max + dy;
+        } else {
+            this.element.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        }
+    }
+
+    _cancelDragAnimations () {
+        if (!this._dragAnims) return;
+        try {
+            this._dragAnims.ax.cancel();
+            this._dragAnims.ay.cancel();
+        } catch (err) {
+            // element already gone
+        }
+        this._dragAnims = null;
+    }
+
     handleDrag = e => {
         if (!this.isDragging) return;
         if (this.dragPointerId !== null && e.pointerId !== this.dragPointerId) return;
@@ -527,8 +614,7 @@ class AddonWindow {
                     this._pendingDragPos = null;
                     this.x = pos.x;
                     this.y = pos.y;
-                    this.element.style.left = `${pos.x}px`;
-                    this.element.style.top = `${pos.y}px`;
+                    this._setDragOffset(pos.x - this._dragStartX, pos.y - this._dragStartY);
                     this.onMove(pos.x, pos.y);
                 }
             });
@@ -549,9 +635,15 @@ class AddonWindow {
             this._pendingDragPos = null;
             this.x = pos.x;
             this.y = pos.y;
-            this.element.style.left = `${pos.x}px`;
-            this.element.style.top = `${pos.y}px`;
             this.onMove(pos.x, pos.y);
+        }
+        // Commit the transform back into left/top, then restore the blurred look.
+        if (this.element) {
+            this.element.style.left = `${this.x}px`;
+            this.element.style.top = `${this.y}px`;
+            this._cancelDragAnimations();
+            this.element.style.transform = '';
+            this.element.classList.remove('mw-window-dragging');
         }
         if (this.dragPointerId !== null) {
             try {
@@ -830,13 +922,66 @@ class AddonWindow {
         this.element.style.zIndex = this.zIndex;
     }
     
-    show () {
-        // Cancel any pending animation timer
-        if (this._animTimer) {
-            clearTimeout(this._animTimer);
-            this._animTimer = null;
+    /**
+     * Cancel a deferred open animation that has not started its transition yet.
+     * Without this, a window hidden/destroyed within the first two frames would
+     * still get its opacity set to 1 by the pending frame callback.
+     */
+    _cancelOpenAnimation () {
+        if (this._openRaf1) {
+            window.cancelAnimationFrame(this._openRaf1);
+            this._openRaf1 = null;
         }
+        if (this._openRaf2) {
+            window.cancelAnimationFrame(this._openRaf2);
+            this._openRaf2 = null;
+        }
+    }
 
+    /**
+     * Start the open (fade + scale) animation.
+     *
+     * The transition is deliberately started from the second animation frame:
+     * an element that was `display: none` cannot start a CSS transition in the
+     * very frame it first becomes rendered, which is why the previous
+     * reflow-based implementation silently skipped the animation. Letting the
+     * browser paint the initial (opacity 0) state for one frame first makes the
+     * transition reliable.
+     */
+    _startOpenAnimation () {
+        this._cancelOpenAnimation();
+
+        const element = this.element;
+        element.style.willChange = 'transform, opacity';
+        element.style.transition = 'none';
+        element.style.opacity = '0';
+        element.style.transform = 'scale(0.92)';
+
+        this._openRaf1 = window.requestAnimationFrame(() => {
+            this._openRaf1 = null;
+            this._openRaf2 = window.requestAnimationFrame(() => {
+                this._openRaf2 = null;
+                // The window may have been hidden or destroyed while waiting
+                // for the animation to start.
+                if (!this.element || this.isDestroying || !this.isVisible) {
+                    return;
+                }
+                element.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
+                element.style.opacity = '1';
+                element.style.transform = 'scale(1)';
+
+                this._animTimer = setTimeout(() => {
+                    this._animTimer = null;
+                    if (this.element && this.element.style) {
+                        this.element.style.transition = 'none';
+                        this.element.style.willChange = '';
+                    }
+                }, 220);
+            });
+        });
+    }
+
+    show () {
         activeWindows.set(this.id, this);
         const wasVisible = this.isVisible;
         this.isVisible = true;
@@ -847,7 +992,7 @@ class AddonWindow {
 
         // A show() while the window is maximized can happen after the
         // maximize/restore animation was interrupted (its _animTimer was
-        // cleared above). End any residual transform and re-assert the
+        // cleared below). End any residual transform and re-assert the
         // maximized layout so the window still fills the whole screen.
         if (this.isMaximized) {
             this._finishMaximizeRestoreAnimation();
@@ -863,32 +1008,25 @@ class AddonWindow {
             this.element.style.height = '100vh';
         }
 
-        if (!wasVisible) {
-            this.bringToFront();
-            if (WindowManager.getAnimationsEnabled()) {
-                // Set initial hidden state. Only transform + opacity are animated,
-                // which are compositor-friendly and do not trigger layout on old devices.
-                this.element.style.willChange = 'transform, opacity';
-                this.element.style.opacity = '0';
-                this.element.style.transform = 'scale(0.92)';
-                this.element.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
+        if (wasVisible) {
+            // Repeated show() calls (WindowedModal calls it on every update)
+            // must not restart or interrupt the open animation, nor clear its
+            // cleanup timer.
+            return this;
+        }
 
-                // Force browser to apply initial state before animating
-                // eslint-disable-next-line no-unused-expressions
-                this.element.offsetHeight;
+        // Becoming visible: cancel a pending hide/close cleanup timer.
+        if (this._animTimer) {
+            clearTimeout(this._animTimer);
+            this._animTimer = null;
+        }
 
-                // Kick off the animation
-                this.element.style.opacity = '1';
-                this.element.style.transform = 'scale(1)';
+        this.bringToFront();
 
-                this._animTimer = setTimeout(() => {
-                    this._animTimer = null;
-                    if (this.element && this.element.style) {
-                        this.element.style.transition = 'none';
-                        this.element.style.willChange = '';
-                    }
-                }, 220);
-            }
+        if (WindowManager.getAnimationsEnabled()) {
+            // 打开动画（opacity + scale）期间保持真实毛玻璃，不再临时把
+            // backdrop blur 换成纯色玻璃底（视觉优先，见 bl-frosted-glass.js）。
+            this._startOpenAnimation();
         }
         return this;
     }
@@ -907,6 +1045,9 @@ class AddonWindow {
             clearTimeout(this._animTimer);
             this._animTimer = null;
         }
+        // A hide() right after show() must not let the deferred open animation
+        // re-show the window.
+        this._cancelOpenAnimation();
 
         if (!this.isVisible) {
             this.element.style.display = 'none';
@@ -928,7 +1069,8 @@ class AddonWindow {
         this.element.style.transition = 'none';
         // eslint-disable-next-line no-unused-expressions
         this.element.offsetHeight;
-        // Now set the animated transition (transform + opacity only, compositor-friendly)
+        // Now set the animated transition (transform + opacity only, compositor-friendly).
+        // Keep the real backdrop blur during the scale animation too.
         this.element.style.willChange = 'transform, opacity';
         this.element.style.transition = 'opacity 0.18s ease-in, transform 0.18s ease-in';
         // eslint-disable-next-line no-unused-expressions
@@ -963,6 +1105,8 @@ class AddonWindow {
             clearTimeout(this._animTimer);
             this._animTimer = null;
         }
+        // Cancel a deferred open animation (the window is about to be removed).
+        this._cancelOpenAnimation();
 
         // Cancel any pending drag/resize RAF
         if (this._dragRaf) {
@@ -982,6 +1126,15 @@ class AddonWindow {
         // callback is already invoked here, so it must NOT be invoked again
         // after the closing animation.
         if (callOnClose && this.onClose() === false) {
+            // Destroy was vetoed: the element stays on screen, so finish an
+            // interrupted open animation, otherwise the window could stay
+            // invisible at opacity 0.
+            if (this.isVisible) {
+                this.element.style.opacity = '1';
+                this.element.style.transform = '';
+                this.element.style.willChange = '';
+                this.element.style.transition = 'none';
+            }
             return this;
         }
 
@@ -1003,6 +1156,7 @@ class AddonWindow {
             this.element.style.transition = 'none';
             // eslint-disable-next-line no-unused-expressions
             this.element.offsetHeight;
+            // Fade + scale out, keeping the real backdrop blur.
             this.element.style.willChange = 'transform, opacity';
             this.element.style.transition = 'opacity 0.18s ease-in, transform 0.18s ease-in';
             // eslint-disable-next-line no-unused-expressions
@@ -1041,10 +1195,19 @@ class AddonWindow {
             clearTimeout(this._animTimer);
             this._animTimer = null;
         }
+        // Cancel a deferred open animation so its pending frame callback cannot
+        // re-show the window after we jump to the final state below.
+        this._cancelOpenAnimation();
         // End any in-flight maximize/restore transform animation
         this._finishMaximizeRestoreAnimation();
         if (enabled) {
-            // Animations re-enabled: just clear any leftover intermediate styles
+            // Animations re-enabled: finish any interrupted open animation so a
+            // window that was still at opacity 0 doesn't stay invisible.
+            if (this.isVisible && !this.isDestroying) {
+                this.element.style.opacity = '1';
+                this.element.style.transform = '';
+                this.element.style.willChange = '';
+            }
             this.element.style.transition = 'none';
             return;
         }
@@ -1110,6 +1273,11 @@ class AddonWindow {
      * @param {object} toRect actual layout rect the element will occupy
      */
     _animateMaximizeRestore (fromRect, toRect) {
+        // Maximizing/restoring animates a door-sized transform over the whole
+        // window. The backdrop blur is intentionally kept during this animation
+        // (visual fidelity requested by users) instead of swapping it for a flat
+        // tint.
+
         const sx = fromRect.width / toRect.width;
         const sy = fromRect.height / toRect.height;
         const tx = fromRect.x - toRect.x;

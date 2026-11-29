@@ -67,6 +67,11 @@ $fade-out-distance: 100px;
     margin: 0.5rem auto;
 }
 
+/* 声音列表用波形缩略图代替图标，允许比角色/造型的图更大一些 */
+.sound-wrapper .list-item :global([class*="sprite-selector-item_sprite-image_"]) {
+    max-width: 3.25rem;
+}
+
 @media only screen and (max-width: $full-size-paint) {
     .wrapper {
         width: 80px;
@@ -74,6 +79,10 @@ $fade-out-distance: 100px;
 
     .list-item {
         width: 4rem;
+    }
+
+    .sound-wrapper .list-item :global([class*="sprite-selector-item_sprite-image_"]) {
+        max-width: 2.75rem;
     }
 }
 
