@@ -62,8 +62,11 @@ import {
     openGitModal,
     openExtensionManagerModal,
     openHelp,
-    openSimpleDialog
+    openSimpleDialog,
+    removeCompileError,
+    clearCompileErrors
 } from '../../reducers/modals';
+import {analyzeCompileError, formatForCopy} from '../../lib/compile-error-analysis.js';
 import {openCollaborationModal} from '../../reducers/collaboration';
 import {setPlayer} from '../../reducers/mode';
 import {
@@ -189,6 +192,61 @@ const twMessages = defineMessages({
         id: 'tw.menuBar.compileError',
         defaultMessage: '{sprite}: {error}',
         description: 'Error message in error menu'
+    },
+    compileErrorCount: {
+        id: 'mw.menuBar.compileErrorCount',
+        defaultMessage: '{count, plural, one {# script error} other {# script errors}}',
+        description: 'Header in compile error menu showing the number of errors'
+    },
+    compileErrorClearAll: {
+        id: 'mw.menuBar.compileErrorClearAll',
+        defaultMessage: 'Clear all',
+        description: 'Button in compile error menu to dismiss every error'
+    },
+    compileErrorCopy: {
+        id: 'mw.menuBar.compileErrorCopy',
+        defaultMessage: 'Copy',
+        description: 'Button in compile error menu to copy one error'
+    },
+    compileErrorCopied: {
+        id: 'mw.menuBar.compileErrorCopied',
+        defaultMessage: 'Copied!',
+        description: 'Brief confirmation after copying a compile error'
+    },
+    compileErrorDismiss: {
+        id: 'mw.menuBar.compileErrorDismiss',
+        defaultMessage: 'Dismiss',
+        description: 'Button in compile error menu to dismiss one error'
+    },
+    compileErrorCopyFull: {
+        id: 'mw.menuBar.compileErrorCopyFull',
+        defaultMessage: 'Copy error message',
+        description: 'Button in expanded compile error details to copy the raw message'
+    },
+    compileErrorLocation: {
+        id: 'mw.menuBar.compileErrorLocation',
+        defaultMessage: 'Location',
+        description: 'Label in expanded compile error details for the sprite where the error happened'
+    },
+    compileErrorBlock: {
+        id: 'mw.menuBar.compileErrorBlock',
+        defaultMessage: 'Block',
+        description: 'Label in expanded compile error details for the block mentioned in the error'
+    },
+    compileErrorOpcodes: {
+        id: 'mw.menuBar.compileErrorOpcodes',
+        defaultMessage: 'Block IDs',
+        description: 'Label in expanded compile error details for opcodes mentioned in the error'
+    },
+    compileErrorHint: {
+        id: 'mw.menuBar.compileErrorHint',
+        defaultMessage: 'Possible cause',
+        description: 'Label in expanded compile error details for a plain-language hint about the cause'
+    },
+    compileErrorRaw: {
+        id: 'mw.menuBar.compileErrorRaw',
+        defaultMessage: 'Raw message',
+        description: 'Label in expanded compile error details for the raw compiler message'
     },
     bilupHome: {
         id: 'tw.menuBar.bilupHome',
@@ -348,7 +406,9 @@ class MenuBar extends React.Component {
             menuCollapsed: false,
             moreMenuOpen: false,
             menuBarSettings: getMenuBarSettings(),
-            mistwarpProject: getRememberedPlatformProjectState()
+            mistwarpProject: getRememberedPlatformProjectState(),
+            expandedErrorId: null,
+            copiedErrorId: null
         };
         this.menuBarRef = React.createRef();
         this.blockCountRef = React.createRef();
@@ -361,6 +421,10 @@ class MenuBar extends React.Component {
         this.undoRedoChangeListener = null;
         bindAll(this, [
             'handleDocumentMouseDown',
+            'handleToggleErrorDetails',
+            'handleCopyError',
+            'handleRemoveError',
+            'handleClearAllErrors',
             'handleToggleMoreMenu',
             'handleClickSeeInside',
             'handleClickNew',
@@ -635,6 +699,37 @@ class MenuBar extends React.Component {
     handleClickProjectMetadata () {
         this.props.onClickProjectMetadata();
         this.props.onRequestCloseTools();
+    }
+    handleToggleErrorDetails (id) {
+        this.setState(s => ({expandedErrorId: s.expandedErrorId === id ? null : id}));
+    }
+    handleCopyError (entry) {
+        const text = formatForCopy(entry);
+        const done = () => {
+            this.setState({copiedErrorId: entry.id});
+            setTimeout(() => {
+                this.setState(s => (s.copiedErrorId === entry.id ? {copiedErrorId: null} : null));
+            }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => {
+                // eslint-disable-next-line no-alert
+                alert(text);
+            });
+        } else {
+            // eslint-disable-next-line no-alert
+            alert(text);
+        }
+    }
+    handleRemoveError (id) {
+        this.props.onRemoveCompileError(id);
+        if (this.state.expandedErrorId === id) {
+            this.setState({expandedErrorId: null});
+        }
+    }
+    handleClearAllErrors () {
+        this.props.onClearAllCompileErrors();
+        this.setState({expandedErrorId: null, copiedErrorId: null});
     }
     handleClickAddRestorePoint = () => {
         if (this.props.vm) {
@@ -1669,6 +1764,139 @@ class MenuBar extends React.Component {
                                     place={this.props.isRtl ? 'left' : 'right'}
                                 >
                                     <MenuSection>
+                                        <div
+                                            className={styles.compileErrorsBar}
+                                            onClick={e => e.stopPropagation()}
+                                        >
+                                            <span className={styles.compileErrorsCount}>
+                                                {this.props.intl.formatMessage(twMessages.compileErrorCount, {
+                                                    count: this.props.errors.length
+                                                })}
+                                            </span>
+                                            <button
+                                                className={styles.compileErrorsClear}
+                                                onClick={this.handleClearAllErrors}
+                                                title={this.props.intl.formatMessage(twMessages.compileErrorClearAll)}
+                                            >
+                                                <FormattedMessage
+                                                    defaultMessage="Clear all"
+                                                    description="Button in compile error menu to dismiss every error"
+                                                    id="mw.menuBar.compileErrorClearAll"
+                                                />
+                                            </button>
+                                        </div>
+                                    </MenuSection>
+                                    <MenuSection>
+                                        {this.props.errors.map(entry => {
+                                            const info = analyzeCompileError(entry);
+                                            const expanded = this.state.expandedErrorId === entry.id;
+                                            const copied = this.state.copiedErrorId === entry.id;
+                                            const oneLine = `${entry.sprite}: ${entry.error}`;
+                                            return (
+                                                <div
+                                                    key={entry.id}
+                                                    className={styles.compileErrorItem}
+                                                    onClick={e => e.stopPropagation()}
+                                                >
+                                                    <div className={styles.compileErrorHeader}>
+                                                        <span
+                                                            className={styles.compileErrorText}
+                                                            onClick={() => this.handleToggleErrorDetails(entry.id)}
+                                                            title={oneLine}
+                                                        >
+                                                            <b className={styles.compileErrorSprite}>{entry.sprite}</b>
+                                                            <span className={styles.compileErrorMsg}>
+                                                                {entry.error}
+                                                            </span>
+                                                        </span>
+                                                        <button
+                                                            className={styles.compileErrorIconBtn}
+                                                            onClick={() => this.handleCopyError(entry)}
+                                                            title={this.props.intl.formatMessage(twMessages.compileErrorCopy)}
+                                                        >
+                                                            {copied ?
+                                                                this.props.intl.formatMessage(twMessages.compileErrorCopied) :
+                                                                this.props.intl.formatMessage(twMessages.compileErrorCopy)}
+                                                        </button>
+                                                        <button
+                                                            className={styles.compileErrorIconBtn}
+                                                            onClick={() => this.handleRemoveError(entry.id)}
+                                                            title={this.props.intl.formatMessage(twMessages.compileErrorDismiss)}
+                                                        >
+                                                            ✕
+                                                        </button>
+                                                    </div>
+                                                    {expanded && (
+                                                        <div className={styles.compileErrorDetails}>
+                                                            <div className={styles.compileErrorRow}>
+                                                                <span className={styles.compileErrorLabel}>
+                                                                    <FormattedMessage
+                                                                        defaultMessage="Location"
+                                                                        description="Label in expanded compile error details for the sprite where the error happened"
+                                                                        id="mw.menuBar.compileErrorLocation"
+                                                                    />
+                                                                </span>
+                                                                <span className={styles.compileErrorValue}>{info.sprite}</span>
+                                                            </div>
+                                                            {info.blockText && (
+                                                                <div className={styles.compileErrorRow}>
+                                                                    <span className={styles.compileErrorLabel}>
+                                                                        <FormattedMessage
+                                                                            defaultMessage="Block"
+                                                                            description="Label in expanded compile error details for the block mentioned in the error"
+                                                                            id="mw.menuBar.compileErrorBlock"
+                                                                        />
+                                                                    </span>
+                                                                    <span className={styles.compileErrorValue}>{info.blockText}</span>
+                                                                </div>
+                                                            )}
+                                                            {info.opcodes.length > 0 && (
+                                                                <div className={styles.compileErrorRow}>
+                                                                    <span className={styles.compileErrorLabel}>
+                                                                        <FormattedMessage
+                                                                            defaultMessage="Block IDs"
+                                                                            description="Label in expanded compile error details for opcodes mentioned in the error"
+                                                                            id="mw.menuBar.compileErrorOpcodes"
+                                                                        />
+                                                                    </span>
+                                                                    <span className={styles.compileErrorValue}>{info.opcodes.join(', ')}</span>
+                                                                </div>
+                                                            )}
+                                                            {info.hint && (
+                                                                <div className={styles.compileErrorRow}>
+                                                                    <span className={styles.compileErrorLabel}>
+                                                                        <FormattedMessage
+                                                                            defaultMessage="Possible cause"
+                                                                            description="Label in expanded compile error details for a plain-language hint about the cause"
+                                                                            id="mw.menuBar.compileErrorHint"
+                                                                        />
+                                                                    </span>
+                                                                    <span className={styles.compileErrorValue}>{info.hint}</span>
+                                                                </div>
+                                                            )}
+                                                            <div className={styles.compileErrorRawLabel}>
+                                                                <FormattedMessage
+                                                                    defaultMessage="Raw message"
+                                                                    description="Label in expanded compile error details for the raw compiler message"
+                                                                    id="mw.menuBar.compileErrorRaw"
+                                                                />
+                                                            </div>
+                                                            <pre className={styles.compileErrorRaw}>{info.error}</pre>
+                                                            <button
+                                                                className={styles.compileErrorCopyBtn}
+                                                                onClick={() => this.handleCopyError(entry)}
+                                                            >
+                                                                {copied ?
+                                                                    this.props.intl.formatMessage(twMessages.compileErrorCopied) :
+                                                                    this.props.intl.formatMessage(twMessages.compileErrorCopyFull)}
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </MenuSection>
+                                    <MenuSection>
                                         <MenuItemLink href={FEEDBACK_URL}>
                                             <FormattedMessage
                                                 defaultMessage="Some scripts encountered errors."
@@ -1683,16 +1911,6 @@ class MenuBar extends React.Component {
                                                 id="tw.menuBar.reportError2"
                                             />
                                         </MenuItemLink>
-                                    </MenuSection>
-                                    <MenuSection>
-                                        {this.props.errors.map(({ id, sprite, error }) => (
-                                            <MenuItem key={id}>
-                                                {this.props.intl.formatMessage(twMessages.compileError, {
-                                                    sprite,
-                                                    error
-                                                })}
-                                            </MenuItem>
-                                        ))}
                                     </MenuSection>
                                 </MenuBarMenu>
                             </MenuLabel>
@@ -2592,6 +2810,9 @@ MenuBar.propTypes = {
         id: PropTypes.number
     })),
     errorsMenuOpen: PropTypes.bool,
+    onRemoveCompileError: PropTypes.func,
+    onClearAllCompileErrors: PropTypes.func,
+    errorsMenuOpen: PropTypes.bool,
     onClickErrors: PropTypes.func,
     onRequestCloseErrors: PropTypes.func,
     confirmReadyToReplaceProject: PropTypes.func,
@@ -2783,6 +3004,8 @@ const mapDispatchToProps = dispatch => ({
     },
     onClickHelp: () => dispatch(openHelp()),
     onOpenSettingsModal: () => dispatch(openSettingsModal()),
+    onRemoveCompileError: id => dispatch(removeCompileError(id)),
+    onClearAllCompileErrors: () => dispatch(clearCompileErrors()),
     onClickNew: needSave => {
         dispatch(setPlayer(false));
         dispatch(requestNewProject(needSave));
