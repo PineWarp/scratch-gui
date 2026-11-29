@@ -28,6 +28,7 @@ export default {
   "custom-block-shape": () => import(/* webpackChunkName: "addon-entry-custom-block-shape" */ "../addons/custom-block-shape/_runtime_entry.js"),
   "editor-square-inputs": () => import(/* webpackChunkName: "addon-entry-editor-square-inputs" */ "../addons/editor-square-inputs/_runtime_entry.js"),
   "zebra-striping": () => import(/* webpackChunkName: "addon-entry-zebra-striping" */ "../addons/zebra-striping/_runtime_entry.js"),
+  "editor-compact": () => import(/* webpackChunkName: "addon-entry-editor-compact" */ "../addons/editor-compact/_runtime_entry.js"),
   "editor-theme3": () => import(/* webpackChunkName: "addon-entry-editor-theme3" */ "../addons/editor-theme3/_runtime_entry.js"),
   "custom-block-text": () => import(/* webpackChunkName: "addon-entry-custom-block-text" */ "../addons/custom-block-text/_runtime_entry.js"),
   "editor-colored-context-menus": () => import(/* webpackChunkName: "addon-entry-editor-colored-context-menus" */ "../addons/editor-colored-context-menus/_runtime_entry.js"),
@@ -89,4 +90,5 @@ export default {
   "calculator": () => import(/* webpackChunkName: "addon-entry-calculator" */ "../addons/calculator/_runtime_entry.js"),
   "project-size-display": () => import(/* webpackChunkName: "addon-entry-project-size-display" */ "../addons/project-size-display/_runtime_entry.js"),
   "resize-selected-item": () => import(/* webpackChunkName: "addon-entry-resize-selected-item" */ "../addons/resize-selected-item/_runtime_entry.js"),
+  "performance-profiler": () => import(/* webpackChunkName: "addon-entry-performance-profiler" */ "../addons/performance-profiler/_runtime_entry.js"),
 };

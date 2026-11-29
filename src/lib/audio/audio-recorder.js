@@ -1,4 +1,3 @@
-import 'get-float-time-domain-data';
 import getUserMedia from 'get-user-media-promise';
 import SharedAudioContext from './shared-audio-context.js';
 import {computeRMS, computeChunkedRMS} from './audio-util.js';
@@ -25,11 +24,13 @@ class AudioRecorder {
         try {
             getUserMedia({audio: true})
                 .then(userMediaStream => {
-                    if (!this.disposed) {
-                        this.started = true;
-                        onStarted();
-                        this.attachUserMediaStream(userMediaStream, onUpdate);
+                    if (this.disposed) {
+                        userMediaStream.getTracks().forEach(track => track.stop());
+                        return;
                     }
+                    this.started = true;
+                    onStarted();
+                    this.attachUserMediaStream(userMediaStream, onUpdate);
                 })
                 .catch(e => {
                     if (!this.disposed) {

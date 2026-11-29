@@ -58,7 +58,6 @@ import {
     openTipsLibrary,
     openSettingsModal,
     openRestorePointModal,
-    openProjectMetadataModal,
     openGitModal,
     openExtensionManagerModal,
     openHelp,
@@ -434,7 +433,6 @@ class MenuBar extends React.Component {
             'handleClickSaveAsCopy',
             'handleClickPackager',
             'handleClickRestorePoints',
-            'handleClickProjectMetadata',
             'handleClickShare',
             'handleClickMistWarpShare',
             'handleClickSeeMistWarpPage',
@@ -696,10 +694,7 @@ class MenuBar extends React.Component {
         this.props.onClickRestorePoints();
         this.props.onRequestCloseFile();
     }
-    handleClickProjectMetadata () {
-        this.props.onClickProjectMetadata();
-        this.props.onRequestCloseTools();
-    }
+
     handleToggleErrorDetails (id) {
         this.setState(s => ({expandedErrorId: s.expandedErrorId === id ? null : id}));
     }
@@ -731,6 +726,7 @@ class MenuBar extends React.Component {
         this.props.onClearAllCompileErrors();
         this.setState({expandedErrorId: null, copiedErrorId: null});
     }
+
     handleClickAddRestorePoint = () => {
         if (this.props.vm) {
             this.props.vm.emit('TRIGGER_MANUAL_RESTORE_POINT');
@@ -1575,10 +1571,14 @@ class MenuBar extends React.Component {
             });
         }
     }
-    // Undo and redo look blocks up by id. Blocks in scripts the lazy loader has
-    // not rendered do not exist yet, so the event would be skipped silently and
-    // the VM would drift away from what is on screen. Render everything first.
+    // Undo and redo look blocks up by id, so scripts the lazy loader has not
+    // rendered would be skipped and the VM would drift. Scratch-blocks now
+    // renders just the scripts the events touch itself; only an older build
+    // without that entry point needs the whole workspace materialized here.
     materializeBeforeUndoRedo(workspace) {
+        if (typeof workspace.materializeScriptsForEvents === 'function') {
+            return;
+        }
         if (workspace.getUnloadedBlockCount &&
             workspace.getUnloadedBlockCount() > 0 &&
             workspace.materializeAllScripts) {
@@ -2470,15 +2470,6 @@ class MenuBar extends React.Component {
                                             id="tw.menuBar.collaboration"
                                         />
                                     </MenuItem>
-                                    <MenuItem onClick={this.handleClickProjectMetadata}>
-                                        <Info />
-                                        <FormattedMessage
-                                            defaultMessage="Project metadata"
-                                            // eslint-disable-next-line max-len
-                                            description="Menu bar item to view the open project's metadata (author, dates, contents)"
-                                            id="mw.menuBar.projectMetadata"
-                                        />
-                                    </MenuItem>
                                 </MenuSection>
                                 {window.__bilupDebuggerToggle || window.__bilupVariableManagerToggle ||
                                     window.__bilupProjectAssetsManagerToggle ? (
@@ -2533,7 +2524,8 @@ class MenuBar extends React.Component {
                                         )}
                                     </MenuSection>
                                 ) : null}
-                                {window.__bilupTodoToggle || window.__bilupSPAToggle ? (
+                                {window.__bilupTodoToggle || window.__bilupSPAToggle ||
+                                    window.RWPerformanceProfiler ? (
                                     <MenuSection>
                                         {window.__bilupSPAToggle && (
                                             <MenuItem
@@ -2547,6 +2539,26 @@ class MenuBar extends React.Component {
                                                     defaultMessage="Simple Project Analyzer"
                                                     description="Menu bar item to toggle the simple project analyzer"
                                                     id="tw.menuBar.spa"
+                                                />
+                                            </MenuItem>
+                                        )}
+                                        {window.RWPerformanceProfiler && (
+                                            <MenuItem
+                                                onClick={() => {
+                                                    if (window.RWPerformanceProfiler.isProfiling()) {
+                                                        window.RWPerformanceProfiler.stop();
+                                                    } else {
+                                                        window.RWPerformanceProfiler.start();
+                                                    }
+                                                    this.props.onRequestCloseTools();
+                                                }}
+                                            >
+                                                <Gauge />
+                                                <FormattedMessage
+                                                    defaultMessage="Performance Profiler"
+                                                    // eslint-disable-next-line max-len
+                                                    description="Menu bar item to start the performance profiler"
+                                                    id="mw.menuBar.performanceProfiler"
                                                 />
                                             </MenuItem>
                                         )}
@@ -2856,7 +2868,6 @@ MenuBar.propTypes = {
     onClickDesktopSettings: PropTypes.func,
     onClickPackager: PropTypes.func,
     onClickRestorePoints: PropTypes.func,
-    onClickProjectMetadata: PropTypes.func,
     onClickAddRestorePoint: PropTypes.func,
     onClickExtensionManager: PropTypes.func,
     openSimpleDialog: PropTypes.func.isRequired,
@@ -2996,7 +3007,6 @@ const mapDispatchToProps = dispatch => ({
     onRequestOpenAbout: () => dispatch(openAboutMenu()),
     onRequestCloseAbout: () => dispatch(closeAboutMenu()),
     onClickRestorePoints: () => dispatch(openRestorePointModal()),
-    onClickProjectMetadata: () => dispatch(openProjectMetadataModal()),
     onClickExtensionManager: () => dispatch(openExtensionManagerModal()),
     onClickGitModal: () => {
         dispatch(closeEditMenu());

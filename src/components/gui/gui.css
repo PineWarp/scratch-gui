@@ -220,6 +220,12 @@
     flex-direction: column;
 }
 
+/* 声音编辑器自己滚动，别把整个面板撑出可视区 */
+.tabs:has(> .tab-panel.is-selected [class*="sound-editor_editor_"]),
+.tab-panel:has([class*="sound-editor_editor_"]) {
+    min-height: 0;
+}
+
 .tab-panel {
     position: relative;
     flex-grow: 1;
