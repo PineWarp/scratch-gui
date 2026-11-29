@@ -38,24 +38,36 @@ const buildVariableBlockDom = (blockType, fieldName, variable, variableType) => 
     return domForm;
 };
 
-// Same mutation format the "My Blocks" flyout builds (see
-// containers/blocks.jsx procedureMutationToDom). The attribute values must be
-// valid JSON: scratch-blocks runs JSON.parse on argumentids/argumentnames/
-// argumentdefaults, and String(array) produces "id1,id2" — invalid JSON — which
-// makes the block fail to load and render as an unknown (red) block.
+// Same mutation format the "My Blocks" flyout roundtrips through
+// scratch-blocks' own callerMutationToDom (blocks_vertical/procedures.js).
+// NOTE: this fork's registerable call block type is `procedures_call` — there
+// is no `procedures_callnoreturn` here, and an unregistered type renders as an
+// empty unknown (red) block. callerDomToMutation JSON.parses argumentids/warp,
+// so those must be valid JSON; VM mutations usually already store them as JSON
+// strings, so pass strings through untouched and only stringify other values.
+const procAttrJson = value => {
+    if (value === null || typeof value === 'undefined') return '[]';
+    if (typeof value === 'string') return value;
+    return JSON.stringify(value);
+};
 const buildProcedureCallDom = mutation => {
     const domForm = document.createElement('block');
-    domForm.setAttribute('type', 'procedures_callnoreturn');
+    domForm.setAttribute('type', 'procedures_call');
     const mutationEl = document.createElement('mutation');
     mutationEl.setAttribute('proccode', String(mutation.proccode || ''));
-    mutationEl.setAttribute('argumentids', JSON.stringify(mutation.argumentids || []));
-    mutationEl.setAttribute('argumentnames', JSON.stringify(mutation.argumentnames || []));
-    mutationEl.setAttribute('argumentdefaults', JSON.stringify(mutation.argumentdefaults || []));
-    mutationEl.setAttribute('warp', JSON.stringify(mutation.warp === undefined ? false : mutation.warp));
+    mutationEl.setAttribute('argumentids', procAttrJson(mutation.argumentids));
+    if (typeof mutation.warp === 'string') {
+        mutationEl.setAttribute('warp', mutation.warp);
+    } else {
+        mutationEl.setAttribute(
+            'warp', JSON.stringify(mutation.warp === undefined ? false : !!mutation.warp)
+        );
+    }
     mutationEl.setAttribute('generateshadows', 'false');
     if (mutation.global) mutationEl.setAttribute('global', 'true');
-    if (mutation.customcolor) mutationEl.setAttribute('customcolor', String(mutation.customcolor));
-    if (mutation.customFolder) mutationEl.setAttribute('customFolder', String(mutation.customFolder));
+    if (mutation.customcolor) {
+        mutationEl.setAttribute('customcolor', String(mutation.customcolor));
+    }
     domForm.appendChild(mutationEl);
     return domForm;
 };
@@ -71,8 +83,8 @@ const makeListBlockInstance = (variable, env) => new BlockInstance(
 );
 
 const makeCustomBlockCallInstance = (customBlock, env) => new BlockInstance(
-    getVmTypeInfo(`procedures_callnoreturn\u0001${customBlock.prototypeBlockId}\u0001${customBlock.procCode}`,
-        'procedures_callnoreturn',
+    getVmTypeInfo(`procedures_call\u0001${customBlock.prototypeBlockId}\u0001${customBlock.procCode}`,
+        'procedures_call',
         () => buildProcedureCallDom(customBlock.mutation || {}), env)
 );
 
