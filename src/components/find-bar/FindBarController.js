@@ -848,20 +848,26 @@ export default class FindBarController {
         if (!workspace) return myBlocks;
 
         /**
-         * Adds one row. `spriteName` is the target the row was collected from: rows
-         * from the current target stay unprefixed, rows from other targets carry
-         * "[Sprite]" so they read apart in the list.
+         * Adds one row. `spriteName` is the target the row was collected from.
+         * `mergeDuplicates` collapses the same block across sprites into one row
+         * (clones then carry {targetId, id} and the carousel cycles through them,
+         * switching sprites), instead of listing one row per sprite — that is
+         * what makes global search stay readable on projects with many sprites.
+         * Variable and list rows never merge: same-named locals in different
+         * sprites are different variables.
          */
-        const makeAddBlock = (spriteName, isCurrentSprite, targetId) =>
+        const makeAddBlock = (spriteName, isCurrentSprite, targetId, mergeDuplicates) =>
             (cls, txt, idOrBlock, opcode = null, y = null) => {
                 const id = (typeof idOrBlock === 'object' && idOrBlock !== null) ?
                     (idOrBlock.id || (typeof idOrBlock.getId === 'function' ? idOrBlock.getId() : null)) :
                     idOrBlock;
-                const displayText = isCurrentSprite || !spriteName ? txt : `[${spriteName}] ${txt}`;
-                const clone = myBlocksByProcCode[displayText];
+                const displayText = !mergeDuplicates && !isCurrentSprite && spriteName ?
+                    `[${spriteName}] ${txt}` : txt;
+                const dedupKey = mergeDuplicates ? txt : displayText;
+                const clone = myBlocksByProcCode[dedupKey];
                 if (clone) {
                     if (!clone.clones) clone.clones = [];
-                    clone.clones.push(id);
+                    clone.clones.push({targetId: targetId, id: id});
                     return clone;
                 }
 
@@ -876,12 +882,12 @@ export default class FindBarController {
                 items.isCurrentSprite = isCurrentSprite;
                 items.targetId = targetId;
                 myBlocks.push(items);
-                myBlocksByProcCode[displayText] = items;
+                myBlocksByProcCode[dedupKey] = items;
                 return items;
             };
 
         const addBlock = makeAddBlock(
-            target.sprite ? target.sprite.name : null, true, target.id
+            target.sprite ? target.sprite.name : null, true, target.id, false
         );
 
         const getDescFromField = root => {
@@ -1046,17 +1052,19 @@ export default class FindBarController {
         this.addUnrenderedBlocks(workspace, addBlock);
 
         // Global search: index every other original target straight from the
-        // VM as well, with the sprite's name carried so results read apart and
-        // navigation can switch to the right target.
+        // VM as well. Block entries merge into one row per block type (the
+        // clones then cycle through the sprites); variable and list rows keep
+        // their [Sprite] prefix so same-named locals stay apart.
         if (this.isSearchAllSprites) {
             for (const other of this.vm.runtime.targets) {
                 if (!other.isOriginal || other === target) continue;
                 if (!other.blocks || !other.blocks._blocks) continue;
                 const otherName = other.isStage ? 'Stage' :
                     (other.sprite ? other.sprite.name : '');
-                const otherAdd = makeAddBlock(otherName, false, other.id);
-                this.addUnrenderedBlocks(workspace, otherAdd, other, false);
-                this.addVariablesFrom(other, otherAdd);
+                const otherAddBlocks = makeAddBlock(otherName, false, other.id, true);
+                const otherAddVars = makeAddBlock(otherName, false, other.id, false);
+                this.addUnrenderedBlocks(workspace, otherAddBlocks, other, false);
+                this.addVariablesFrom(other, otherAddVars);
             }
         }
 

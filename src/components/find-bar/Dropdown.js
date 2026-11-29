@@ -545,9 +545,16 @@ export default class Dropdown {
         }
 
         if (item.data.clones) {
-            const blocks = [item.data.labelID, ...item.data.clones].map(id => (
-                item.data.targetId ? new BlockInstance({id: item.data.targetId}, {id}) : {id}
-            ));
+            // The first entry stands for the row's own target; clones carry
+            // {targetId, id} — global search merges the same block across sprites
+            // into one row, and the carousel cycles through the sprites.
+            const blocks = [item.data.labelID, ...item.data.clones].map(entry => {
+                const targetId = typeof entry === 'object' && entry !== null ? entry.targetId : null;
+                const blockId = typeof entry === 'object' && entry !== null ? entry.id : entry;
+                return targetId ?
+                    new BlockInstance({id: targetId}, {id: blockId}) :
+                    {id: blockId};
+            });
             this.carousel.build(item, blocks, instanceBlock);
             return;
         }

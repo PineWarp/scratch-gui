@@ -24,28 +24,35 @@ const getVmTypeInfo = (cacheKey, blockType, buildDom, env) => {
     return typeInfo;
 };
 
-const buildVariableBlockDom = (blockType, fieldName, variable) => {
+const buildVariableBlockDom = (blockType, fieldName, variable, variableType) => {
     const domForm = document.createElement('block');
     domForm.setAttribute('type', blockType);
     const field = document.createElement('field');
     field.setAttribute('name', fieldName);
     if (variable.id) field.setAttribute('id', variable.id);
+    // Lists must carry variabletype="list" exactly like the flyout XML does; without
+    // it the field resolves the name as a scalar variable and the block fails to render.
+    if (variableType) field.setAttribute('variabletype', variableType);
     field.textContent = variable.name;
     domForm.appendChild(field);
     return domForm;
 };
 
 // Same mutation format the "My Blocks" flyout builds (see
-// containers/blocks.jsx procedureMutationToDom).
+// containers/blocks.jsx procedureMutationToDom). The attribute values must be
+// valid JSON: scratch-blocks runs JSON.parse on argumentids/argumentnames/
+// argumentdefaults, and String(array) produces "id1,id2" — invalid JSON — which
+// makes the block fail to load and render as an unknown (red) block.
 const buildProcedureCallDom = mutation => {
     const domForm = document.createElement('block');
     domForm.setAttribute('type', 'procedures_callnoreturn');
     const mutationEl = document.createElement('mutation');
     mutationEl.setAttribute('proccode', String(mutation.proccode || ''));
-    mutationEl.setAttribute('argumentids', String(mutation.argumentids || '[]'));
-    mutationEl.setAttribute('argumentnames', String(mutation.argumentnames || '[]'));
-    mutationEl.setAttribute('argumentdefaults', String(mutation.argumentdefaults || '[]'));
-    mutationEl.setAttribute('warp', String(mutation.warp === undefined ? 'false' : mutation.warp));
+    mutationEl.setAttribute('argumentids', JSON.stringify(mutation.argumentids || []));
+    mutationEl.setAttribute('argumentnames', JSON.stringify(mutation.argumentnames || []));
+    mutationEl.setAttribute('argumentdefaults', JSON.stringify(mutation.argumentdefaults || []));
+    mutationEl.setAttribute('warp', JSON.stringify(mutation.warp === undefined ? false : mutation.warp));
+    mutationEl.setAttribute('generateshadows', 'false');
     if (mutation.global) mutationEl.setAttribute('global', 'true');
     if (mutation.customcolor) mutationEl.setAttribute('customcolor', String(mutation.customcolor));
     if (mutation.customFolder) mutationEl.setAttribute('customFolder', String(mutation.customFolder));
@@ -60,7 +67,7 @@ const makeVariableBlockInstance = (variable, env) => new BlockInstance(
 
 const makeListBlockInstance = (variable, env) => new BlockInstance(
     getVmTypeInfo(`data_listcontents\u0001${variable.id}\u0001${variable.name}`, 'data_listcontents',
-        () => buildVariableBlockDom('data_listcontents', 'LIST', variable), env)
+        () => buildVariableBlockDom('data_listcontents', 'LIST', variable, 'list'), env)
 );
 
 const makeCustomBlockCallInstance = (customBlock, env) => new BlockInstance(
