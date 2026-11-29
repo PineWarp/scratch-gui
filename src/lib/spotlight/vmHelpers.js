@@ -63,7 +63,11 @@ const buildProcedureCallDom = mutation => {
             'warp', JSON.stringify(mutation.warp === undefined ? false : !!mutation.warp)
         );
     }
-    mutationEl.setAttribute('generateshadows', 'false');
+    // True, exactly like the flyout's caller XML (core/procedures.js sets
+    // generateshadows=true when building "My Blocks"): it is what makes each
+    // argument render with its default shadow input (a fillable value slot),
+    // so a dragged-out call block is identical to one dragged from the palette.
+    mutationEl.setAttribute('generateshadows', 'true');
     if (mutation.global) mutationEl.setAttribute('global', 'true');
     if (mutation.customcolor) {
         mutationEl.setAttribute('customcolor', String(mutation.customcolor));
