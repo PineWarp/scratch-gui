@@ -102,6 +102,7 @@ export default class FindBarController {
 
         this.isRegexMode = false;
         this.isCaseSensitive = getStorageItem('sa-find-case-sensitive') === '1';
+        this.isSearchAllSprites = getStorageItem('sa-find-all-sprites') === '1';
 
         this.findBarOuter = null;
         this.findWrapper = null;
@@ -229,6 +230,24 @@ export default class FindBarController {
             this.findInput.focus();
         });
 
+        this.allSpritesToggle = this.searchControls.appendChild(document.createElement('button'));
+        this.allSpritesToggle.className = `sa-find-toggle${this.isSearchAllSprites ? ' sa-find-toggle-active' : ''}`;
+        this.allSpritesToggle.title = this.msg('global-search');
+        this.allSpritesToggle.type = 'button';
+        this.allSpritesToggle.setAttribute('aria-pressed', `${this.isSearchAllSprites}`);
+        this.allSpritesToggle.innerHTML = `
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                <ellipse cx="12" cy="12" rx="4.5" ry="10" stroke="currentColor" stroke-width="2"/>
+                <path d="M2 12h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        `;
+        this.allSpritesToggle.addEventListener('click', e => {
+            e.preventDefault();
+            this.toggleSearchAllSprites();
+            this.findInput.focus();
+        });
+
         this.searchStats = this.findWrapper.appendChild(document.createElement('span'));
         this.searchStats.className = 'sa-find-stats';
 
@@ -289,7 +308,9 @@ export default class FindBarController {
         this.findInput.addEventListener('keyup', () => this.inputChange());
 
         this.findBarOuter.addEventListener('mousedown', e => {
-            if (e.target === this.caseToggle || e.target === this.regexToggle) {
+            // Clicking any of the toggle buttons must not steal the focus
+            // from the input, or the dropdown would collapse.
+            if (this.searchControls.contains(e.target)) {
                 e.preventDefault();
             }
         });
@@ -660,6 +681,25 @@ export default class FindBarController {
         this.inputChange();
     }
 
+    toggleSearchAllSprites () {
+        this.isSearchAllSprites = !this.isSearchAllSprites;
+        localStorage.setItem('sa-find-all-sprites', this.isSearchAllSprites ? '1' : '0');
+        this.allSpritesToggle.classList.toggle('sa-find-toggle-active', this.isSearchAllSprites);
+        this.allSpritesToggle.setAttribute('aria-pressed', `${this.isSearchAllSprites}`);
+        this._cachedScratchBlocks = null;
+        // The scope change replaces the whole result list, not just the
+        // filtering, so the dropdown has to be rebuilt before searching runs.
+        this.dropdown.empty();
+        if (this.dropdownOut.classList.contains('visible')) {
+            this.showDropDown();
+            if (this.findInput.value) {
+                this.inputChange({skipDebounce: true});
+            } else {
+                this.showAllItems();
+            }
+        }
+    }
+
     navigateResults (direction) {
         const visibleItems = this.dropdown.items.filter(item => item.style.display !== 'none');
         if (visibleItems.length === 0) return;
@@ -807,34 +847,42 @@ export default class FindBarController {
         const workspace = this.workspace;
         if (!workspace) return myBlocks;
 
-        const spriteName = target.sprite ? target.sprite.name : null;
-        const isCurrentSprite = true;
+        /**
+         * Adds one row. `spriteName` is the target the row was collected from: rows
+         * from the current target stay unprefixed, rows from other targets carry
+         * "[Sprite]" so they read apart in the list.
+         */
+        const makeAddBlock = (spriteName, isCurrentSprite, targetId) =>
+            (cls, txt, idOrBlock, opcode = null, y = null) => {
+                const id = (typeof idOrBlock === 'object' && idOrBlock !== null) ?
+                    (idOrBlock.id || (typeof idOrBlock.getId === 'function' ? idOrBlock.getId() : null)) :
+                    idOrBlock;
+                const displayText = isCurrentSprite || !spriteName ? txt : `[${spriteName}] ${txt}`;
+                const clone = myBlocksByProcCode[displayText];
+                if (clone) {
+                    if (!clone.clones) clone.clones = [];
+                    clone.clones.push(id);
+                    return clone;
+                }
 
-        const addBlock = (cls, txt, idOrBlock, opcode = null, y = null) => {
-            const id = (typeof idOrBlock === 'object' && idOrBlock !== null) ?
-                (idOrBlock.id || (typeof idOrBlock.getId === 'function' ? idOrBlock.getId() : null)) :
-                idOrBlock;
-            const displayText = isCurrentSprite || !spriteName ? txt : `[${spriteName}] ${txt}`;
-            const clone = myBlocksByProcCode[displayText];
-            if (clone) {
-                if (!clone.clones) clone.clones = [];
-                clone.clones.push(id);
-                return clone;
-            }
+                const items = new BlockItem(cls, displayText, id, 0, opcode);
+                if (typeof idOrBlock === 'object' && idOrBlock !== null &&
+                    typeof idOrBlock.getRelativeToSurfaceXY === 'function') {
+                    items.y = idOrBlock.getRelativeToSurfaceXY().y;
+                } else {
+                    items.y = y;
+                }
+                items.spriteName = spriteName;
+                items.isCurrentSprite = isCurrentSprite;
+                items.targetId = targetId;
+                myBlocks.push(items);
+                myBlocksByProcCode[displayText] = items;
+                return items;
+            };
 
-            const items = new BlockItem(cls, displayText, id, 0, opcode);
-            if (typeof idOrBlock === 'object' && idOrBlock !== null &&
-                typeof idOrBlock.getRelativeToSurfaceXY === 'function') {
-                items.y = idOrBlock.getRelativeToSurfaceXY().y;
-            } else {
-                items.y = y;
-            }
-            items.spriteName = spriteName;
-            items.isCurrentSprite = isCurrentSprite;
-            myBlocks.push(items);
-            myBlocksByProcCode[displayText] = items;
-            return items;
-        };
+        const addBlock = makeAddBlock(
+            target.sprite ? target.sprite.name : null, true, target.id
+        );
 
         const getDescFromField = root => {
             const fields = root.inputList[0];
@@ -997,6 +1045,21 @@ export default class FindBarController {
         // VM, which holds all of it either way.
         this.addUnrenderedBlocks(workspace, addBlock);
 
+        // Global search: index every other original target straight from the
+        // VM as well, with the sprite's name carried so results read apart and
+        // navigation can switch to the right target.
+        if (this.isSearchAllSprites) {
+            for (const other of this.vm.runtime.targets) {
+                if (!other.isOriginal || other === target) continue;
+                if (!other.blocks || !other.blocks._blocks) continue;
+                const otherName = other.isStage ? 'Stage' :
+                    (other.sprite ? other.sprite.name : '');
+                const otherAdd = makeAddBlock(otherName, false, other.id);
+                this.addUnrenderedBlocks(workspace, otherAdd, other, false);
+                this.addVariablesFrom(other, otherAdd);
+            }
+        }
+
         const clsOrder = {flag: 0, receive: 1, event: 2, define: 3, var: 4, VAR: 5, list: 6, LIST: 7};
         const rank = cls => (cls in clsOrder ? clsOrder[cls] : 8);
 
@@ -1014,10 +1077,15 @@ export default class FindBarController {
     /**
      * Index the blocks the workspace has not rendered, straight from the VM.
      * @param {object} workspace The Blockly workspace.
-     * @param {Function} addBlock Adds an entry, as used by addBlocksFromWorkspace.
+     * @param {Function} addBlock Adds an entry, as used by getScratchBlocks.
+     * @param {?object} target The target whose VM blocks to index; defaults to
+     * the current editing target.
+     * @param {boolean} includeVariables Whether to also index the target's
+     * variables — only the current target's pass does that, so global search
+     * does not list the stage's variables once per sprite.
      */
-    addUnrenderedBlocks (workspace, addBlock) {
-        const target = this.utils.getEditingTarget();
+    addUnrenderedBlocks (workspace, addBlock, target = null, includeVariables = true) {
+        target = target || this.utils.getEditingTarget();
         const vmBlocks = target && target.blocks && target.blocks._blocks;
         if (!vmBlocks) return;
 
@@ -1164,9 +1232,31 @@ export default class FindBarController {
                 }
             }
         };
-        const stage = this.vm.runtime.getTargetForStage();
-        if (stage) addVars(stage.variables, false);
-        if (target !== stage) addVars(target.variables, true);
+        if (includeVariables) {
+            const stage = this.vm.runtime.getTargetForStage();
+            if (stage) addVars(stage.variables, false);
+            if (target !== stage) addVars(target.variables, true);
+        }
+    }
+
+    /**
+     * Index one target's local variables and lists, for targets other than the
+     * one being edited (whose variables the workspace pass already covers).
+     * @param {object} target The target whose variables to index.
+     * @param {Function} addBlock Adds an entry, as used by getScratchBlocks.
+     */
+    addVariablesFrom (target, addBlock) {
+        if (!target || !target.variables) return;
+        for (const id of Object.keys(target.variables)) {
+            const variable = target.variables[id];
+            if (variable.type === '') {
+                addBlock('var', this.msg('var-local', {name: variable.name}), id)
+                    .variableName = variable.name;
+            } else if (variable.type === 'list') {
+                addBlock('list', this.msg('list-local', {name: variable.name}), id)
+                    .variableName = variable.name;
+            }
+        }
     }
 
     getScratchCostumes () {

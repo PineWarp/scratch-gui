@@ -492,7 +492,6 @@ export default class Dropdown {
 
     navigateToBlock (item, instanceBlock) {
         const cls = item.data.cls;
-
         if (cls === 'costume' || cls === 'sound') {
             const assetPanel = document.querySelector('[class^=asset-panel_wrapper]');
             if (assetPanel) {
@@ -514,13 +513,18 @@ export default class Dropdown {
         }
 
         if (cls === 'var' || cls === 'VAR' || cls === 'list' || cls === 'LIST') {
-            const blocks = this.getVariableUsesById(item.data.labelID);
+            // Global variables are searched across every target; local ones in
+            // the target they belong to.
+            const searchAll = cls === 'VAR' || cls === 'LIST';
+            const blocks = this.getVariableUsesById(
+                item.data.labelID, searchAll ? null : item.data.targetId, searchAll
+            );
             this.carousel.build(item, blocks, instanceBlock);
             return;
         }
 
         if (cls === 'define') {
-            const blocks = this.getCallsToProcedureById(item.data.labelID);
+            const blocks = this.getCallsToProcedureById(item.data.labelID, item.data.targetId);
             this.carousel.build(item, blocks, instanceBlock);
             return;
         }
@@ -541,8 +545,19 @@ export default class Dropdown {
         }
 
         if (item.data.clones) {
-            const blocks = [item.data.labelID, ...item.data.clones].map(id => ({id}));
+            const blocks = [item.data.labelID, ...item.data.clones].map(id => (
+                item.data.targetId ? new BlockInstance({id: item.data.targetId}, {id}) : {id}
+            ));
             this.carousel.build(item, blocks, instanceBlock);
+            return;
+        }
+
+        // A result from another target: switch to it first, then scroll. The
+        // switch re-renders the workspace asynchronously, so wait for it to
+        // settle before looking the block up.
+        if (item.data.targetId && item.data.targetId !== this.utils.getEditingTarget().id) {
+            this.scrollToTargetBlock(item.data.targetId, item.data.labelID);
+            this.carousel.remove();
             return;
         }
 
@@ -550,15 +565,40 @@ export default class Dropdown {
         this.carousel.remove();
     }
 
-    getVariableUsesById (id) {
-        if (this._cachedVariableUses.has(id)) {
-            return this._cachedVariableUses.get(id);
+    /**
+     * Switches to another target and scrolls to one of its blocks once the
+     * switch has settled.
+     * @param {string} targetId The target to switch to.
+     * @param {string} blockId The block to scroll to.
+     */
+    scrollToTargetBlock (targetId, blockId) {
+        this.utils.setEditingTarget(targetId);
+        const attempt = tries => {
+            const current = this.utils.getEditingTarget();
+            if ((current && current.id === targetId) || tries <= 0) {
+                this.utils.scrollBlockIntoView(new BlockInstance({id: targetId}, {id: blockId}));
+                return;
+            }
+            setTimeout(() => attempt(tries - 1), 50);
+        };
+        attempt(10);
+    }
+
+    getVariableUsesById (id, targetId = null, searchAll = false) {
+        const scope = searchAll ? 'all' : (targetId || 'current');
+        const key = `${scope}:${id}`;
+        if (this._cachedVariableUses.has(key)) {
+            return this._cachedVariableUses.get(key);
         }
 
         const uses = [];
-        const target = this.utils.getEditingTarget();
-        const blocks = target && target.blocks && target.blocks._blocks;
-        if (blocks) {
+        const targets = searchAll ?
+            this.vm.runtime.targets.filter(t => t.isOriginal) :
+            [targetId ? this.vm.runtime.getTargetById(targetId) : this.utils.getEditingTarget()];
+        for (const target of targets) {
+            if (!target) continue;
+            const blocks = target.blocks && target.blocks._blocks;
+            if (!blocks) continue;
             for (const blockId of Object.keys(blocks)) {
                 const block = blocks[blockId];
                 const fields = block.fields;
@@ -572,17 +612,19 @@ export default class Dropdown {
             }
         }
 
-        this._cachedVariableUses.set(id, uses);
+        this._cachedVariableUses.set(key, uses);
         return uses;
     }
 
-    getCallsToProcedureById (id) {
-        if (this._cachedProcedureCalls.has(id)) {
-            return this._cachedProcedureCalls.get(id);
+    getCallsToProcedureById (id, targetId = null) {
+        const key = `${targetId || 'current'}:${id}`;
+        if (this._cachedProcedureCalls.has(key)) {
+            return this._cachedProcedureCalls.get(key);
         }
 
         const uses = [];
-        const target = this.utils.getEditingTarget();
+        const target = (targetId && this.vm.runtime.getTargetById(targetId)) ||
+            this.utils.getEditingTarget();
         const blocks = target && target.blocks && target.blocks._blocks;
         const def = blocks && blocks[id];
         if (def) {
@@ -603,7 +645,7 @@ export default class Dropdown {
             }
         }
 
-        this._cachedProcedureCalls.set(id, uses);
+        this._cachedProcedureCalls.set(key, uses);
         return uses;
     }
 
