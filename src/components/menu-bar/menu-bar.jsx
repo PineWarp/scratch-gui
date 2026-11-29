@@ -52,7 +52,7 @@ import TWDesktopSettings from './tw-desktop-settings.jsx';
 import MwEditorNav from './mw-editor-nav.jsx';
 import CollabPresence from './mw-collab-presence.jsx';
 
-import { FEEDBACK_URL, APP_NAME } from '../../lib/constants/brand.js';
+import { APP_NAME } from '../../lib/constants/brand.js';
 
 import {
     openTipsLibrary,
@@ -327,23 +327,6 @@ const AboutButton = props => (
 
 AboutButton.propTypes = {
     onClick: PropTypes.func.isRequired
-};
-
-// Unlike <MenuItem href="">, this uses an actual <a>
-const MenuItemLink = props => (
-    <a
-        href={props.href}
-        rel="noreferrer"
-        target="_blank"
-        className={styles.menuItemLink}
-    >
-        <MenuItem>{props.children}</MenuItem>
-    </a>
-);
-
-MenuItemLink.propTypes = {
-    children: PropTypes.node.isRequired,
-    href: PropTypes.string.isRequired
 };
 
 const formatShortcutDisplay = keyCombo => {
@@ -1893,22 +1876,6 @@ class MenuBar extends React.Component {
                                                 </div>
                                             );
                                         })}
-                                    </MenuSection>
-                                    <MenuSection>
-                                        <MenuItemLink href={FEEDBACK_URL}>
-                                            <FormattedMessage
-                                                defaultMessage="Some scripts encountered errors."
-                                                description="Link in error menu"
-                                                id="tw.menuBar.reportError1"
-                                            />
-                                        </MenuItemLink>
-                                        <MenuItemLink href={FEEDBACK_URL}>
-                                            <FormattedMessage
-                                                defaultMessage="This is a bug. Please report it."
-                                                description="Link in error menu"
-                                                id="tw.menuBar.reportError2"
-                                            />
-                                        </MenuItemLink>
                                     </MenuSection>
                                 </MenuBarMenu>
                             </MenuLabel>

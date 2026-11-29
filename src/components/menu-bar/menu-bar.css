@@ -409,12 +409,14 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 4px 10px;
+    /* 左内边距 18px：与下方报错条目文字的实际渲染左边缘对齐 */
+    padding: 4px 10px 4px 18px;
     font-size: 12px;
 }
 .compileErrorsCount {
     font-weight: bold;
-    color: var(--menu-bar-background, #4c97ff);
+    color: inherit;
+    opacity: .85;
 }
 .compileErrorsClear {
     background: transparent;
