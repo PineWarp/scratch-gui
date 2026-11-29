@@ -14,7 +14,10 @@ module.exports = {
     process (src, filename) {
         const result = babel.transformSync(src, {
             filename: filename,
-            babelrc: true
+            babelrc: true,
+            // babel-preset-jest 没被加载，`jest.mock(...)` 不会被提升到 import 之前，
+            // 结果是 mock 注册得太晚、被测模块已经拿到真实实现。这里手动补上。
+            plugins: [require('babel-plugin-jest-hoist')]
         });
         return {code: result.code, map: result.map || null};
     },

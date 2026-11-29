@@ -2,10 +2,31 @@
  * Compatibility fixes in the GUI for third-party (TurboWarp style) extensions.
  *
  * These patches intentionally live in the editor instead of the extensions so
- * that unmodified extensions keep working with this renderer fork.
+ * that unmodified extensions keep working with this renderer fork. Everything
+ * here is a fallback for renderer builds that still defer SVG materialization
+ * behind `skin._svgImage`; newer builds materialize on read themselves, which
+ * the feature check below detects.
  */
 
 const patchedDrawableClasses = new WeakSet();
+
+/**
+ * Whether this renderer build materializes a deferred SVG when `skin._svgImage`
+ * is read. Newer scratch-render builds expose `_svgImage` as an accessor on
+ * SVGSkin (that is the property extensions such as Mouse Cursor actually read).
+ * Forcing every attached skin to serialize eagerly would then only give up the
+ * deferred-serialization optimization for nothing.
+ * @param {object} renderer The renderer instance.
+ * @returns {boolean} true if the renderer already handles this itself.
+ */
+const hasLazySVGImageAccessor = renderer => {
+    const SVGSkin = renderer.exports && renderer.exports.SVGSkin;
+    if (!SVGSkin) {
+        return false;
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(SVGSkin.prototype, '_svgImage');
+    return Boolean(descriptor && typeof descriptor.get === 'function');
+};
 
 /**
  * Force deferred SVG skins to be materialized as soon as they are attached to
@@ -76,6 +97,10 @@ const materializeAttachedSkins = renderer => {
  */
 const installRendererCompatibility = renderer => {
     if (!renderer || !renderer.exports) {
+        return;
+    }
+    if (hasLazySVGImageAccessor(renderer)) {
+        // This renderer build materializes on read, so there is nothing to patch.
         return;
     }
     patchDrawableSkinMaterialization(renderer);

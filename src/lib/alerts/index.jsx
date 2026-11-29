@@ -371,6 +371,34 @@ const alerts = [
         level: AlertLevels.SUCCESS
     },
     {
+        alertId: 'assetImportError',
+        alertType: AlertTypes.STANDARD,
+        clearList: ['importingAsset', 'assetImportError'],
+        closeButton: true,
+        content: (
+            <FormattedMessage
+                defaultMessage="The asset could not be imported. Check the file and try again."
+                description="Message indicating that an asset could not be imported"
+                id="gui.alerts.assetImportError"
+            />
+        ),
+        level: AlertLevels.WARN
+    },
+    {
+        alertId: 'recordingError',
+        alertType: AlertTypes.STANDARD,
+        clearList: ['recordingError'],
+        closeButton: true,
+        content: (
+            <FormattedMessage
+                defaultMessage="Could not start recording. Check your microphone permission and try again."
+                description="Message shown when microphone recording cannot start"
+                id="gui.alerts.recordingError"
+            />
+        ),
+        level: AlertLevels.WARN
+    },
+    {
         alertId: 'listImportError',
         clearList: ['listImportError'],
         closeButton: true,
