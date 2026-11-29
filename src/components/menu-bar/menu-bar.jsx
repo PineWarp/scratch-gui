@@ -61,9 +61,7 @@ import {
     openGitModal,
     openExtensionManagerModal,
     openHelp,
-    openSimpleDialog,
-    removeCompileError,
-    clearCompileErrors
+    openSimpleDialog
 } from '../../reducers/modals';
 import {analyzeCompileError, formatForCopy} from '../../lib/compile-error-analysis.js';
 import {openCollaborationModal} from '../../reducers/collaboration';
@@ -114,7 +112,7 @@ import {
     closeToolsMenu,
     toolsMenuOpen
 } from '../../reducers/menus';
-import {setFileHandle} from '../../reducers/tw.js';
+import {setFileHandle, removeCompileError, clearCompileErrors} from '../../reducers/tw.js';
 import {setProjectUnchanged} from '../../reducers/project-changed';
 import {showStandardAlert, showAlertWithTimeout, closeAlertWithId} from '../../reducers/alerts';
 import collectMetadata from '../../lib/collect-metadata';
