@@ -11,6 +11,7 @@ const SET_AUTHOR = 'tw/SET_AUTHOR';
 const SET_DESCRIPTION = 'tw/SET_DESCRIPTION';
 const ADD_COMPILE_ERROR = 'tw/ADD_COMPILE_ERROR';
 const CLEAR_COMPILE_ERRORS = 'tw/CLEAR_COMPILE_ERRORS';
+const REMOVE_COMPILE_ERROR = 'tw/REMOVE_COMPILE_ERROR';
 const SET_FILE_HANDLE = 'tw/SET_FILE_HANDLE';
 const SET_USERNAME_INVALID = 'tw/SET_USERNAME_INVALID';
 const SET_HAS_CLOUD_VARIABLES = 'tw/SET_HAS_CLOUD_VARIABLES';
@@ -110,12 +111,16 @@ const reducer = function (state, action) {
         return Object.assign({}, state, {
             compileErrors: [
                 action.error,
-                ...state.compileErrors.slice(0, 7)
+                ...state.compileErrors.slice(0, 19)
             ]
         });
     case CLEAR_COMPILE_ERRORS:
         return Object.assign({}, state, {
             compileErrors: []
+        });
+    case REMOVE_COMPILE_ERROR:
+        return Object.assign({}, state, {
+            compileErrors: state.compileErrors.filter(e => e.id !== action.id)
         });
     case SET_FILE_HANDLE:
         return Object.assign({}, state, {
@@ -239,6 +244,13 @@ const clearCompileErrors = function () {
     };
 };
 
+const removeCompileError = function (id) {
+    return {
+        type: REMOVE_COMPILE_ERROR,
+        id: id
+    };
+};
+
 const setFileHandle = function (fileHandle) {
     return {
         type: SET_FILE_HANDLE,
@@ -298,6 +310,7 @@ export {
     setDescription,
     addCompileError,
     clearCompileErrors,
+    removeCompileError,
     setFileHandle,
     setUsernameInvalid,
     setHasCloudVariables,

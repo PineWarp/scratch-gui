@@ -678,6 +678,19 @@ const localMessages = {
         'gui.connection.updatePeripheral.updateAgainButton': '重试',
         'gui.connection.updatePeripheral.doNotDisconnect': '更新完成前，请不要离开或刷新 Scratch，也不要断开 {extensionName}。',
 
+        // 编译错误菜单（可视化报错增强）
+        'mw.menuBar.compileErrorCount': '{count, plural, other {# 个脚本报错}}',
+        'mw.menuBar.compileErrorClearAll': '全部清除',
+        'mw.menuBar.compileErrorCopy': '复制',
+        'mw.menuBar.compileErrorCopied': '已复制！',
+        'mw.menuBar.compileErrorDismiss': '关闭',
+        'mw.menuBar.compileErrorCopyFull': '复制报错信息',
+        'mw.menuBar.compileErrorLocation': '位置',
+        'mw.menuBar.compileErrorBlock': '积木',
+        'mw.menuBar.compileErrorOpcodes': '积木 ID',
+        'mw.menuBar.compileErrorHint': '可能原因',
+        'mw.menuBar.compileErrorRaw': '原始错误',
+
         // 菜单栏模式切换
         'gui.menuBar.modeMenu': '模式',
         'gui.menuBar.normalMode': '普通模式',
