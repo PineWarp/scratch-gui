@@ -592,14 +592,6 @@ p.hint {
     border: 0;
 }
 
-.alert {
-    padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
-    background: $error-transparent;
-    color: $text-primary;
-    font-size: 0.8125rem;
-}
-
 @container (max-width: 619px) {
     .transport {
         flex-wrap: wrap;

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import classNames from 'classnames';
-import {defineMessages, FormattedMessage, injectIntl, intlShape} from 'react-intl';
+import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import {
     ArrowDownToLine,
     ArrowUpToLine,
@@ -48,7 +48,6 @@ import BufferedInputHOC from '../forms/buffered-input-hoc.jsx';
 import SoundTimeline from './sound-timeline.jsx';
 import {LevelMeter, PlaybackClock} from './sound-readouts.jsx';
 import PlaybackMonitor from '../../lib/audio/playback-monitor.js';
-import {SOUND_BYTE_LIMIT} from '../../lib/audio/audio-util.js';
 import {TOOL_GROUPS, TOOLS, getTool} from '../../lib/audio/sound-tools.js';
 import {formatClock} from '../../lib/audio/sound-time.js';
 import {gainToDb} from '../../lib/audio/sound-data.js';
@@ -960,16 +959,6 @@ const SoundEditor = props => {
             </div>
 
             {compact && activeGroup === 'edit' ? <div className={styles.info}>{infoText}</div> : null}
-
-            {props.size >= SOUND_BYTE_LIMIT ? (
-                <div className={styles.alert}>
-                    <FormattedMessage
-                        defaultMessage="This sound may be too large to upload to Scratch."
-                        description="Message that appears when a sound exceeds the Scratch sound size limit."
-                        id="tw.tooLarge"
-                    />
-                </div>
-            ) : null}
         </div>
     );
 };

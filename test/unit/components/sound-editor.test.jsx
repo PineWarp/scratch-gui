@@ -365,14 +365,4 @@ describe('Sound Editor Component', () => {
         expect(wrapper.find('button[aria-pressed=true]').filterWhere(node => /zero crossings/.test(node.prop('title')))
             .exists()).toBe(true);
     });
-
-    test('warns when the sound is too large', () => {
-        const wrapper = mountWithIntl(
-            <SoundEditor
-                {...props}
-                size={11 * 1000 * 1000}
-            />
-        );
-        expect(wrapper.text()).toContain('too large');
-    });
 });
