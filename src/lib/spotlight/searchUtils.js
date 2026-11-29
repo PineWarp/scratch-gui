@@ -1,4 +1,14 @@
-import {getAllSprites, getAllCostumes, getAllCustomBlocks, getAllSounds} from './vmHelpers.js';
+import {
+    getAllSprites,
+    getAllCostumes,
+    getAllCustomBlocks,
+    getAllSounds,
+    getAllVariables,
+    getAllLists,
+    makeVariableBlockInstance,
+    makeListBlockInstance,
+    makeCustomBlockCallInstance
+} from './vmHelpers.js';
 import {evaluateMath, tryUnitConversion} from './mathUtils.js';
 import {recentRank, RECENTS_MAX} from './recents.js';
 
@@ -125,6 +135,42 @@ const performSearch = (searchValue, querier, blockTypes, vm, previewLimit, searc
     const entityLimit = Math.max(4, Math.min(8, Math.floor(previewLimit / 4)));
     let limited = queryResultObj.limited || queryResults.length > previewLimit;
 
+    // VM-backed sections: variable reporters, list reporters and custom block
+    // calls. Their entries are real blocks, so they preview like palette blocks
+    // and drag straight out of the popup — in both search modes, which is what
+    // makes a middle-click search able to insert them directly.
+    const env = {Blockly: extras.Blockly, workspace: extras.workspace};
+    let variables = [];
+    let lists = [];
+    let customBlockCalls = [];
+    if (env.Blockly && env.workspace) {
+        variables = rankNamed(
+            getAllVariables(vm),
+            query,
+            item => `${item.name} variable 变量`,
+            item => ({block: makeVariableBlockInstance(item, env)})
+        );
+        lists = rankNamed(
+            getAllLists(vm),
+            query,
+            item => `${item.name} list 列表`,
+            item => ({block: makeListBlockInstance(item, env)})
+        );
+        // Only the blocks the current target can actually call: its own plus
+        // the global ones. A call to another sprite's local procedure would
+        // silently do nothing at runtime.
+        const editingId = vm.editingTarget && vm.editingTarget.id;
+        customBlockCalls = rankNamed(
+            getAllCustomBlocks(vm).filter(
+                item => item.targetId === editingId || item.isGlobal
+            ),
+            query,
+            item => `${item.displayName} ${item.targetName} custom block procedure`,
+            item => ({block: makeCustomBlockCallInstance(item, env)}),
+            item => recentBoost(recents, 'asset', `customblock:${item.displayName}`)
+        );
+    }
+
     if (searchMode === 'everything') {
         const sprites = rankNamed(
             getAllSprites(vm),
@@ -147,13 +193,21 @@ const performSearch = (searchValue, querier, blockTypes, vm, previewLimit, searc
             item => ({block: null, soundData: item, isSound: true}),
             item => recentBoost(recents, 'asset', `sound:${item.name}`)
         );
-        const customBlocks = rankNamed(
-            getAllCustomBlocks(vm),
-            query,
-            item => `${item.displayName} ${item.targetName} custom block procedure`,
-            item => ({block: null, customBlockData: item, isCustomBlock: true}),
-            item => recentBoost(recents, 'asset', `customblock:${item.displayName}`)
-        );
+
+        limited = limited || [sprites, costumes, sounds, variables, lists, customBlockCalls]
+            .some(results => results.length > entityLimit);
+        appendSection(blockList, msg('/middle-click-popup/sprites'), sprites.slice(0, entityLimit));
+        appendSection(blockList, msg('/middle-click-popup/costumes'), costumes.slice(0, entityLimit));
+        appendSection(blockList, msg('/middle-click-popup/sounds'), sounds.slice(0, entityLimit));
+    } else if ([variables, lists, customBlockCalls].some(results => results.length > entityLimit)) {
+        limited = true;
+    }
+
+    appendSection(blockList, msg('/middle-click-popup/variables'), variables.slice(0, entityLimit));
+    appendSection(blockList, msg('/middle-click-popup/lists'), lists.slice(0, entityLimit));
+    appendSection(blockList, msg('/middle-click-popup/custom-blocks'), customBlockCalls.slice(0, entityLimit));
+
+    if (searchMode === 'everything') {
         const actionResults = rankNamed(
             actions,
             query,
@@ -168,13 +222,6 @@ const performSearch = (searchValue, querier, blockTypes, vm, previewLimit, searc
             item => ({block: null, actionData: item, isAction: true}),
             item => recentBoost(recents, 'action', item.id)
         );
-
-        limited = limited || [sprites, costumes, sounds, customBlocks]
-            .some(results => results.length > entityLimit);
-        appendSection(blockList, msg('/middle-click-popup/sprites'), sprites.slice(0, entityLimit));
-        appendSection(blockList, msg('/middle-click-popup/costumes'), costumes.slice(0, entityLimit));
-        appendSection(blockList, msg('/middle-click-popup/sounds'), sounds.slice(0, entityLimit));
-        appendSection(blockList, msg('/middle-click-popup/custom-blocks'), customBlocks.slice(0, entityLimit));
         appendSection(blockList, msg('/middle-click-popup/actions'), actionResults.slice(0, entityLimit));
         appendSection(blockList, msg('/middle-click-popup/docs'), docsResults.slice(0, entityLimit));
     }

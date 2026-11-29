@@ -381,7 +381,14 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
 
                 const searchResult = performSearch(
                     popupInput.value, querier, blockTypes, vm, PREVIEW_LIMIT, searchMode,
-                    {actions, docs, recents: getRecents()}, msg
+                    {
+                        actions,
+                        docs,
+                        recents: getRecents(),
+                        Blockly,
+                        workspace: Blockly.getMainWorkspace()
+                    },
+                    msg
                 );
                 const blockList = searchResult.blockList;
                 queryIllegalResult = searchResult.queryIllegalResult;
