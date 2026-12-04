@@ -77,6 +77,7 @@ import _no_category_text from "../addons/no-category-text/_manifest_entry.js";
 import _green_flag_order from "../addons/green-flag-order/_manifest_entry.js";
 import _remove_extension_button from "../addons/remove-extension-button/_manifest_entry.js";
 import _merge_operators from "../addons/merge-operators/_manifest_entry.js";
+import _if_plus from "../addons/if-plus/_manifest_entry.js";
 import _tab_styles from "../addons/tab-styles/_manifest_entry.js";
 import _window_theme from "../addons/window-theme/_manifest_entry.js";
 import _comment_markdown from "../addons/tw-comment-markdown-editor/_manifest_entry.js";
@@ -168,6 +169,7 @@ export default {
   "green-flag-order": _green_flag_order,
   "remove-extension-button": _remove_extension_button,
   "merge-operators": _merge_operators,
+  "if-plus": _if_plus,
   "tab-styles": _tab_styles,
   "window-theme": _window_theme,
   "tw-comment-markdown-editor": _comment_markdown,

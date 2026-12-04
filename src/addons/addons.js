@@ -78,7 +78,8 @@ const addons = [
     'green-flag-order',
     'remove-extension-button',
     'project-size-display',
-    'merge-operators'
+    'merge-operators',
+    'if-plus'
 ];
 
 const newAddons = [
