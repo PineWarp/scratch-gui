@@ -49,13 +49,14 @@ export default async function ({addon, console}) {
         try {
             // getBoundingRectangle is in screen coordinates; the button lives
             // inside the block's own SVG tree, so position it in block units —
-            // bottom-right corner, over the end of the bottom bar of the C.
+            // inset from the bottom-right corner so the whole button stays
+            // inside the block (over the end of the bottom bar of the C).
             const {width, height} = block.getHeightWidth();
             if (typeof width === 'number' && typeof height === 'number' &&
-                width > 18 && height > 18) {
+                width > 24 && height > 24) {
                 group.setAttribute(
                     'transform',
-                    `translate(${width - 9}, ${height - 9})`
+                    `translate(${width - 15}, ${height - 15})`
                 );
             }
         } catch (error) {
