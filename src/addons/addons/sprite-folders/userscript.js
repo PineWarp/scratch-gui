@@ -1,3 +1,5 @@
+import {playMenuExit} from '../../../lib/bl-menu-animation.js';
+
 export default async ({ addon, console, msg }) => {
     const DIVIDER = '//';
 
@@ -520,7 +522,7 @@ export default async ({ addon, console, msg }) => {
         btnRename.className = 'sa-context-menu-item';
         btnRename.textContent = msg('rename');
         btnRename.addEventListener('click', () => {
-            menu.remove();
+            playMenuExit(menu);
             renameFolder(foldername);
         });
 
@@ -528,7 +530,7 @@ export default async ({ addon, console, msg }) => {
         btnDelete.className = 'sa-context-menu-item';
         btnDelete.textContent = hasSprites ? msg('delete') : msg('remove-folder');
         btnDelete.addEventListener('click', () => {
-            menu.remove();
+            playMenuExit(menu);
             deleteFolder(foldername);
         });
 
@@ -539,7 +541,7 @@ export default async ({ addon, console, msg }) => {
 
         const closeMenu = (e2) => {
             if (!menu.contains(e2.target)) {
-                menu.remove();
+                playMenuExit(menu);
                 document.removeEventListener('click', closeMenu);
             }
         };
@@ -558,7 +560,7 @@ export default async ({ addon, console, msg }) => {
         duplicateBtn.className = 'sa-context-menu-item';
         duplicateBtn.textContent = msg('duplicate');
         duplicateBtn.addEventListener('click', () => {
-            menu.remove();
+            playMenuExit(menu);
             vm.duplicateSprite(sprite.id);
         });
 
@@ -566,7 +568,7 @@ export default async ({ addon, console, msg }) => {
         exportBtn.className = 'sa-context-menu-item';
         exportBtn.textContent = msg('export');
         exportBtn.addEventListener('click', () => {
-            menu.remove();
+            playMenuExit(menu);
             // Find the original wrapper and call its export handler
             const originalWrappers = container.querySelectorAll('[class*="sprite-selector_sprite-wrapper"]');
             for (const wrapper of originalWrappers) {
@@ -587,7 +589,7 @@ export default async ({ addon, console, msg }) => {
         renameBtn.className = 'sa-context-menu-item';
         renameBtn.textContent = msg('rename');
         renameBtn.addEventListener('click', async () => {
-            menu.remove();
+            playMenuExit(menu);
             const newName = await window.__bilupPrompt(msg('rename-sprite-prompt'), sprite.name || sprite.sprite?.name);
             if (newName && newName !== (sprite.name || sprite.sprite?.name)) {
                 vm.renameSprite(sprite.id, newName);
@@ -599,7 +601,7 @@ export default async ({ addon, console, msg }) => {
         deleteBtn.textContent = msg('delete');
         deleteBtn.addEventListener('click', () => {
             if (confirm(msg('delete-sprite-confirm'))) {
-                menu.remove();
+                playMenuExit(menu);
                 vm.deleteSprite(sprite.id);
             }
         });
@@ -613,7 +615,7 @@ export default async ({ addon, console, msg }) => {
 
         const closeMenu = (e2) => {
             if (!menu.contains(e2.target)) {
-                menu.remove();
+                playMenuExit(menu);
                 document.removeEventListener('click', closeMenu);
             }
         };

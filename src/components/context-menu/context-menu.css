@@ -15,8 +15,13 @@
 
    --visible 类只在 state.isVisible 为 true 时出现（库 helpers.js 的
    cssClasses.menuVisible），用它把隐藏态彻底移出渲染树，显示态行为不变
-   （库在 --visible 出现后还会用 rAF 校正位置与 opacity，不受影响）。 */
-:global(nav.react-contextmenu):global(:not(.react-contextmenu--visible)) {
+   （库在 --visible 出现后还会用 rAF 校正位置与 opacity，不受影响）。
+
+   退场动画期间例外：context-menu.jsx 的隐藏事件监听会给 <nav> 打上
+   data-bl-menu-closing，这条规则就不再命中，节点保留 150ms 播放
+   bl-menu-animation.css 里的 bl-menu-exit，动画结束后 JS 摘掉标记，
+   菜单重新回到 display:none。 */
+:global(nav.react-contextmenu):global(:not(.react-contextmenu--visible)):global(:not([data-bl-menu-closing])) {
     display: none;
 }
 

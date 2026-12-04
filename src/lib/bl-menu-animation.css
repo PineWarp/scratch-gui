@@ -14,40 +14,19 @@
  * 因此不会影响菜单的定位、点击和键盘导航。
  */
 
-@keyframes bl-menu-enter {
-    from {
-        opacity: 0;
-        transform: scale(0.94) translateY(-2px);
-    }
-
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
 /* react-contextmenu 的显隐依赖 inline style 上的 opacity + transition，
    但隐藏态被 context-menu.css 用 display:none 移出了渲染树（性能需要），
    于是元素从 display:none 切到可见时，库写上的 opacity 过渡来不及产生起始帧，
    菜单会"秒现"、看不到淡入。所以这里补一个显式的透明度动画来保证入场可见；
-   动画只在播放期间覆盖 inline opacity，结束后仍由库的 inline opacity:1 接管。
-   缩放动画单独延迟，见下。 */
-@keyframes bl-menu-fade-enter {
+   动画只在播放期间覆盖 inline opacity，结束后仍由库的 inline opacity:1 接管。 */
+@keyframes bl-menu-enter {
     from {
         opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes bl-menu-scale-enter {
-    from {
         transform: scale(0.94);
     }
 
     to {
+        opacity: 1;
         transform: scale(1);
     }
 }
@@ -57,36 +36,37 @@
    库把库内固定类名 react-contextmenu / react-contextmenu--visible 挂在 <nav> 上，
    显示时加上 --visible，类一加上动画即重新播放。
 
-   45ms 的延迟是必需的：该库靠 getBoundingClientRect() 决定菜单是否会超出视口、
-   要不要向上/向左翻转，而 rect 会把 transform 一起算进去。延迟到它测量（2 个
-   RAF，约 32ms）之后再起缩放动画（fill-mode 默认 none，延迟期间不施加任何变换），
-   测量就不会被缩放干扰，翻转位置与实际尺寸一致。
-   透明度淡入不参与 rect 测量，所以不加延迟、立刻开始。 */
+   四套菜单统一用同一个 keyframes、同一个时长和曲线：淡入与缩放同时开始、同时结束
+   （不再给缩放单独加延迟，否则这套菜单的动画总时长会比另外三套多 45ms，开关快慢
+   对不上）。
+
+   transition: none 也是必需的：.context-menu 自带 opacity 0.2s 过渡，而过渡的
+   优先级高于动画，不关掉的话这套菜单的淡入会变成 200ms，比 Blockly / 文件夹 /
+   文件树菜单（0.13s）明显慢一拍。 */
 :global(html:not(.no-window-animation)) :global(nav.react-contextmenu.react-contextmenu--visible) {
     transform-origin: top left;
-    animation:
-        bl-menu-fade-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1),
-        bl-menu-scale-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1) 0.045s;
+    animation: bl-menu-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1);
+    transition: none;
 }
 
 /* 2) scratch-blocks 原生右键菜单（Blockly.ContextMenu）
    每次 show 都会重建一个 .blocklyContextMenu 节点，插入 .blocklyWidgetDiv 之后
-   才定位，所以动画起点就是光标位置，不会闪一下。 */
-:global(html:not(.no-window-animation)) :global(.blocklyContextMenu) {
-    transform-origin: top left;
-    animation: bl-menu-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
+   才定位，所以动画起点就是光标位置，不会闪一下。
 
-/* 3) sprite-folders 扩展的角色文件夹右键菜单 */
-:global(html:not(.no-window-animation)) :global(.sa-folder-context-menu) {
-    transform-origin: top left;
-    animation: bl-menu-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-/* 4) 文件树（.fractch）右键菜单
+   3) sprite-folders 扩展的角色文件夹右键菜单
+   4) 文件树（.fractch）右键菜单
    src/components/mw-fractch-workspace/fractch-workspace.jsx
-   类名来自 CSS Module（fractch-workspace_context-menu_xxxxx），用属性选择器匹配。 */
-:global(html:not(.no-window-animation)) :global([class*="fractch-workspace_context-menu"]) {
+   类名来自 CSS Module（fractch-workspace_context-menu_xxxxx），用属性选择器匹配。
+
+   5) 素材库弹窗 / 素材管理器里的右键菜单
+   src/components/mw-assets-modal/assets-modal.jsx
+   src/components/project-assets-manager/project-assets-manager.jsx
+   这两套菜单是组件自己的绝对定位 div，类名也被 CSS Module 哈希过，所以改用
+   组件挂上的 data-bl-context-menu 钩子匹配，保证与其它右键菜单同一套动效。 */
+:global(html:not(.no-window-animation)) :global(.blocklyContextMenu),
+:global(html:not(.no-window-animation)) :global(.sa-folder-context-menu),
+:global(html:not(.no-window-animation)) :global([class*="fractch-workspace_context-menu"]),
+:global(html:not(.no-window-animation)) :global([data-bl-context-menu]) {
     transform-origin: top left;
     animation: bl-menu-enter 0.13s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
@@ -164,4 +144,40 @@
 
 :global(html:not(.no-window-animation)) :global([data-mw-dropdown][data-flipped="true"][data-closing="true"]) {
     animation-name: bl-dropdown-exit-up;
+}
+
+/* 6) 右键菜单退场动画
+   四套右键菜单共用同一条规则：关闭时由 lib/bl-menu-animation.js 给菜单节点打上
+   data-bl-menu-closing，动画播完再移除节点 / 恢复 display:none。
+     - react-contextmenu：库隐藏时只写 inline opacity:0 并摘掉 --visible 类，
+       context-menu.css 原本会立刻 display:none，靠这个标记把隐藏延后到动画结束；
+     - scratch-blocks：WidgetDiv 会同步清空容器，退场改用克隆层（.bl-menu-ghost）；
+     - sprite-folders / .fractch 文件树：直接延迟 remove。
+   transition: none 是必需的：react-contextmenu 的 <nav> 自带 opacity 0.2s 过渡，
+   而过渡的优先级高于动画，不关掉的话透明度会被过渡拖长、在 display:none 时硬切。
+
+   时长 0.13s、曲线 cubic-bezier(0.2, 0.9, 0.3, 1) 与入场完全一致（同一组 keyframes
+   的反向），保证「打开」和「关闭」的快慢与缓动手感对得上。 */
+@keyframes bl-menu-exit {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+}
+
+:global(html:not(.no-window-animation)) :global([data-bl-menu-closing]) {
+    transform-origin: top left;
+    animation: bl-menu-exit 0.13s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    transition: none;
+    pointer-events: none;
+}
+
+/* Blockly 的克隆层里装的是「已经显示过」的菜单，不要再播一次入场动画。 */
+:global(html:not(.no-window-animation)) :global([data-bl-menu-closing]) :global(.blocklyContextMenu) {
+    animation: none;
 }

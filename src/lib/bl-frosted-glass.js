@@ -1611,8 +1611,12 @@ const TARGET_CSS = {
    都会给元素建立独立合成层并让它在背后内容变化时重算模糊，若对隐藏态也生效，
    背包这种“每一项一个菜单”的列表会按项数线性拖慢整个编辑器。
    （隐藏态同时被 context-menu.css 的 display:none 移出渲染树，这里再加一道，
-   防止以后有人改掉那条规则又把问题带回来。） */
-nav.react-contextmenu.react-contextmenu--visible {
+   防止以后有人改掉那条规则又把问题带回来。）
+
+   退场动画期间（data-bl-menu-closing，约 150ms）也要保留玻璃底：节点此刻已经
+   没有 --visible 类，如果不同时命中，关闭瞬间会从玻璃底突变成实色再淡出。 */
+nav.react-contextmenu.react-contextmenu--visible,
+nav.react-contextmenu[data-bl-menu-closing] {
     background: var(--fg-glass-overlay) !important;
     background-color: var(--fg-glass-overlay) !important;
     backdrop-filter: var(--fg-filter-overlay) !important;

@@ -25,6 +25,7 @@ import {
 import Modal from '../../containers/windowed-modal.jsx';
 import {costumeUpload, soundUpload} from '../../lib/file-uploader.js';
 import downloadBlob from '../../lib/utils/download-blob.js';
+import {menuAnimationsEnabled, MENU_EXIT_MS} from '../../lib/bl-menu-animation.js';
 import FileTypeIcon from './file-type-icon.jsx';
 
 import styles from './project-assets-manager.css';
@@ -512,6 +513,7 @@ class ProjectAssetsManager extends React.Component {
             sortDir: 1,
             viewMode: 'list',
             menu: null,
+            menuClosing: false,
             draggingId: null,
             dragOverId: null,
             busy: false,
@@ -527,6 +529,8 @@ class ProjectAssetsManager extends React.Component {
         this.importTarget = null;
         this.cachedTree = null;
         this.cachedIndex = null;
+        // 菜单退场动画的收尾定时器（见 closeMenu）
+        this.menuCloseTimer = null;
 
         [
             'focusList',
@@ -569,6 +573,11 @@ class ProjectAssetsManager extends React.Component {
 
     componentDidMount () {
         this.focusList();
+    }
+
+    componentWillUnmount () {
+        clearTimeout(this.menuCloseTimer);
+        this.menuCloseTimer = null;
     }
 
     getIndex () {
@@ -1112,7 +1121,10 @@ class ProjectAssetsManager extends React.Component {
         let y = event.clientY - rect.top;
         x = Math.max(8, Math.min(x, rect.width - MENU_WIDTH - 8));
         y = Math.max(8, Math.min(y, rect.height - menuHeight - 8));
-        this.setState({menu: {x, y, items}});
+        // 上一个菜单可能还在退场，直接换成新菜单（不播完再开，避免两个菜单重叠）
+        clearTimeout(this.menuCloseTimer);
+        this.menuCloseTimer = null;
+        this.setState({menu: {x, y, items}, menuClosing: false});
     }
 
     buildMenuItems (item, selection) {
@@ -1189,17 +1201,30 @@ class ProjectAssetsManager extends React.Component {
         return items;
     }
 
+    // 关闭时先播退场动画，动画播完再卸载菜单；动画开关关闭时保持原来的立即关闭
+    closeMenu () {
+        if (!this.state.menu || this.menuCloseTimer) return;
+        if (!menuAnimationsEnabled()) {
+            this.setState({menu: null});
+            return;
+        }
+        this.setState({menuClosing: true});
+        this.menuCloseTimer = setTimeout(() => {
+            this.menuCloseTimer = null;
+            this.setState({menu: null, menuClosing: false});
+        }, MENU_EXIT_MS);
+    }
+
     handleMenuBackdrop () {
-        this.setState({menu: null});
+        this.closeMenu();
     }
 
     handleMenuClick (event) {
         const index = Number(event.currentTarget.dataset.menuIndex);
         const menu = this.state.menu;
         const item = menu && menu.items[index];
-        this.setState({menu: null}, () => {
-            if (item && item.action) item.action();
-        });
+        this.closeMenu();
+        if (item && item.action) item.action();
     }
 
     handleRowDragStart (event) {
@@ -1589,7 +1614,7 @@ class ProjectAssetsManager extends React.Component {
     }
 
     renderMenu () {
-        const {menu} = this.state;
+        const {menu, menuClosing} = this.state;
         if (!menu) return null;
         return (
             <React.Fragment>
@@ -1600,6 +1625,8 @@ class ProjectAssetsManager extends React.Component {
                 />
                 <div
                     className={styles.contextMenu}
+                    data-bl-context-menu="true"
+                    data-bl-menu-closing={menuClosing ? 'true' : null}
                     style={{left: `${menu.x}px`, top: `${menu.y}px`}}
                 >
                     {menu.items.map((item, index) => {

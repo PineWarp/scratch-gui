@@ -2,6 +2,7 @@ import {getVanillaPalette} from './mw-vanilla-palette';
 import {getItem as getStorageItem, setItem as setStorageItem} from './utils/safe-storage.js';
 import {applyCatBlocksToLoadedBlockly} from './mw-cat-blocks.js';
 import {installBlocklyContextMenuIcons} from './context-menu-icons.js';
+import {installBlocklyContextMenuExit} from './bl-menu-animation.js';
 
 let _ScratchBlocks = null;
 
@@ -56,6 +57,12 @@ const load = () => {
 
             try {
                 installBlocklyContextMenuIcons(_ScratchBlocks);
+            } catch (e) {
+                // ignore
+            }
+
+            try {
+                installBlocklyContextMenuExit(_ScratchBlocks);
             } catch (e) {
                 // ignore
             }

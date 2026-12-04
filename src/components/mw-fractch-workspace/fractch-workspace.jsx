@@ -45,6 +45,7 @@ import {parseConflicts, resolutionText} from '../../lib/git/conflicts';
 import {sanitize} from '../../lib/git/fractch-tree';
 import {setCodeSearch} from '../../lib/find-bar/api';
 import {CLOSE_CONTEXT_MENUS_EVENT} from '../../lib/utils/close-context-menus';
+import {menuAnimationsEnabled, MENU_EXIT_MS} from '../../lib/bl-menu-animation.js';
 
 import FractchTerminal, {CODE_FONT} from './fractch-terminal.jsx';
 
@@ -555,7 +556,7 @@ FileTree.propTypes = {
     onToggleFolder: PropTypes.func.isRequired
 };
 
-const ContextMenu = ({colors, menu, onClose, onCreate, onDelete, onRename}) => {
+const ContextMenu = ({closing, colors, menu, onClose, onCreate, onDelete, onRename}) => {
     const intl = useIntl();
     const [renaming, setRenaming] = useState(false);
     const [confirming, setConfirming] = useState(false);
@@ -595,6 +596,7 @@ const ContextMenu = ({colors, menu, onClose, onCreate, onDelete, onRename}) => {
     return (
         <div
             className={styles.contextMenu}
+            data-bl-menu-closing={closing ? 'true' : null}
             data-mw-context-menu="true"
             role="presentation"
             style={{
@@ -659,6 +661,7 @@ const ContextMenu = ({colors, menu, onClose, onCreate, onDelete, onRename}) => {
 };
 
 ContextMenu.propTypes = {
+    closing: PropTypes.bool,
     colors: PropTypes.shape({
         contextMenuActiveBackground: PropTypes.string,
         contextMenuBackground: PropTypes.string,
@@ -976,6 +979,9 @@ const FractchWorkspace = ({exitRequested, onExit, theme, vm}) => {
     const [dragging, setDragging] = useState(false);
     const [dropTarget, setDropTarget] = useState(null);
     const [menu, setMenu] = useState(null);
+    // 右键菜单的退场阶段：先播 bl-menu-exit，再真正卸载（见 handleCloseMenu）
+    const [menuClosing, setMenuClosing] = useState(false);
+    const menuCloseTimer = useRef(null);
     const [dirtyFiles, setDirtyFiles] = useState([]);
     const [cursor, setCursor] = useState({column: 1, line: 1});
     const [loading, setLoading] = useState(true);
@@ -1516,10 +1522,29 @@ const FractchWorkspace = ({exitRequested, onExit, theme, vm}) => {
         event.preventDefault();
         event.stopPropagation();
         const {path, type} = event.currentTarget.dataset;
+        // 上一个菜单可能还在退场，直接换成新菜单（不播完再开，避免两个菜单重叠）
+        clearTimeout(menuCloseTimer.current);
+        menuCloseTimer.current = null;
+        setMenuClosing(false);
         setMenu({path: path || '', type: type || 'root', x: event.clientX, y: event.clientY});
     }, []);
 
-    const handleCloseMenu = useCallback(() => setMenu(null), []);
+    // 关闭时先打上退场标记，播完动画再卸载；动画开关关闭时保持原来的立即关闭
+    const handleCloseMenu = useCallback(() => {
+        if (!menu || menuCloseTimer.current) return;
+        if (!menuAnimationsEnabled()) {
+            setMenu(null);
+            return;
+        }
+        setMenuClosing(true);
+        menuCloseTimer.current = setTimeout(() => {
+            menuCloseTimer.current = null;
+            setMenu(null);
+            setMenuClosing(false);
+        }, MENU_EXIT_MS);
+    }, [menu]);
+
+    useEffect(() => () => clearTimeout(menuCloseTimer.current), []);
 
     const handleCreateFile = useCallback(async (target, name) => {
         const directory = target.type === 'folder' ? target.path : dirnameOf(target.path);
@@ -1597,22 +1622,20 @@ const FractchWorkspace = ({exitRequested, onExit, theme, vm}) => {
     }, [disposeModel, handleWorktreeChanged]);
 
     useEffect(() => {
-        const close = () => setMenu(null);
         if (menu) {
-            window.addEventListener('click', close);
-            window.addEventListener('blur', close);
+            window.addEventListener('click', handleCloseMenu);
+            window.addEventListener('blur', handleCloseMenu);
         }
         return () => {
-            window.removeEventListener('click', close);
-            window.removeEventListener('blur', close);
+            window.removeEventListener('click', handleCloseMenu);
+            window.removeEventListener('blur', handleCloseMenu);
         };
-    }, [menu]);
+    }, [menu, handleCloseMenu]);
 
     useEffect(() => {
-        const close = () => setMenu(null);
-        window.addEventListener(CLOSE_CONTEXT_MENUS_EVENT, close);
-        return () => window.removeEventListener(CLOSE_CONTEXT_MENUS_EVENT, close);
-    }, []);
+        window.addEventListener(CLOSE_CONTEXT_MENUS_EVENT, handleCloseMenu);
+        return () => window.removeEventListener(CLOSE_CONTEXT_MENUS_EVENT, handleCloseMenu);
+    }, [handleCloseMenu]);
 
     const handleCompleteMerge = useCallback(async () => {
         setWorking(true);
@@ -1854,6 +1877,7 @@ const FractchWorkspace = ({exitRequested, onExit, theme, vm}) => {
             </div>
             {menu ? (
                 <ContextMenu
+                    closing={menuClosing}
                     colors={theme.getBlockColors()}
                     menu={menu}
                     onClose={handleCloseMenu}

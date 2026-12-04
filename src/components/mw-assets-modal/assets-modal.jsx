@@ -25,6 +25,7 @@ import Modal from '../../containers/windowed-modal.jsx';
 import AssetList, {readDraggedIndices} from './asset-list.jsx';
 import AssetPreview from './asset-preview.jsx';
 import {formatBytes} from '../../lib/utils/bytes';
+import {menuAnimationsEnabled, MENU_EXIT_MS} from '../../lib/bl-menu-animation.js';
 import styles from './assets-modal.css';
 
 const messages = defineMessages({
@@ -88,16 +89,32 @@ class AssetsModal extends React.Component {
             'handlePreviewExport',
             'handlePreviewDelete'
         ]);
-        this.state = {menu: null};
+        this.state = {menu: null, menuClosing: false};
         this.bodyRef = React.createRef();
+        // 菜单退场动画的收尾定时器（见 closeMenu）
+        this.menuCloseTimer = null;
+    }
+
+    componentWillUnmount () {
+        clearTimeout(this.menuCloseTimer);
+        this.menuCloseTimer = null;
     }
 
     closeMenu () {
-        this.setState({menu: null});
+        if (!this.state.menu || this.menuCloseTimer) return;
+        if (!menuAnimationsEnabled()) {
+            this.setState({menu: null});
+            return;
+        }
+        this.setState({menuClosing: true});
+        this.menuCloseTimer = setTimeout(() => {
+            this.menuCloseTimer = null;
+            this.setState({menu: null, menuClosing: false});
+        }, MENU_EXIT_MS);
     }
 
     runAction (action) {
-        this.setState({menu: null});
+        this.closeMenu();
         action();
     }
 
@@ -261,7 +278,10 @@ class AssetsModal extends React.Component {
         x = Math.max(8, Math.min(x, rect.width - MENU_WIDTH - 8));
         y = Math.max(8, Math.min(y, rect.height - menuHeight - 8));
 
-        this.setState({menu: {x, y, items}});
+        // 上一个菜单可能还在退场，直接换成新菜单（不播完再开，避免两个菜单重叠）
+        clearTimeout(this.menuCloseTimer);
+        this.menuCloseTimer = null;
+        this.setState({menu: {x, y, items}, menuClosing: false});
     }
 
     handleSearchInput (e) {
@@ -653,6 +673,8 @@ class AssetsModal extends React.Component {
                             />
                             <div
                                 className={styles.contextMenu}
+                                data-bl-context-menu="true"
+                                data-bl-menu-closing={this.state.menuClosing ? 'true' : null}
                                 style={{
                                     left: this.state.menu.x,
                                     top: this.state.menu.y

@@ -1,4 +1,5 @@
 import LazyScratchBlocks from '../tw-lazy-scratch-blocks';
+import {playMenuExit} from '../bl-menu-animation.js';
 
 // React 状态驱动的菜单（如 fractch 文件树）监听该事件后自行关闭
 const CLOSE_CONTEXT_MENUS_EVENT = 'mw:close-context-menus';
@@ -33,7 +34,7 @@ const hideReactContextMenus = () => {
 };
 
 const hideSpriteFolderContextMenus = () => {
-    document.querySelectorAll('.sa-folder-context-menu').forEach(menu => menu.remove());
+    document.querySelectorAll('.sa-folder-context-menu').forEach(menu => playMenuExit(menu));
 };
 
 const hideBlocklyContextMenu = () => {
