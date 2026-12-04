@@ -17,6 +17,12 @@ const normalize = value => `${value || ''}`.normalize('NFKD')
     .toLowerCase()
     .trim();
 
+// 运行时构造：写成正则字面量会被 @babel/plugin-transform-unicode-property-regex
+// 交给 regexpu-core 重写，而当前锁文件里的 regexpu-core 与旧版 babel 辅助插件
+// 不兼容，编译时会抛 "symbol.charCodeAt is not a function"。字符串形式不经过该
+// 变换，浏览器原生支持 \p{...}（u 标志），语义不变。
+const WORD_SEPARATOR = new RegExp('[^\\p{L}\\p{N}]+', 'u');
+
 const isSubsequence = (needle, haystack) => {
     let index = 0;
     for (const character of haystack) {
@@ -33,7 +39,7 @@ const scoreText = (value, rawQuery) => {
     if (text === query) return 4000;
     if (text.startsWith(query)) return 3200 - text.length;
 
-    const words = text.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const words = text.split(WORD_SEPARATOR).filter(Boolean);
     if (words.some(word => word.startsWith(query))) return 2600 - text.length;
     if (text.includes(query)) return 2000 - text.length;
 

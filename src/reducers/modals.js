@@ -24,7 +24,6 @@ const MODAL_GIT = 'gitModal';
 const MODAL_PREFERENCES = 'preferencesModal';
 const MODAL_SIMPLE_DIALOG = 'simpleDialog';
 const MODAL_SHORTCUT_MANAGER = 'shortcutManagerModal';
-const MODAL_WARPTHEME = 'bilmeModal';
 const MODAL_CUSTOM_GALLERY = 'customGalleryModal';
 const MODAL_DEBUGGER = 'debuggerModal';
 const MODAL_ROTUR_LOGIN = 'roturLoginModal';
@@ -56,7 +55,6 @@ const initialState = {
     [MODAL_PREFERENCES]: false,
     [MODAL_SIMPLE_DIALOG]: false,
     [MODAL_SHORTCUT_MANAGER]: false,
-    [MODAL_WARPTHEME]: false,
     [MODAL_CUSTOM_GALLERY]: false,
     [MODAL_DEBUGGER]: false,
     [MODAL_ROTUR_LOGIN]: false,
@@ -174,9 +172,6 @@ const openShortcutManagerModal = function () {
     setSettingsModalInitialView('shortcuts');
     return openModal(MODAL_SETTINGS);
 };
-const openBilmeModal = function () {
-    return openModal(MODAL_WARPTHEME);
-};
 const openCustomGalleryModal = function () {
     return openModal(MODAL_CUSTOM_GALLERY);
 };
@@ -285,9 +280,6 @@ const closePreferencesModal = function () {
 const closeShortcutManagerModal = function () {
     return closeModal(MODAL_SHORTCUT_MANAGER);
 };
-const closeBilmeModal = function () {
-    return closeModal(MODAL_WARPTHEME);
-};
 const closeCustomGalleryModal = function () {
     return closeModal(MODAL_CUSTOM_GALLERY);
 };
@@ -317,7 +309,6 @@ export {
     openGitModal,
     openPreferencesModal,
     openShortcutManagerModal,
-    openBilmeModal,
     openDebuggerModal,
     closeDebuggerModal,
     openRoturLoginModal,
@@ -351,7 +342,6 @@ export {
     closeGitModal,
     closePreferencesModal,
     closeShortcutManagerModal,
-    closeBilmeModal,
     closeCustomGalleryModal,
     openCustomGalleryModal
 };
