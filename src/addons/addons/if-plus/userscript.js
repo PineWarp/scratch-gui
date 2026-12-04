@@ -47,11 +47,15 @@ export default async function ({addon, console}) {
         group.appendChild(mark);
 
         try {
-            const bounds = block.getBoundingRectangle();
-            if (bounds && typeof bounds.right === 'number' && typeof bounds.bottom === 'number') {
+            // getBoundingRectangle is in screen coordinates; the button lives
+            // inside the block's own SVG tree, so position it in block units —
+            // bottom-right corner, over the end of the bottom bar of the C.
+            const {width, height} = block.getHeightWidth();
+            if (typeof width === 'number' && typeof height === 'number' &&
+                width > 18 && height > 18) {
                 group.setAttribute(
                     'transform',
-                    `translate(${bounds.right - 9}, ${bounds.bottom - 9})`
+                    `translate(${width - 9}, ${height - 9})`
                 );
             }
         } catch (error) {
