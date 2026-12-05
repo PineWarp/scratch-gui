@@ -20,5 +20,8 @@ import React from 'react';
 
 import Interface from './render-interface.jsx';
 import render from './app-target';
+// Android 壳的 Web 侧适配层：读 ?project= 加载作品、自动保存、上报就绪。
+// 在浏览器 / 桌面版里没有任何副作用（见文件头注释）。
+import '../lib/bilup-mobile';
 
 render(<Interface />);
