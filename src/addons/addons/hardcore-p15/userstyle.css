@@ -1,0 +1,56 @@
+/* Batch Replace */
+.hc-br-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-br-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-br-info { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:4px; }
+.hc-br-row { display:flex; justify-content:space-between; gap:8px; font-size:12px; }
+.hc-br-key { opacity:.5; white-space:nowrap; }
+.hc-br-val { font-weight:600; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:240px; }
+.hc-br-refs { flex:1; overflow-y:auto; padding:4px 0; }
+.hc-br-ref-row { display:flex; align-items:center; gap:8px; padding:4px 14px; cursor:pointer; font-size:11px; }
+.hc-br-ref-row:hover { background:rgba(255,255,255,.06); }
+.hc-br-ref-sprite { opacity:.6; min-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-br-ref-block { opacity:.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-br-empty { padding:12px 14px; opacity:.3; font-size:12px; }
+.hc-br-field { padding:10px 14px; border-top:1px solid rgba(255,255,255,.08); display:flex; flex-direction:column; gap:4px; }
+.hc-br-label { font-size:11px; opacity:.5; }
+.hc-br-input { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:4px; padding:6px 10px; color:inherit; font-size:13px; outline:none; }
+.hc-br-input:focus { border-color:var(--looks-secondary,#4c97ff); }
+.hc-br-buttons { display:flex; justify-content:flex-end; gap:8px; padding:8px 14px; border-top:1px solid rgba(255,255,255,.06); }
+.hc-br-btn { border:0; border-radius:4px; padding:6px 16px; font-size:12px; cursor:pointer; transition:opacity .15s; }
+.hc-br-cancel { background:transparent; color:rgba(255,255,255,.5); }
+.hc-br-cancel:hover { background:rgba(255,255,255,.08); color:#fff; }
+.hc-br-ok { background:var(--looks-secondary,#4c97ff); color:#fff; font-weight:600; }
+.hc-br-ok:hover { opacity:.85; }
+.hc-br-ok:disabled { opacity:.4; cursor:default; }
+
+/* Orphan Detect */
+.hc-od-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-od-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-od-count { padding:10px 14px; font-size:13px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-od-empty { padding:20px; text-align:center; opacity:.3; font-size:13px; }
+.hc-od-item { border-bottom:1px solid rgba(255,255,255,.04); }
+.hc-od-name { padding:8px 14px 2px; font-size:13px; font-weight:600; }
+.hc-od-type { padding:0 14px 4px; font-size:11px; }
+.hc-od-type.no-receiver { color:#ff9800; }
+.hc-od-type.no-sender { color:#2196f3; }
+.hc-od-refs { padding:0 14px 8px; }
+.hc-od-ref { display:flex; align-items:center; gap:8px; padding:2px 0; cursor:pointer; font-size:11px; opacity:.6; }
+.hc-od-ref:hover { opacity:1; }
+.hc-od-ref-sprite { min-width:50px; }
+.hc-od-ref-type { opacity:.5; }
+
+/* Symbol Reference Panel */
+.hc-sr-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-sr-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-sr-section { padding:8px 14px 4px; font-size:11px; opacity:.4; text-transform:uppercase; letter-spacing:.5px; border-top:1px solid rgba(255,255,255,.06); }
+.hc-sr-section:first-child { border-top:0; }
+.hc-sr-row { display:flex; align-items:center; gap:8px; padding:4px 14px; cursor:pointer; font-size:12px; }
+.hc-sr-row:hover { background:rgba(255,255,255,.06); }
+.hc-sr-sprite { opacity:.6; min-width:60px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-sr-type { opacity:.4; font-size:11px; }
+.hc-sr-def .hc-sr-type { color:#4caf50; opacity:.7; }
+.hc-sr-empty { padding:8px 14px; opacity:.3; font-size:12px; }
+
+/* Menu bar buttons */
+.hc-p15-menu-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; margin-left:2px; }
+.hc-p15-menu-btn:hover { opacity:1; background:rgba(255,255,255,.08); }
