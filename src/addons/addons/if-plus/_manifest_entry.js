@@ -5,7 +5,8 @@ const manifest = {
   "description": "Adds a small white plus button to the bottom-right corner of the \"如果\" and \"如果否则\" blocks. Clicking the plus on a \"如果\" block turns it into a \"如果否则\" block (keeping its condition and if-branch). Clicking the plus on a \"如果否则\" block inserts a new nested \"如果否则\" block inside its \"否则\" branch.",
   "credits": [
     {
-      "name": "PYC5635"
+      "name": "PYC5635",
+      "link": "https://github.com/PYC5635"
     }
   ],
   "dynamicDisable": true,
@@ -19,7 +20,7 @@ const manifest = {
       "url": "style.css"
     }
   ],
-  "tags": [],
+  "tags": ['new'],
   "enabledByDefault": true
 };
 

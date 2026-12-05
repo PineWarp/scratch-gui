@@ -519,6 +519,8 @@
   "project-size-display/@description": "在角色栏底部显示作品大小、代码数量和选中角色/舞台的大小。",
   "resize-selected-item/@name": "造型数据调整",
   "resize-selected-item/@description": "在造型编辑器中添加一个按钮，用来调整选中素材的具体大小，位置",
+  "if-plus/@name": "如果积木加号按钮",
+  "if-plus/@description": "在“如果”和“如果否则”积木的右下角添加一个小小的白色加号按钮。点击“如果”积木上的加号会把它转换为“如果否则”积木（保留条件和如果分支）；点击“如果否则”积木上的加号会在它的“否则”分支中插入一个新的嵌套“如果否则”积木。",
   "performance-profiler/@name": "性能剖析",
   "performance-profiler/@description": "30 秒性能剖析：热点积木、内存增长、线程阻塞、克隆统计",
   "performance-profiler/@info-pp-usage": "点击工具菜单 → 性能剖析 启动，立即显示剖析进度，结束后在同一窗口展示热点积木、线程阻塞、内存趋势。",

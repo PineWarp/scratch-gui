@@ -474,6 +474,8 @@
   "project-size-display/@description": "Displays project size, block count, and selected sprite/stage size at the bottom of the sprite selector.",
   "resize-selected-item/@name": "Resize selected item",
   "resize-selected-item/@description": "Adds a button to the paint editor to resize selected items with precise width and height values.",
+  "if-plus/@name": "If-block plus button",
+  "if-plus/@description": "Adds a small white plus button to the bottom-right corner of the \"if\" and \"if-else\" blocks. Clicking the plus on an \"if\" block turns it into an \"if-else\" block (keeping its condition and if-branch). Clicking the plus on an \"if-else\" block inserts a new nested \"if-else\" block inside its \"else\" branch.",
   "workspace-tabs/@name": "Workspace Bookmarks",
   "workspace-tabs/@description": "Enhanced workspace bookmark system with categories, search, and import/export. Easily navigate between different parts of your project with advanced organization features.",
   "workspace-tabs/@settings-name-maxTabs": "Maximum number of bookmarks",

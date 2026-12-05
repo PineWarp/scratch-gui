@@ -48,7 +48,7 @@ const manifest = {
             id: 'pp-usage'
         }
     ],
-    tags: ['editor', 'analysis', 'performance', 'new'],
+    tags: ['editor', 'new', 'recommended'],
     enabledByDefault: true
 };
 export default manifest;

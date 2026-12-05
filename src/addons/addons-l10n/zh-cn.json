@@ -395,6 +395,8 @@
   "swap-local-global/to-global": "转换为“适用于所有角色”",
   "swap-local-global/to-local": "转换为“仅适用于当前角色”",
   "hide-stage/hide-stage": "隐藏舞台",
+  "if-plus/@name": "如果积木加号按钮",
+  "if-plus/@description": "在“如果”和“如果否则”积木的右下角添加一个小小的白色加号按钮。点击“如果”积木上的加号会把它转换为“如果否则”积木（保留条件和如果分支）；点击“如果否则”积木上的加号会在它的“否则”分支中插入一个新的嵌套“如果否则”积木。",
   "workspace-tabs/bookmarks": "书签",
   "workspace-tabs/bookmarks-count": "书签({count})",
   "workspace-tabs/add-bookmark": "+ 添加当前位置",

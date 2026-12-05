@@ -18,6 +18,64 @@ export default async function ({addon, console}) {
     const isIfBlock = block => block && (block.type === 'control_if' || block.type === 'control_if_else');
 
     /**
+     * Vertical center of the thin bar under the last statement input, in block
+     * units. On a C-shaped block that bar is the bottom-right area of the
+     * outline (EXTRA_STATEMENT_ROW_Y tall), and the next-block notch hangs
+     * NOTCH_HEIGHT below it, so both are subtracted from the block height.
+     * Centering the button there keeps it inside the block's outline instead
+     * of hanging off the bottom edge.
+     */
+    const getBottomBarCenterY = block => {
+        const blockSvg = ScratchBlocks.BlockSvg || {};
+        const extraRow = typeof blockSvg.EXTRA_STATEMENT_ROW_Y === 'number' ?
+            blockSvg.EXTRA_STATEMENT_ROW_Y : 32;
+        const notch = typeof blockSvg.NOTCH_HEIGHT === 'number' ?
+            blockSvg.NOTCH_HEIGHT : 8;
+        return block.height - notch - (extraRow / 2);
+    };
+
+    /**
+     * Right edge of the block's drawn outline, in block units. block.width is
+     * inflated to include the blocks nested inside its C shape, whose own
+     * outlines can extend past the C — anchoring to it leaves the button
+     * floating far to the right when the block contains other blocks. The SVG
+     * path is exactly the drawn outline, so its bounding box gives the real
+     * right edge that the bottom bar ends at.
+     */
+    const getDrawnRightEdge = block => {
+        if (!block.svgPath_ || typeof block.svgPath_.getBBox !== 'function') {
+            return block.width;
+        }
+        try {
+            const bounds = block.svgPath_.getBBox();
+            if (bounds && bounds.width > 0) {
+                return bounds.x + bounds.width;
+            }
+        } catch (error) {
+            // getBBox throws while the block is not attached to the document.
+        }
+        return block.width;
+    };
+
+    /**
+     * Anchors the button at the right end of the block's bottom bar. Only the
+     * block's own dimensions are used: getHeightWidth() would also include the
+     * blocks stacked below, which would push the button off the block.
+     */
+    const positionPlusButton = (group, block) => {
+        const rightEdge = getDrawnRightEdge(block);
+        const centerY = getBottomBarCenterY(block);
+        if (typeof rightEdge !== 'number' || typeof centerY !== 'number' ||
+            rightEdge <= 24) {
+            return;
+        }
+        group.setAttribute(
+            'transform',
+            `translate(${rightEdge - 15}, ${centerY})`
+        );
+    };
+
+    /**
      * Renders the white plus button on one block's SVG root. The button is a
      * small circle with a plus mark, anchored at the block's bottom-right
      * corner so it sits over the open end of the C shape.
@@ -25,50 +83,44 @@ export default async function ({addon, console}) {
     const addPlusButton = block => {
         const svgRoot = block.getSvgRoot();
         if (!svgRoot) return;
-        if (svgRoot.querySelector(`.${PLUS_CLASS}`)) return;
 
-        const group = document.createElementNS(SVG_NS, 'g');
-        group.classList.add(PLUS_CLASS);
+        let group = svgRoot.querySelector(`.${PLUS_CLASS}`);
+        if (!group) {
+            group = document.createElementNS(SVG_NS, 'g');
+            group.classList.add(PLUS_CLASS);
 
-        const background = document.createElementNS(SVG_NS, 'circle');
-        background.classList.add('sa-if-plus-bg');
-        background.setAttribute('r', '9');
+            const background = document.createElementNS(SVG_NS, 'circle');
+            background.classList.add('sa-if-plus-bg');
+            background.setAttribute('r', '9');
 
-        const mark = document.createElementNS(SVG_NS, 'g');
-        mark.classList.add('sa-if-plus-mark');
-        const horizontal = document.createElementNS(SVG_NS, 'path');
-        horizontal.setAttribute('d', 'M -4.5 0 H 4.5');
-        const vertical = document.createElementNS(SVG_NS, 'path');
-        vertical.setAttribute('d', 'M 0 -4.5 V 4.5');
-        mark.appendChild(horizontal);
-        mark.appendChild(vertical);
+            const mark = document.createElementNS(SVG_NS, 'g');
+            mark.classList.add('sa-if-plus-mark');
+            const horizontal = document.createElementNS(SVG_NS, 'path');
+            horizontal.setAttribute('d', 'M -4.5 0 H 4.5');
+            const vertical = document.createElementNS(SVG_NS, 'path');
+            vertical.setAttribute('d', 'M 0 -4.5 V 4.5');
+            mark.appendChild(horizontal);
+            mark.appendChild(vertical);
 
-        group.appendChild(background);
-        group.appendChild(mark);
+            group.appendChild(background);
+            group.appendChild(mark);
+
+            // The block reference is read back on click (SVG elements cannot
+            // hold expando properties reliably across the Blockly render
+            // cycles).
+            group.__ifPlusBlock = block;
+
+            svgRoot.appendChild(group);
+        }
 
         try {
-            // getBoundingRectangle is in screen coordinates; the button lives
-            // inside the block's own SVG tree, so position it in block units —
-            // horizontally at the right end of the bottom bar, vertically
-            // centered on that bar (not hanging off the bottom edge).
-            const {width, height} = block.getHeightWidth();
-            if (typeof width === 'number' && typeof height === 'number' &&
-                width > 24 && height > 24) {
-                group.setAttribute(
-                    'transform',
-                    `translate(${width - 15}, ${height - 10})`
-                );
-            }
+            // Re-position on every render: the block grows or shrinks when its
+            // branches change, and a stale transform would drift out of place.
+            positionPlusButton(group, block);
         } catch (error) {
             // Fallback: render still succeeded, only the position is off.
             console.warn('if-plus: could not position the plus button', error);
         }
-
-        // The block reference is read back on click (SVG elements cannot hold
-        // expando properties reliably across the Blockly render cycles).
-        group.__ifPlusBlock = block;
-
-        svgRoot.appendChild(group);
     };
 
     const removePlusButton = block => {
