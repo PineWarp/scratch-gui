@@ -1,0 +1,39 @@
+/* Dev Timeline */
+.hc-tl-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-tl-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-tl-list { flex:1; overflow-y:auto; }
+.hc-tl-empty { padding:20px; text-align:center; opacity:.3; font-size:13px; }
+.hc-tl-item { padding:8px 14px; border-bottom:1px solid rgba(255,255,255,.04); cursor:pointer; transition:background .1s; }
+.hc-tl-item:hover { background:rgba(255,255,255,.06); }
+.hc-tl-item-header { display:flex; align-items:center; gap:8px; margin-bottom:2px; }
+.hc-tl-time { font-size:11px; opacity:.4; font-family:monospace; }
+.hc-tl-target { font-size:12px; font-weight:600; }
+.hc-tl-count { margin-left:auto; font-size:11px; opacity:.5; }
+.hc-tl-summary { font-size:11px; opacity:.6; }
+.hc-tl-footer { display:flex; gap:8px; padding:8px 14px; border-top:1px solid rgba(255,255,255,.06); }
+.hc-tl-btn { border:0; border-radius:4px; padding:6px 14px; font-size:12px; cursor:pointer; transition:opacity .15s; }
+.hc-tl-restore { background:var(--looks-secondary,#4c97ff); color:#fff; font-weight:600; }
+.hc-tl-restore:hover { opacity:.85; }
+.hc-tl-clear { background:transparent; color:rgba(255,255,255,.5); }
+.hc-tl-clear:hover { background:rgba(255,255,255,.08); color:#fff; }
+
+/* Block Desync */
+.hc-bd-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-bd-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-bd-count { padding:8px 14px; font-size:12px; opacity:.5; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-bd-empty { padding:20px; text-align:center; opacity:.3; font-size:13px; }
+.hc-bd-item { border-bottom:1px solid rgba(255,255,255,.04); }
+.hc-bd-name { padding:8px 14px 4px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.hc-bd-fork { font-size:10px; background:rgba(229,57,53,.2); color:#e53935; padding:1px 6px; border-radius:3px; font-weight:400; }
+.hc-bd-sync { font-size:10px; background:rgba(76,175,80,.2); color:#4caf50; padding:1px 6px; border-radius:3px; font-weight:400; }
+.hc-bd-copy { display:flex; align-items:center; gap:8px; padding:4px 14px; cursor:pointer; font-size:11px; opacity:.6; }
+.hc-bd-copy:hover { opacity:1; background:rgba(255,255,255,.04); }
+.hc-bd-sprite { min-width:60px; }
+.hc-bd-hash { font-family:monospace; font-size:10px; opacity:.5; }
+.hc-bd-sync-btns { display:flex; gap:6px; padding:6px 14px 8px; }
+.hc-bd-btn { border:0; border-radius:4px; padding:4px 10px; font-size:11px; cursor:pointer; background:var(--looks-secondary,#4c97ff); color:#fff; transition:opacity .15s; }
+.hc-bd-btn:hover { opacity:.85; }
+
+/* Menu bar buttons */
+.hc-p17-menu-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; margin-left:2px; }
+.hc-p17-menu-btn:hover { opacity:1; background:rgba(255,255,255,.08); }

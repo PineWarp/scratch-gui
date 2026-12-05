@@ -961,5 +961,20 @@
   "performance-profiler/suggestion-block-rate": "作品每秒执行约 {rate} 个积木，整体负载较高。",
   "performance-profiler/suggestion-clone-churn": "克隆峰值 {max}，结束时仅剩 {final}，克隆频繁创建与删除，考虑复用克隆对象。",
   "performance-profiler/suggestion-ok": "未发现明显的性能问题。",
-  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据"
+  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据",
+  "hardcore-p17/tl-title": "开发时间线",
+  "hardcore-p17/tl-empty": "打开后开始记录结构性编辑",
+  "hardcore-p17/tl-blocks": "块积木",
+  "hardcore-p17/tl-summary": "{target}：{blocks} 块积木，{scripts} 个脚本，{edits} 次编辑",
+  "hardcore-p17/tl-restore": "创建还原点",
+  "hardcore-p17/tl-clear": "清空",
+  "hardcore-p17/bd-title": "积木反同步检查",
+  "hardcore-p17/bd-clean": "未发现重复的自定义积木",
+  "hardcore-p17/bd-count": "发现 {count} 组重复积木",
+  "hardcore-p17/bd-fork": "分叉",
+  "hardcore-p17/bd-sync": "已同步",
+  "hardcore-p17/bd-sync-from-1": "以副本1为基准同步",
+  "hardcore-p17/bd-sync-from-2": "以副本2为基准同步",
+  "hardcore-p17/menu-tl": "开发时间线",
+  "hardcore-p17/menu-bd": "积木反同步"
 }
