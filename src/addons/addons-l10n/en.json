@@ -964,7 +964,7 @@
   "performance-profiler/suggestion-ok": "No obvious performance issues detected.",
   "performance-profiler/suggestion-rerun": "Profile again after the project has been running steadily for more accurate data.",
   "hardcore-tools/palette-title": "Command Palette",
-  "hardcore-tools/search-placeholder": "Type a command...",
+  "hardcore-tools/search-placeholder": "Search blocks or type a command...",
   "hardcore-tools/footer-hint": "↑↓ navigate · Enter execute · Esc close",
   "hardcore-tools/no-results": "No results",
   "hardcore-tools/toggle-compiler": "Toggle Compiler",

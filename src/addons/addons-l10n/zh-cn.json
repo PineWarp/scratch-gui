@@ -963,7 +963,7 @@
   "performance-profiler/suggestion-ok": "未发现明显的性能问题。",
   "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据",
   "hardcore-tools/palette-title": "命令面板",
-  "hardcore-tools/search-placeholder": "输入命令…",
+  "hardcore-tools/search-placeholder": "搜索积木或输入命令…",
   "hardcore-tools/footer-hint": "↑↓ 导航 · Enter 执行 · Esc 关闭",
   "hardcore-tools/no-results": "无结果",
   "hardcore-tools/toggle-compiler": "切换编译器",
