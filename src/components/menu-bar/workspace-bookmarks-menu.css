@@ -292,3 +292,69 @@
 .emptyItem {
     opacity: 0.8;
 }
+
+/* ── bookmark form window ───────────────────────────────── */
+
+.bm-form-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.bm-form-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--ui-modal-background, #2b2b2b);
+    color: var(--text-primary, #e0e0e0);
+    border-radius: 8px;
+    overflow: hidden;
+    padding: 16px;
+    gap: 12px;
+}
+.bm-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.bm-form-label {
+    font-size: 12px;
+    opacity: 0.7;
+}
+.bm-form-input {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    padding: 8px 10px;
+    color: inherit;
+    font-size: 13px;
+    outline: none;
+}
+.bm-form-input:focus {
+    border-color: var(--looks-secondary, #4c97ff);
+}
+.bm-form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+.bm-form-btn {
+    border: 0;
+    border-radius: 4px;
+    padding: 6px 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.bm-form-cancel {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.5);
+}
+.bm-form-cancel:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+.bm-form-ok {
+    background: var(--looks-secondary, #4c97ff);
+    color: #fff;
+    font-weight: 600;
+}
+.bm-form-ok:hover {
+    opacity: 0.85;
+}
