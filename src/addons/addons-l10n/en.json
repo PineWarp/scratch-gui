@@ -962,5 +962,19 @@
   "performance-profiler/suggestion-block-rate": "The project executed about {rate} blocks per second, which is a high load.",
   "performance-profiler/suggestion-clone-churn": "Up to {max} clones existed but only {final} remained at the end. Consider reusing clones instead of constantly creating and deleting them.",
   "performance-profiler/suggestion-ok": "No obvious performance issues detected.",
-  "performance-profiler/suggestion-rerun": "Profile again after the project has been running steadily for more accurate data."
+  "performance-profiler/suggestion-rerun": "Profile again after the project has been running steadily for more accurate data.",
+  "hardcore-p16/wd-title": "Watchdog Freeze Snapshot",
+  "hardcore-p16/wd-empty": "Open to start monitoring thread execution time",
+  "hardcore-p16/wd-count": "{count} overdue thread(s) captured",
+  "hardcore-p16/wd-clone": "clone",
+  "hardcore-p16/bc-title": "Backpack Dependency Pre-check",
+  "hardcore-p16/bc-all-ok": "All dependencies satisfied, safe to import",
+  "hardcore-p16/bc-custom": "Custom blocks",
+  "hardcore-p16/bc-variables": "Variables",
+  "hardcore-p16/bc-broadcasts": "Broadcasts",
+  "hardcore-p16/bc-missing": "{count} missing dependency(s) found",
+  "hardcore-p16/bc-import": "Confirm Import",
+  "hardcore-p16/bc-import-anyway": "Import Anyway",
+  "hardcore-p16/cancel": "Cancel",
+  "hardcore-p16/menu-wd": "Watchdog Snapshot"
 }

@@ -961,5 +961,19 @@
   "performance-profiler/suggestion-block-rate": "作品每秒执行约 {rate} 个积木，整体负载较高。",
   "performance-profiler/suggestion-clone-churn": "克隆峰值 {max}，结束时仅剩 {final}，克隆频繁创建与删除，考虑复用克隆对象。",
   "performance-profiler/suggestion-ok": "未发现明显的性能问题。",
-  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据"
+  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据",
+  "hardcore-p16/wd-title": "看门狗冻结快照",
+  "hardcore-p16/wd-empty": "打开后开始监控线程执行时间",
+  "hardcore-p16/wd-count": "捕获 {count} 个超时线程",
+  "hardcore-p16/wd-clone": "克隆体",
+  "hardcore-p16/bc-title": "背包依赖预检",
+  "hardcore-p16/bc-all-ok": "所有依赖均已满足，可以安全导入",
+  "hardcore-p16/bc-custom": "自定义积木",
+  "hardcore-p16/bc-variables": "变量",
+  "hardcore-p16/bc-broadcasts": "广播",
+  "hardcore-p16/bc-missing": "发现 {count} 个缺失依赖",
+  "hardcore-p16/bc-import": "确认导入",
+  "hardcore-p16/bc-import-anyway": "仍然导入",
+  "hardcore-p16/cancel": "取消",
+  "hardcore-p16/menu-wd": "看门狗快照"
 }
