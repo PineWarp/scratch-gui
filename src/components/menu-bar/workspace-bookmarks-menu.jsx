@@ -321,7 +321,7 @@ const WorkspaceBookmarksMenu = props => {
                             title={intl.formatMessage({
                                 defaultMessage: isPinned ? 'Unpin' : 'Pin to top',
                                 description: 'Pin/unpin bookmark',
-                                id: 'tw.workspaceBookmarks.pinTooltip'
+                                id: isPinned ? 'tw.workspaceBookmarks.unpinTooltip' : 'tw.workspaceBookmarks.pinTooltip'
                             })}
                         >
                             <Star size={ICON_SIZE} fill={isPinned ? 'currentColor' : 'none'} />
