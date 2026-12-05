@@ -1,0 +1,41 @@
+/* Outline Panel */
+.hc-p1-outline-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-p1-outline-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-p1-outline-header { padding:10px 14px; font-size:13px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-p1-outline-list { flex:1; overflow-y:auto; }
+.hc-p1-sprite { margin-bottom:2px; }
+.hc-p1-sprite.collapsed .hc-p1-item { display:none; }
+.hc-p1-sprite-header { display:flex; align-items:center; gap:6px; padding:6px 14px; cursor:pointer; font-size:12px; font-weight:600; opacity:.85; }
+.hc-p1-sprite-header:hover { background:rgba(255,255,255,.06); }
+.hc-p1-sprite-name { flex:1; }
+.hc-p1-sprite-count { font-size:10px; opacity:.4; background:rgba(255,255,255,.08); padding:1px 6px; border-radius:8px; }
+.hc-p1-item { display:flex; align-items:center; gap:6px; padding:4px 14px 4px 28px; cursor:pointer; font-size:12px; opacity:.75; }
+.hc-p1-item:hover { background:rgba(255,255,255,.06); opacity:1; }
+.hc-p1-icon { font-size:10px; opacity:.5; }
+.hc-p1-empty { padding:20px; text-align:center; opacity:.35; font-size:13px; }
+.hc-p1-outline-footer { padding:8px 14px; border-top:1px solid rgba(255,255,255,.06); font-size:11px; opacity:.3; text-align:center; }
+
+/* Find Usages */
+.hc-p1-findusages-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-p1-findusages-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-p1-findusages-header { padding:10px 14px; font-size:13px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-p1-usage-row { display:flex; align-items:center; gap:8px; padding:8px 14px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,.04); }
+.hc-p1-usage-row:hover { background:rgba(255,255,255,.06); }
+.hc-p1-usage-sprite { font-size:12px; font-weight:600; min-width:60px; }
+.hc-p1-usage-block { font-size:11px; opacity:.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Broadcast Topology */
+.hc-p1-topo-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-p1-topo-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-p1-topo-header { padding:10px 14px; font-size:13px; font-weight:600; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-p1-topo-svg { flex:1; }
+.hc-p1-topo-legend { display:flex; gap:12px; padding:6px 14px; border-top:1px solid rgba(255,255,255,.06); font-size:10px; opacity:.6; }
+.hc-p1-legend-item { display:flex; align-items:center; gap:4px; }
+.hc-p1-legend-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+/* Menu bar buttons */
+.hc-p1-menu-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; margin-left:2px; }
+.hc-p1-menu-btn:hover { opacity:1; background:rgba(255,255,255,.08); }
+
+/* Shared */
+.hc-p1-empty { padding:20px; text-align:center; opacity:.35; font-size:13px; }
