@@ -2,35 +2,43 @@
 
 exports[`SpriteSelectorItemComponent matches snapshot when given a number and details to show 1`] = `
 <div
-  className="react-contextmenu-wrapper ponies undefined"
-  onClick={[Function]}
-  onContextMenu={[Function]}
-  onMouseDown={[Function]}
-  onMouseOut={[Function]}
-  onMouseUp={[Function]}
-  onTouchEnd={[Function]}
-  onTouchStart={[Function]}
+  className="ponies"
 >
-  <div>
-    5
-  </div>
-  <div>
+  <button
+    aria-pressed={true}
+    className="react-contextmenu-wrapper"
+    onClick={[Function]}
+    onContextMenu={[Function]}
+    onMouseDown={[Function]}
+    onMouseOut={[Function]}
+    onMouseUp={[Function]}
+    onTouchEnd={[Function]}
+    onTouchStart={[Function]}
+    type="button"
+  >
     <div>
-      <img
-        draggable={false}
-        loading="lazy"
-        src="https://scratch.mit.edu/foo/bar/pony"
-      />
-    </div>
-  </div>
-  <div>
-    <div>
-      Pony sprite
+      5
     </div>
     <div>
-      480 x 360
+      <div>
+        <img
+          draggable={false}
+          loading="lazy"
+          src="https://scratch.mit.edu/foo/bar/pony"
+        />
+      </div>
     </div>
-  </div>
+    <div>
+      <div
+        title="Pony sprite"
+      >
+        Pony sprite
+      </div>
+      <div>
+        480 x 360
+      </div>
+    </div>
+  </button>
   <div
     aria-label="Delete"
     className=""
@@ -110,29 +118,37 @@ exports[`SpriteSelectorItemComponent matches snapshot when given a number and de
 
 exports[`SpriteSelectorItemComponent matches snapshot when selected 1`] = `
 <div
-  className="react-contextmenu-wrapper ponies undefined"
-  onClick={[Function]}
-  onContextMenu={[Function]}
-  onMouseDown={[Function]}
-  onMouseOut={[Function]}
-  onMouseUp={[Function]}
-  onTouchEnd={[Function]}
-  onTouchStart={[Function]}
+  className="ponies"
 >
-  <div>
+  <button
+    aria-pressed={true}
+    className="react-contextmenu-wrapper"
+    onClick={[Function]}
+    onContextMenu={[Function]}
+    onMouseDown={[Function]}
+    onMouseOut={[Function]}
+    onMouseUp={[Function]}
+    onTouchEnd={[Function]}
+    onTouchStart={[Function]}
+    type="button"
+  >
     <div>
-      <img
-        draggable={false}
-        loading="lazy"
-        src="https://scratch.mit.edu/foo/bar/pony"
-      />
+      <div>
+        <img
+          draggable={false}
+          loading="lazy"
+          src="https://scratch.mit.edu/foo/bar/pony"
+        />
+      </div>
     </div>
-  </div>
-  <div>
     <div>
-      Pony sprite
+      <div
+        title="Pony sprite"
+      >
+        Pony sprite
+      </div>
     </div>
-  </div>
+  </button>
   <div
     aria-label="Delete"
     className=""

@@ -31,6 +31,7 @@ const Selector = props => {
     } = props;
 
     const isRelevantDrag = draggingType === dragType;
+    const isSoundList = dragType === DragConstants.SOUND;
 
     let newButtonSection = null;
 
@@ -46,6 +47,7 @@ const Selector = props => {
                     tooltipPlace={isRtl ? 'left' : 'right'}
                     onClick={onClick}
                 />
+                <span className={styles.newButtonLabel}>{title}</span>
             </Box>
         );
     }
@@ -53,16 +55,17 @@ const Selector = props => {
     return (
         <Box
             className={classNames(styles.wrapper, className, {
-                [styles.soundWrapper]: dragType === DragConstants.SOUND
+                [styles.soundWrapper]: isSoundList,
+                [styles.hasNewButton]: newButtonSection !== null
             })}
             componentRef={containerRef}
         >
             <Box className={styles.listArea}>
                 {items.map((item, index) => (
                     <SortableAsset
-                        id={item.name}
+                        className={styles.sortable}
                         index={isRelevantDrag ? ordering.indexOf(index) : index}
-                        key={item.name}
+                        key={index}
                         onAddSortable={onAddSortable}
                         onRemoveSortable={onRemoveSortable}
                     >
@@ -78,6 +81,7 @@ const Selector = props => {
                             editors={item.editors}
                             id={index}
                             index={index}
+                            layout={isSoundList ? 'row' : 'card'}
                             name={item.name}
                             number={index + 1 /* 1-indexed */}
                             selected={index === selectedItemIndex}

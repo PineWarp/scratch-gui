@@ -997,6 +997,22 @@ const TARGET_CSS = {
             background-color: var(--fg-glass-card) !important;
             background: var(--fg-glass-card) !important;
         }
+        /* 新版造型卡片 / 声音行（asset-panel 列表）的底板：
+           新列表把悬停/选中底板画在 .sprite-selector-item 自身（.card / .row 的
+           :hover 与 .is-selected），而不是旧版角色的 .sprite-info 上。上面那条
+           “统一透明 + glass-card” 是按旧结构写的，会把新列表的底板一起抹掉：
+           开启毛玻璃后选中行没有任何底色，完全看不出选中了哪一项。
+           这里按新列表语义补回来：常态透明，悬停用淡玻璃，选中用品牌色半透明底板。 */
+        [class*="sprite-selector-item_card"]:hover,
+        [class*="sprite-selector-item_row"]:hover {
+            background-color: var(--fg-hover) !important;
+            background: var(--fg-hover) !important;
+        }
+        [class*="sprite-selector-item_card"][class*="sprite-selector-item_is-selected"],
+        [class*="sprite-selector-item_row"][class*="sprite-selector-item_is-selected"] {
+            background-color: color-mix(in srgb, var(--looks-secondary, #855cd6) 33%, transparent) !important;
+            background: color-mix(in srgb, var(--looks-secondary, #855cd6) 33%, transparent) !important;
+        }
         /* 角色列表底部的"添加角色"大按钮：按钮控件，铺 $looks-secondary —
            按 [U] 组统一处理（见下）。 */
 

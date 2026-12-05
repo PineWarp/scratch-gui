@@ -225,7 +225,7 @@ class SoundTab extends React.Component {
                 url: soundThumbnail(sound.assetId, isSupported ? vm.getSoundBuffer(index) : null, thumbnailColor) ||
                     (isRtl ? soundIconRtl : soundIcon),
                 name: sound.name,
-                details: (sound.sampleCount / sound.rate).toFixed(2),
+                details: `${(sound.sampleCount / sound.rate).toFixed(2)}s`,
                 dragPayload: sound
             }
         )) : [];

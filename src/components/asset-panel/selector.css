@@ -2,43 +2,37 @@
 @import "../../css/units.css";
 
 .wrapper {
-    width: 150px;
+    width: 8.5rem;
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    background: $ui-tertiary;
+    background: $ui-secondary;
+}
+
+.sound-wrapper {
+    width: 11rem;
 }
 
 .new-buttons {
     position: absolute;
+    right: 0;
     bottom: 0;
-    width: 100%;
-
+    left: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: space-around;
-    padding: 0.75rem 0;
-    color: $looks-secondary;
+    padding: .5rem;
+    color: $accent-text;
     text-align: center;
-    background: none;
-}
-
-$fade-out-distance: 100px;
-
-.new-buttons:before {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right:0;
-    width: 100%;
     pointer-events: none;
 }
 
-.new-buttons > button + button {
-    margin-top: 0.75rem;
+.new-buttons > * {
+    pointer-events: auto;
+}
+
+.new-button-label {
+    display: none;
 }
 
 .list-area {
@@ -49,45 +43,115 @@ $fade-out-distance: 100px;
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
+    padding: .375rem .5rem;
+    scrollbar-width: thin;
 }
 
-.list-area:after {
-    /* Make sure there is room to scroll beyond the last tile */
-    content: '';
+.has-new-button .list-area {
+    -webkit-mask-image: linear-gradient(to top, transparent 1rem, #000 4.5rem);
+    mask-image: linear-gradient(to top, transparent 1rem, #000 4.5rem);
+}
+
+.has-new-button .list-area::after {
+    content: "";
     display: block;
-    height: 70px;
-    width: 100%;
-    flex-shrink: 0;
+    flex: 0 0 4.25rem;
     order: 99999999;
 }
 
+.sortable {
+    flex: 0 0 auto;
+    padding: .125rem 0;
+}
+
 .list-item {
-    width: 5rem;
-    height: 5rem;
-    margin: 0.5rem auto;
+    width: 100%;
 }
 
-/* 声音列表用波形缩略图代替图标，允许比角色/造型的图更大一些 */
-.sound-wrapper .list-item :global([class*="sprite-selector-item_sprite-image_"]) {
-    max-width: 3.25rem;
+.list-area .list-item.placeholder {
+    background: white;
+    filter: opacity(15%) brightness(0%);
 }
 
-@media only screen and (max-width: $full-size-paint) {
+@media only screen and (min-width: 901px) and (max-width: $full-size-paint) {
     .wrapper {
-        width: 80px;
+        width: 7rem;
+    }
+
+    .sound-wrapper {
+        width: 5rem;
+    }
+
+    .list-area {
+        padding: .25rem .375rem;
+    }
+
+    .sound-wrapper .list-area {
+        padding: .25rem;
+    }
+
+    .wrapper:not(.sound-wrapper) .list-item :global([class*="sprite-selector-item_sprite-image-outer_"]) {
+        height: 3.75rem;
+    }
+}
+
+@media only screen and (max-width: 900px) {
+    .wrapper,
+    .sound-wrapper {
+        width: 100%;
+        height: 4.5rem;
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .list-area {
+        width: 0;
+        height: auto;
+        flex: 1 1 0;
+        flex-direction: row;
+        align-items: stretch;
+        padding: .375rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    .has-new-button .list-area {
+        -webkit-mask-image: linear-gradient(to left, transparent 1rem, #000 4.25rem);
+        mask-image: linear-gradient(to left, transparent 1rem, #000 4.25rem);
+    }
+
+    [dir="rtl"] .has-new-button .list-area {
+        -webkit-mask-image: linear-gradient(to right, transparent 1rem, #000 4.25rem);
+        mask-image: linear-gradient(to right, transparent 1rem, #000 4.25rem);
+    }
+
+    .has-new-button .list-area::after {
+        flex: 0 0 3.875rem;
+    }
+
+    .list-area::-webkit-scrollbar {
+        display: none;
+    }
+
+    .sortable {
+        display: flex;
+        padding: 0 .125rem;
     }
 
     .list-item {
-        width: 4rem;
+        width: auto;
     }
 
-    .sound-wrapper .list-item :global([class*="sprite-selector-item_sprite-image_"]) {
-        max-width: 2.75rem;
+    .new-buttons {
+        top: 0;
+        left: auto;
+        justify-content: center;
+        padding: 0 .5rem;
     }
-}
 
-
-.list-item.placeholder {
-    background: white;
-    filter: opacity(15%) brightness(0%);
+    [dir="rtl"] .new-buttons {
+        right: auto;
+        left: 0;
+    }
 }
