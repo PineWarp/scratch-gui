@@ -13,6 +13,8 @@ const addons = [
     'drag-drop',
     'debugger',
     'performance-profiler',
+    'hardcore-p2',
+    'hardcore-p2',
     'canvas-screenshot',
     'mute-project',
     'vol-slider',
