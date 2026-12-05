@@ -1,14 +1,16 @@
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useRef, useState} from 'react';
 import {FormattedMessage, defineMessages, intlShape} from 'react-intl';
 
 import {
     Download,
     Pencil,
     Plus,
+    Star,
     Trash2,
-    Upload
+    Upload,
+    GripVertical
 } from 'lucide-react';
 
 import ChevronDown from './ChevronDown.jsx';
@@ -28,7 +30,23 @@ const messages = defineMessages({
 
 import styles from './workspace-bookmarks-menu.css';
 
-const formatDate = timestamp => {
+/* ── helpers ─────────────────────────────────────────────── */
+
+const stopPropagation = e => {
+    e.stopPropagation();
+};
+
+/** Format a timestamp as a short relative string: "just now", "5m ago", "2h ago", "3d ago", or a locale date. */
+const formatRelativeTime = timestamp => {
+    if (!timestamp) return null;
+    const diff = Date.now() - timestamp;
+    const min = Math.floor(diff / 60000);
+    if (min < 1) return 'just now';
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    const day = Math.floor(hr / 24);
+    if (day < 7) return `${day}d ago`;
     try {
         return new Date(timestamp).toLocaleDateString();
     } catch {
@@ -36,9 +54,20 @@ const formatDate = timestamp => {
     }
 };
 
-const stopPropagation = e => {
-    e.stopPropagation();
+/** Split text into segments, bolding the matched query portion. */
+const highlightText = (text, query) => {
+    if (!query || !text) return text;
+    const lower = text.toLowerCase();
+    const idx = lower.indexOf(query);
+    if (idx < 0) return text;
+    return [
+        text.slice(0, idx),
+        <mark key="hl" className={styles.searchHighlight}>{text.slice(idx, idx + query.length)}</mark>,
+        text.slice(idx + query.length)
+    ];
 };
+
+/* ── component ───────────────────────────────────────────── */
 
 const WorkspaceBookmarksMenu = props => {
     const {
@@ -47,11 +76,15 @@ const WorkspaceBookmarksMenu = props => {
         collapsedCategories,
         enableCategories,
         showSearch,
+        targetNames,
+        currentTargetId,
         onAddBookmark,
         onSwitchToBookmark,
         onEditBookmark,
         onDeleteBookmark,
         onToggleCategoryCollapsed,
+        onReorderBookmark,
+        onTogglePin,
         onExport,
         onImport,
         onClearAll,
@@ -59,31 +92,26 @@ const WorkspaceBookmarksMenu = props => {
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
+    const [editingIndex, setEditingIndex] = useState(-1);
+    const [editValue, setEditValue] = useState('');
+    const [dragIndex, setDragIndex] = useState(-1);
+    const [dragOverIndex, setDragOverIndex] = useState(-1);
+    const editInputRef = useRef(null);
 
-    const handleSearchChange = useCallback(e => {
-        setSearchTerm(e.target.value);
-    }, []);
+    const query = searchTerm.trim().toLowerCase();
 
-    const makeSwitchHandler = index => () => onSwitchToBookmark(index);
-    const makeToggleCategoryHandler = category => () => onToggleCategoryCollapsed(category);
-    const makeEditHandler = index => e => {
-        e.stopPropagation();
-        onEditBookmark(index);
-    };
-    const makeDeleteHandler = index => e => {
-        e.stopPropagation();
-        onDeleteBookmark(index);
-    };
+    /* ── search + filter ────────────────────────────────── */
 
     const filtered = useMemo(() => {
-        const term = searchTerm.trim().toLowerCase();
-        if (!term) return bookmarks;
+        if (!query) return bookmarks;
         return bookmarks.filter(b => {
             const name = (b.name || '').toLowerCase();
             const category = (b.category || '').toLowerCase();
-            return name.includes(term) || category.includes(term);
+            return name.includes(query) || category.includes(query);
         });
-    }, [bookmarks, searchTerm]);
+    }, [bookmarks, query]);
+
+    /* ── group by category (pinned first inside each group) ── */
 
     const grouped = useMemo(() => {
         if (!enableCategories) return null;
@@ -93,41 +121,221 @@ const WorkspaceBookmarksMenu = props => {
             if (!byCategory.has(category)) byCategory.set(category, []);
             byCategory.get(category).push(bookmark);
         }
+        /* sort: pinned first, then by timestamp desc within each category */
+        for (const list of byCategory.values()) {
+            list.sort((a, b) => {
+                if (!!b.pinned !== !!a.pinned) return a.pinned ? -1 : 1;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+        }
         const sortedCategories = [...categories].sort((a, b) => a.localeCompare(b));
         return {byCategory, sortedCategories};
-    }, [enableCategories, filtered, categories]);
+    }, [enableCategories, filtered, categories, intl]);
+
+    /* ── keyboard navigation ───────────────────────────── */
+
+    const handleKeyDown = useCallback(e => {
+        if (editingIndex >= 0) return; /* let the input handle keys */
+        const items = document.querySelectorAll(`.${styles.bookmarkItem}`);
+        if (!items.length) return;
+        let current = -1;
+        items.forEach((el, i) => { if (el.classList.contains(styles.keyboardFocus)) current = i; });
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const next = current < 0 ? 0 : Math.min(current + 1, items.length - 1);
+            items.forEach(el => el.classList.remove(styles.keyboardFocus));
+            items[next]?.classList.add(styles.keyboardFocus);
+            items[next]?.focus();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const next = current <= 0 ? 0 : current - 1;
+            items.forEach(el => el.classList.remove(styles.keyboardFocus));
+            items[next]?.classList.add(styles.keyboardFocus);
+            items[next]?.focus();
+        } else if (e.key === 'Enter' && current >= 0) {
+            e.preventDefault();
+            const idx = Number(items[current].getAttribute('data-bm-index'));
+            onSwitchToBookmark(idx);
+        } else if ((e.key === 'Delete' || e.key === 'Backspace') && current >= 0) {
+            e.preventDefault();
+            const idx = Number(items[current].getAttribute('data-bm-index'));
+            onDeleteBookmark(idx);
+        } else if (e.key === 'F2' && current >= 0) {
+            e.preventDefault();
+            const idx = Number(items[current].getAttribute('data-bm-index'));
+            startEdit(idx);
+        }
+    }, [editingIndex, onSwitchToBookmark, onDeleteBookmark]);
+
+    /* ── inline edit ────────────────────────────────────── */
+
+    const startEdit = index => {
+        const bm = bookmarks[index];
+        if (!bm) return;
+        setEditingIndex(index);
+        setEditValue(bm.name || '');
+        setTimeout(() => editInputRef.current?.select(), 0);
+    };
+
+    const commitEdit = () => {
+        if (editingIndex < 0) return;
+        const trimmed = editValue.trim();
+        if (trimmed && trimmed !== bookmarks[editingIndex]?.name) {
+            onEditBookmark(editingIndex, trimmed);
+        }
+        setEditingIndex(-1);
+        setEditValue('');
+    };
+
+    const cancelEdit = () => {
+        setEditingIndex(-1);
+        setEditValue('');
+    };
+
+    /* ── drag reorder ────────────────────────────────────── */
+
+    const handleDragStart = index => e => {
+        setDragIndex(index);
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(index));
+    };
+
+    const handleDragOver = index => e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (dragOverIndex !== index) setDragOverIndex(index);
+    };
+
+    const handleDrop = index => e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (dragIndex >= 0 && dragIndex !== index && onReorderBookmark) {
+            onReorderBookmark(dragIndex, index);
+        }
+        setDragIndex(-1);
+        setDragOverIndex(-1);
+    };
+
+    const handleDragEnd = () => {
+        setDragIndex(-1);
+        setDragOverIndex(-1);
+    };
+
+    /* ── render a single bookmark ───────────────────────── */
 
     const renderBookmark = (bookmark, indexInAll) => {
-        const date = bookmark.timestamp ? formatDate(bookmark.timestamp) : null;
+        const isPinned = !!bookmark.pinned;
+        const isCurrent = bookmark.state?.targetId && bookmark.state.targetId === currentTargetId;
+        const relTime = formatRelativeTime(bookmark.timestamp);
+        const targetName = bookmark.state?.targetId ? (targetNames?.[bookmark.state.targetId] || null) : null;
+        const isEditing = editingIndex === indexInAll;
+        const isDragging = dragIndex === indexInAll;
+        const isDragOver = dragOverIndex === indexInAll && dragIndex !== indexInAll;
+
+        const itemClass = classNames(styles.bookmarkItem, {
+            [styles.bookmarkItemPinned]: isPinned,
+            [styles.bookmarkItemCurrent]: isCurrent,
+            [styles.bookmarkItemDragging]: isDragging,
+            [styles.bookmarkItemDragOver]: isDragOver
+        });
+
+        /* inline-edit mode */
+        if (isEditing) {
+            return (
+                <MenuItem
+                    className={itemClass}
+                    key={`edit-${indexInAll}`}
+                    onMouseDown={stopPropagation}
+                >
+                    <div className={styles.bookmarkItemContent}>
+                        <div className={styles.bookmarkItemMain}>
+                            <input
+                                ref={editInputRef}
+                                className={styles.editInput}
+                                value={editValue}
+                                onChange={e => setEditValue(e.target.value)}
+                                onBlur={commitEdit}
+                                onKeyDown={e => {
+                                    e.stopPropagation();
+                                    if (e.key === 'Enter') { e.preventDefault(); commitEdit(); }
+                                    if (e.key === 'Escape') { e.preventDefault(); cancelEdit(); }
+                                }}
+                                onClick={stopPropagation}
+                                type="text"
+                            />
+                        </div>
+                    </div>
+                </MenuItem>
+            );
+        }
+
         return (
             <MenuItem
-                className={styles.bookmarkItem}
+                className={itemClass}
                 key={`${bookmark.name}-${indexInAll}-${bookmark.timestamp || 0}`}
-                onClick={makeSwitchHandler(indexInAll)}
+                data-bm-index={indexInAll}
+                onClick={() => onSwitchToBookmark(indexInAll)}
             >
                 <div className={styles.bookmarkItemContent}>
+                    {/* drag handle */}
+                    <button
+                        className={styles.dragHandle}
+                        draggable
+                        onDragStart={handleDragStart(indexInAll)}
+                        onDragOver={handleDragOver(indexInAll)}
+                        onDrop={handleDrop(indexInAll)}
+                        onDragEnd={handleDragEnd}
+                        type="button"
+                        title={intl.formatMessage({
+                            defaultMessage: 'Drag to reorder',
+                            description: 'Drag handle tooltip',
+                            id: 'tw.workspaceBookmarks.dragTooltip'
+                        })}
+                    >
+                        <GripVertical size={14} />
+                    </button>
+
                     <div className={styles.bookmarkItemMain}>
-                        <span
-                            className={styles.bookmarkItemText}
-                            title={bookmark.name}
-                        >
-                            {bookmark.name}
-                            {date ? (
-                                <span className={styles.bookmarkMeta}>
-                                    {' '}
-                                    {'('}{date}{')'}
-                                </span>
+                        <span className={styles.bookmarkItemText} title={bookmark.name}>
+                            {highlightText(bookmark.name, query)}
+                            {isPinned ? <Star size={12} className={styles.pinIcon} fill="currentColor" /> : null}
+                            {relTime ? (
+                                <span className={styles.bookmarkMeta}>{' '}({relTime})</span>
+                            ) : null}
+                            {targetName ? (
+                                <span className={styles.bookmarkTarget}>{targetName}</span>
                             ) : null}
                         </span>
                     </div>
+
                     <div className={styles.bookmarkButtons}>
                         <button
-                            className={classNames(styles.bookmarkButton, styles.editBookmarkButton)}
-                            onClick={makeEditHandler(indexInAll)}
+                            className={classNames(styles.bookmarkButton, styles.pinButton, {
+                                [styles.pinButtonActive]: isPinned
+                            })}
+                            onClick={e => {
+                                e.stopPropagation();
+                                onTogglePin?.(indexInAll);
+                            }}
                             type="button"
-                            title={props.intl.formatMessage({
-                                defaultMessage: 'Edit bookmark',
-                                description: 'Tooltip for edit bookmark button',
+                            title={intl.formatMessage({
+                                defaultMessage: isPinned ? 'Unpin' : 'Pin to top',
+                                description: 'Pin/unpin bookmark',
+                                id: 'tw.workspaceBookmarks.pinTooltip'
+                            })}
+                        >
+                            <Star size={ICON_SIZE} fill={isPinned ? 'currentColor' : 'none'} />
+                        </button>
+                        <button
+                            className={classNames(styles.bookmarkButton, styles.editBookmarkButton)}
+                            onClick={e => {
+                                e.stopPropagation();
+                                startEdit(indexInAll);
+                            }}
+                            type="button"
+                            title={intl.formatMessage({
+                                defaultMessage: 'Rename (F2)',
+                                description: 'Rename bookmark',
                                 id: 'tw.workspaceBookmarks.editTooltip'
                             })}
                         >
@@ -135,11 +343,14 @@ const WorkspaceBookmarksMenu = props => {
                         </button>
                         <button
                             className={styles.bookmarkButton}
-                            onClick={makeDeleteHandler(indexInAll)}
+                            onClick={e => {
+                                e.stopPropagation();
+                                onDeleteBookmark(indexInAll);
+                            }}
                             type="button"
-                            title={props.intl.formatMessage({
-                                defaultMessage: 'Delete bookmark',
-                                description: 'Tooltip for delete bookmark button',
+                            title={intl.formatMessage({
+                                defaultMessage: 'Delete (Del)',
+                                description: 'Delete bookmark',
                                 id: 'tw.workspaceBookmarks.deleteTooltip'
                             })}
                         >
@@ -151,11 +362,13 @@ const WorkspaceBookmarksMenu = props => {
         );
     };
 
-    const renderBookmarksWithoutCategories = () => {
+    /* ── render flat list (no categories) ────────────────── */
+
+    const renderFlat = () => {
         if (filtered.length === 0) {
             return (
                 <MenuItem className={styles.emptyItem}>
-                    {searchTerm ? (
+                    {query ? (
                         <FormattedMessage
                             defaultMessage="No matching bookmarks"
                             description="Empty state text in bookmarks menu"
@@ -171,22 +384,23 @@ const WorkspaceBookmarksMenu = props => {
                 </MenuItem>
             );
         }
-
         return filtered.map(bookmark => {
             const indexInAll = bookmarks.indexOf(bookmark);
             return renderBookmark(bookmark, indexInAll);
         });
     };
 
-    const renderBookmarksWithCategories = () => {
+    /* ── render grouped by category ──────────────────────── */
+
+    const renderGrouped = () => {
         if (!grouped) return null;
         const {byCategory, sortedCategories} = grouped;
 
-        const any = sortedCategories.some(category => (byCategory.get(category) || []).length > 0);
+        const any = sortedCategories.some(cat => (byCategory.get(cat) || []).length > 0);
         if (!any) {
             return (
                 <MenuItem className={styles.emptyItem}>
-                    {searchTerm ? (
+                    {query ? (
                         <FormattedMessage
                             defaultMessage="No matching bookmarks"
                             description="Empty state text in bookmarks menu"
@@ -208,17 +422,19 @@ const WorkspaceBookmarksMenu = props => {
             if (!list || list.length === 0) return [];
 
             const isCollapsed = collapsedCategories.includes(category);
-            
+            const count = list.length;
+
             const header = (
                 <MenuItem
                     className={classNames(styles.categoryHeader, {
                         [styles.categoryHeaderCollapsed]: isCollapsed
                     })}
                     key={`cat-${category}`}
-                    onClick={makeToggleCategoryHandler(category)}
+                    onClick={() => onToggleCategoryCollapsed(category)}
                 >
                     <div className={styles.categoryHeaderContent}>
                         <span className={styles.categoryName}>{category}</span>
+                        <span className={styles.categoryCount}>{count}</span>
                         <span
                             className={classNames(styles.categoryToggle, {
                                 [styles.categoryToggleCollapsed]: isCollapsed
@@ -230,9 +446,7 @@ const WorkspaceBookmarksMenu = props => {
                 </MenuItem>
             );
 
-            if (isCollapsed) {
-                return [header];
-            }
+            if (isCollapsed) return [header];
 
             const items = list.map(bookmark => {
                 const indexInAll = bookmarks.indexOf(bookmark);
@@ -242,6 +456,8 @@ const WorkspaceBookmarksMenu = props => {
             return [header, ...items];
         });
     };
+
+    /* ── main render ─────────────────────────────────────── */
 
     return (
         <React.Fragment>
@@ -253,10 +469,13 @@ const WorkspaceBookmarksMenu = props => {
                 >
                     <input
                         className={styles.searchInput}
-                        onChange={handleSearchChange}
+                        onChange={e => setSearchTerm(e.target.value)}
                         onClick={stopPropagation}
-                        onKeyDown={stopPropagation}
-                        placeholder={props.intl.formatMessage({
+                        onKeyDown={e => {
+                            stopPropagation(e);
+                            handleKeyDown(e);
+                        }}
+                        placeholder={intl.formatMessage({
                             defaultMessage: 'Search bookmarks...',
                             description: 'Placeholder for bookmarks search input',
                             id: 'tw.workspaceBookmarks.searchPlaceholder'
@@ -277,7 +496,13 @@ const WorkspaceBookmarksMenu = props => {
             </MenuItem>
 
             <MenuSection>
-                {enableCategories ? renderBookmarksWithCategories() : renderBookmarksWithoutCategories()}
+                <div
+                    className={styles.keyboardNavArea}
+                    onKeyDown={handleKeyDown}
+                    tabIndex={0}
+                >
+                    {enableCategories ? renderGrouped() : renderFlat()}
+                </div>
             </MenuSection>
 
             <MenuSection>
@@ -315,18 +540,23 @@ WorkspaceBookmarksMenu.propTypes = {
         name: PropTypes.string,
         category: PropTypes.string,
         state: PropTypes.object,
-        timestamp: PropTypes.number
+        timestamp: PropTypes.number,
+        pinned: PropTypes.bool
     })).isRequired,
     categories: PropTypes.arrayOf(PropTypes.string).isRequired,
     collapsedCategories: PropTypes.arrayOf(PropTypes.string).isRequired,
     enableCategories: PropTypes.bool.isRequired,
     showSearch: PropTypes.bool.isRequired,
+    targetNames: PropTypes.object,
+    currentTargetId: PropTypes.string,
     intl: intlShape.isRequired,
     onAddBookmark: PropTypes.func.isRequired,
     onSwitchToBookmark: PropTypes.func.isRequired,
     onEditBookmark: PropTypes.func.isRequired,
     onDeleteBookmark: PropTypes.func.isRequired,
     onToggleCategoryCollapsed: PropTypes.func.isRequired,
+    onReorderBookmark: PropTypes.func,
+    onTogglePin: PropTypes.func,
     onExport: PropTypes.func.isRequired,
     onImport: PropTypes.func.isRequired,
     onClearAll: PropTypes.func.isRequired
