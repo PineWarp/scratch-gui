@@ -78,6 +78,7 @@ import _green_flag_order from "../addons/green-flag-order/_manifest_entry.js";
 import _remove_extension_button from "../addons/remove-extension-button/_manifest_entry.js";
 import _merge_operators from "../addons/merge-operators/_manifest_entry.js";
 import _if_plus from "../addons/if-plus/_manifest_entry.js";
+import _starteditor_music from "../addons/starteditor-music/_manifest_entry.js";
 import _tab_styles from "../addons/tab-styles/_manifest_entry.js";
 import _window_theme from "../addons/window-theme/_manifest_entry.js";
 import _comment_markdown from "../addons/tw-comment-markdown-editor/_manifest_entry.js";
@@ -184,4 +185,5 @@ export default {
   "project-size-display": _project_size_display,
   "resize-selected-item": _resize_selected_item,
   "performance-profiler": _performance_profiler,
+  "starteditor-music": _starteditor_music,
 };

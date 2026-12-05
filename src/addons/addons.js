@@ -79,7 +79,8 @@ const addons = [
     'remove-extension-button',
     'project-size-display',
     'merge-operators',
-    'if-plus'
+    'if-plus',
+    'starteditor-music'
 ];
 
 const newAddons = [
