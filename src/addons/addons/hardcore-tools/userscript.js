@@ -4,7 +4,7 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 
 /* ═══ COMMAND PALETTE ═══ */
 
-function createCommandPalette(addon) {
+function createCommandPalette(addon, msg) {
     let win = null, input = null, listEl = null, items = [], selectedIndex = 0, visible = false;
     const actions = [];
     const vm = addon.tab.traps.vm;
@@ -14,21 +14,21 @@ function createCommandPalette(addon) {
     targets.forEach(t => {
         if (!t.isStage) actions.push({label:`→ ${t.name}`, run:()=>vm.setEditingTarget(t.id)});
     });
-    actions.push({label:'Toggle Compiler', run:()=>{if(runtime.compilerOptions)runtime.compilerOptions.enabled=!runtime.compilerOptions.enabled}});
-    actions.push({label:'Collapse All Scripts', run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws)ws.foldAll()}});
-    actions.push({label:'Expand All Scripts', run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws)ws.unfoldAll()}});
-    actions.push({label:'Open Debugger', run:()=>document.dispatchEvent(new CustomEvent('open-debugger'))});
-    actions.push({label:'Start Profiler', run:()=>{if(window.RWPerformanceProfiler){if(window.RWPerformanceProfiler.isProfiling())window.RWPerformanceProfiler.stop();else window.RWPerformanceProfiler.start()}}});
+    actions.push({label:msg('hardcore-tools/toggle-compiler'), run:()=>{if(runtime.compilerOptions)runtime.compilerOptions.enabled=!runtime.compilerOptions.enabled}});
+    actions.push({label:msg('hardcore-tools/collapse-all'), run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws)ws.foldAll()}});
+    actions.push({label:msg('hardcore-tools/expand-all'), run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws)ws.unfoldAll()}});
+    actions.push({label:msg('hardcore-tools/open-debugger'), run:()=>document.dispatchEvent(new CustomEvent('open-debugger'))});
+    actions.push({label:msg('hardcore-tools/start-profiler'), run:()=>{if(window.RWPerformanceProfiler){if(window.RWPerformanceProfiler.isProfiling())window.RWPerformanceProfiler.stop();else window.RWPerformanceProfiler.start()}}});
     [['[if then else]','control_if_else'],['[repeat]','control_repeat'],['[forever]','control_forever'],['[wait 1 sec]','control_wait'],['[broadcast]','event_broadcast'],['[set var to]','data_setvariable'],['[change var by]','data_changevariable'],['[move 10 steps]','motion_movesteps'],['[go to mouse pointer]','motion_gotomouse'],['[say hello]','looks_say']].forEach(([label,blk])=>{
-        actions.push({label:`Insert ${label}`, run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws){const xml=`<block type="${blk}"><next></next></block>`;ws.newBlock(xml);ws.resize()}}});
+        actions.push({label:`${msg('hardcore-tools/insert')} ${label}`, run:()=>{const ws=addon.tab.traps.scratchBlocks?.getMainWorkspace();if(ws){const xml=`<block type="${blk}"><next></next></block>`;ws.newBlock(xml);ws.resize()}}});
     });
-    actions.push({label:'Open Settings', run:()=>document.dispatchEvent(new CustomEvent('open-settings'))});
+    actions.push({label:msg('hardcore-tools/open-settings'), run:()=>document.dispatchEvent(new CustomEvent('open-settings'))});
 
     const filter = q => {const s=q.trim().toLowerCase();if(!s)return actions;return actions.filter(a=>a.label.toLowerCase().includes(s))};
     const renderList = filtered => {
         items = filtered; selectedIndex = 0;
         if (!listEl) return;
-        if (!items.length) {listEl.innerHTML='<div class="hc-cp-empty">No results</div>';return;}
+        if (!items.length) {listEl.innerHTML=`<div class="hc-cp-empty">${esc(msg('hardcore-tools/no-results'))}</div>`;return;}
         listEl.innerHTML = items.map((item,i)=>`<div class="hc-cp-item${i===0?' selected':''}" data-idx="${i}"><span class="hc-cp-label">${esc(item.label)}</span></div>`).join('');
         Array.from(listEl.children).forEach(el=>{
             el.addEventListener('click',()=>execute(Number(el.dataset.idx)));
@@ -39,10 +39,10 @@ function createCommandPalette(addon) {
     const execute = idx => {if(idx<0||idx>=items.length)return;close();items[idx].run()};
     const open = () => {
         if (win) {win.show().bringToFront();input?.focus();return;}
-        win = WindowManager.createWindow({id:'hc-command-palette',title:'Command Palette',width:420,height:400,minWidth:300,minHeight:200,maxWidth:600,maxHeight:600,className:'hc-cp-window',minimizable:false,maximizable:false,closable:true,resizable:true,onClose:()=>close()});
+        win = WindowManager.createWindow({id:'hc-command-palette',title:msg('hardcore-tools/palette-title'),width:420,height:400,minWidth:300,minHeight:200,maxWidth:600,maxHeight:600,className:'hc-cp-window',minimizable:false,maximizable:false,closable:true,resizable:true,onClose:()=>close()});
         win.show().bringToFront();
         const content = document.createElement('div');content.className='hc-cp-content';
-        content.innerHTML=`<div class="hc-cp-input-row"><span class="hc-cp-icon">⌘</span><input class="hc-cp-input" type="text" placeholder="Type a command..." autocomplete="off" spellcheck="false"/></div><div class="hc-cp-list"></div><div class="hc-cp-footer">↑↓ navigate · Enter execute · Esc close</div>`;
+        content.innerHTML=`<div class="hc-cp-input-row"><span class="hc-cp-icon">⌘</span><input class="hc-cp-input" type="text" placeholder="${esc(msg('hardcore-tools/search-placeholder'))}" autocomplete="off" spellcheck="false"/></div><div class="hc-cp-list"></div><div class="hc-cp-footer">${esc(msg('hardcore-tools/footer-hint'))}</div>`;
         win.content.appendChild(content);
         input = content.querySelector('.hc-cp-input');listEl = content.querySelector('.hc-cp-list');
         input.addEventListener('input',()=>renderList(filter(input.value)));
@@ -56,7 +56,7 @@ function createCommandPalette(addon) {
 
 /* ═══ WATCH PANEL ═══ */
 
-function createWatchPanel(addon) {
+function createWatchPanel(addon, msg) {
     let win=null,expressions=[],listEl=null,inputEl=null,visible=false,rafId=null;
     const evaluate = (expr,vm,runtime) => {
         try {
@@ -71,23 +71,23 @@ function createWatchPanel(addon) {
         }catch(e){return{ok:false,error:String(e.message||e)}}
     };
     const update=()=>{if(!visible||!listEl)return;const vm=addon.tab.traps.vm,runtime=vm?.runtime;if(!runtime)return;Array.from(listEl.children).forEach(row=>{const expr=row.dataset.expr;const result=evaluate(expr,vm,runtime);const valEl=row.querySelector('.hc-watch-value');if(result.ok){const v=result.value;valEl.textContent=typeof v==='object'?JSON.stringify(v):String(v);valEl.className='hc-watch-value'}else{valEl.textContent='⚠ '+result.error;valEl.className='hc-watch-value error'}});rafId=requestAnimationFrame(update)};
-    const renderList=()=>{if(!listEl)return;if(!expressions.length){listEl.innerHTML='<div class="hc-watch-empty">No watch expressions. Add one below.</div>';return}listEl.innerHTML=expressions.map((expr,i)=>`<div class="hc-watch-row" data-idx="${i}"><span class="hc-watch-expr">${esc(expr)}</span><span class="hc-watch-value">…</span><button class="hc-watch-del" data-idx="${i}" title="Remove">✕</button></div>`).join('');Array.from(listEl.querySelectorAll('.hc-watch-del')).forEach(btn=>{btn.addEventListener('click',e=>{e.stopPropagation();const idx=Number(btn.dataset.idx);expressions.splice(idx,1);renderList()})})};
-    const open=()=>{if(win){win.show().bringToFront();return}win=WindowManager.createWindow({id:'hc-watch-panel',title:'Watch',width:380,height:360,minWidth:260,minHeight:200,className:'hc-watch-window',minimizable:true,maximizable:true,closable:true,resizable:true,onClose:()=>close()});win.show().bringToFront();const content=document.createElement('div');content.className='hc-watch-content';content.innerHTML=`<div class="hc-watch-input-row"><input class="hc-watch-input" type="text" placeholder="e.g. (x速度*0.8)+(y速度*0.2)" autocomplete="off" spellcheck="false"/><button class="hc-watch-add">Add</button></div><div class="hc-watch-list"></div><div class="hc-watch-footer">Expressions evaluate every frame</div>`;win.content.appendChild(content);inputEl=content.querySelector('.hc-watch-input');listEl=content.querySelector('.hc-watch-list');const addBtn=content.querySelector('.hc-watch-add');const doAdd=()=>{const expr=inputEl.value.trim();if(!expr||expressions.length>=20||expressions.includes(expr))return;expressions.push(expr);inputEl.value='';renderList()};addBtn.addEventListener('click',doAdd);inputEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doAdd()}});renderList();visible=true;rafId=requestAnimationFrame(update)};
+    const renderList=()=>{if(!listEl)return;if(!expressions.length){listEl.innerHTML=`<div class="hc-watch-empty">${esc(msg('hardcore-tools/no-watch'))}</div>`;return}listEl.innerHTML=expressions.map((expr,i)=>`<div class="hc-watch-row" data-idx="${i}"><span class="hc-watch-expr">${esc(expr)}</span><span class="hc-watch-value">…</span><button class="hc-watch-del" data-idx="${i}" title="${esc(msg('hardcore-tools/remove'))}">✕</button></div>`).join('');Array.from(listEl.querySelectorAll('.hc-watch-del')).forEach(btn=>{btn.addEventListener('click',e=>{e.stopPropagation();const idx=Number(btn.dataset.idx);expressions.splice(idx,1);renderList()})})};
+    const open=()=>{if(win){win.show().bringToFront();return}win=WindowManager.createWindow({id:'hc-watch-panel',title:msg('hardcore-tools/watch-title'),width:380,height:360,minWidth:260,minHeight:200,className:'hc-watch-window',minimizable:true,maximizable:true,closable:true,resizable:true,onClose:()=>close()});win.show().bringToFront();const content=document.createElement('div');content.className='hc-watch-content';content.innerHTML=`<div class="hc-watch-input-row"><input class="hc-watch-input" type="text" placeholder="${esc(msg('hardcore-tools/watch-placeholder'))}" autocomplete="off" spellcheck="false"/><button class="hc-watch-add">${esc(msg('hardcore-tools/add'))}</button></div><div class="hc-watch-list"></div><div class="hc-watch-footer">${esc(msg('hardcore-tools/watch-footer'))}</div>`;win.content.appendChild(content);inputEl=content.querySelector('.hc-watch-input');listEl=content.querySelector('.hc-watch-list');const addBtn=content.querySelector('.hc-watch-add');const doAdd=()=>{const expr=inputEl.value.trim();if(!expr||expressions.length>=20||expressions.includes(expr))return;expressions.push(expr);inputEl.value='';renderList()};addBtn.addEventListener('click',doAdd);inputEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();doAdd()}});renderList();visible=true;rafId=requestAnimationFrame(update)};
     const close=()=>{visible=false;if(rafId)cancelAnimationFrame(rafId);if(win){win.destroy(false);win=null}inputEl=null;listEl=null};
     return{open,close,toggle:()=>visible?close():open()};
 }
 
 /* ═══ BLOCK HEATMAP ═══ */
 
-function createHeatmap(addon) {
+function createHeatmap(addon, msg) {
     let enabled=false,overlayEl=null,tooltipEl=null,dataMap=new Map(),totalCount=0,observer=null,btnEl=null;
     const getWS=()=>addon.tab.traps.scratchBlocks?.getMainWorkspace?.();
     const collectData=()=>{if(window.RWPerformanceProfiler&&window.RWPerformanceProfiler._blockCounters){dataMap=new Map(window.RWPerformanceProfiler._blockCounters);totalCount=[...dataMap.values()].reduce((s,v)=>s+v,0)}};
     const renderOverlays=()=>{if(!enabled)return;const ws=getWS();if(!ws)return;if(overlayEl)overlayEl.remove();overlayEl=document.createElement('div');overlayEl.className='hc-heatmap-overlay';overlayEl.style.cssText='position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999';const svg=document.querySelector('.blocklySvg');if(!svg)return;const blocks=ws.getAllBlocks?.()||[];let rendered=0;for(const block of blocks){if(!block.outputConnection&&!block.previousConnection)continue;const opcode=block.type;const data=dataMap.get(opcode);if(!data||data.count<2)continue;const pct=totalCount>0?(data.count/totalCount*100):0;if(pct<0.5)continue;const xy=block.getRelativeToSurfaceXY?.();if(!xy)continue;const m=block.getHeightWidth?.();if(!m)continue;const color=pct>20?'#e53935':pct>10?'#ff9800':pct>5?'#ffc107':'#8bc34a';const label=document.createElement('div');label.className='hc-heatmap-label';label.style.cssText=`position:absolute;left:${xy.x+m.width-30}px;top:${xy.y-4}px;font-size:9px;color:${color};font-weight:bold;opacity:0.85`;label.textContent=`${pct.toFixed(1)}%`;overlayEl.appendChild(label);rendered++}if(rendered>0)svg.parentElement?.appendChild(overlayEl)};
-    const showTooltip=(event,opcode)=>{const data=dataMap.get(opcode);if(!data)return;if(!tooltipEl){tooltipEl=document.createElement('div');tooltipEl.className='hc-heatmap-tooltip';tooltipEl.style.cssText='position:fixed;background:var(--ui-modal-background,#333);color:#fff;padding:6px 10px;border-radius:4px;font-size:11px;pointer-events:none;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3)';document.body.appendChild(tooltipEl)}const pct=totalCount>0?(data.count/totalCount*100):0;tooltipEl.innerHTML=`<b>${esc(opcode)}</b><br>Executions: ${data.count}<br>Share: ${pct.toFixed(1)}%`;tooltipEl.style.left=event.clientX+12+'px';tooltipEl.style.top=event.clientY-30+'px';tooltipEl.style.display='block'};
+    const showTooltip=(event,opcode)=>{const data=dataMap.get(opcode);if(!data)return;if(!tooltipEl){tooltipEl=document.createElement('div');tooltipEl.className='hc-heatmap-tooltip';tooltipEl.style.cssText='position:fixed;background:var(--ui-modal-background,#333);color:#fff;padding:6px 10px;border-radius:4px;font-size:11px;pointer-events:none;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.3)';document.body.appendChild(tooltipEl)}const pct=totalCount>0?(data.count/totalCount*100):0;tooltipEl.innerHTML=`<b>${esc(opcode)}</b><br>${esc(msg('hardcore-tools/executions'))}: ${data.count}<br>${esc(msg('hardcore-tools/share'))}: ${pct.toFixed(1)}%`;tooltipEl.style.left=event.clientX+12+'px';tooltipEl.style.top=event.clientY-30+'px';tooltipEl.style.display='block'};
     const hideTooltip=()=>{if(tooltipEl)tooltipEl.style.display='none'};
     const toggle=()=>{enabled=!enabled;if(btnEl)btnEl.classList.toggle('active',enabled);if(enabled){collectData();renderOverlays();observer=new MutationObserver(()=>{if(enabled)renderOverlays()});const svg=document.querySelector('.blocklySvg');if(svg)observer.observe(svg,{childList:true,subtree:true,attributes:true})}else{if(overlayEl){overlayEl.remove();overlayEl=null}if(observer){observer.disconnect();observer=null}}};
-    const createButton=()=>{btnEl=document.createElement('button');btnEl.className='hc-heatmap-btn';btnEl.title='Toggle block performance heatmap';btnEl.innerHTML='<span>🔥</span>';btnEl.addEventListener('click',e=>{e.stopPropagation();toggle()});const mb=document.querySelector('.menu-bar-container')||document.querySelector('[class*="menuBar"]');if(mb)mb.appendChild(btnEl)};
+    const createButton=()=>{btnEl=document.createElement('button');btnEl.className='hc-heatmap-btn';btnEl.title=msg('hardcore-tools/heatmap-title');btnEl.innerHTML='<span>🔥</span>';btnEl.addEventListener('click',e=>{e.stopPropagation();toggle()});const mb=document.querySelector('.menu-bar-container')||document.querySelector('[class*="menuBar"]');if(mb)mb.appendChild(btnEl)};
     return{toggle,createButton,get enabled(){return enabled}};
 }
 
@@ -96,13 +96,13 @@ function createHeatmap(addon) {
 export default async function({addon,msg,console}) {
     const vm=addon.tab.traps.vm;
     if(!vm?.runtime){console.warn('[hardcore-tools] No VM runtime');return}
-    const palette=createCommandPalette(addon);
-    const watch=createWatchPanel(addon);
-    const heatmap=createHeatmap(addon);
+    const palette=createCommandPalette(addon, msg);
+    const watch=createWatchPanel(addon, msg);
+    const heatmap=createHeatmap(addon, msg);
 
     document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();palette.toggle()}});
 
-    const watchBtn=document.createElement('button');watchBtn.className='hc-watch-btn';watchBtn.title='Open Watch panel';watchBtn.innerHTML='<span>👁</span>';
+    const watchBtn=document.createElement('button');watchBtn.className='hc-watch-btn';watchBtn.title=msg('hardcore-tools/watch-title');watchBtn.innerHTML='<span>👁</span>';
     watchBtn.addEventListener('click',e=>{e.stopPropagation();watch.toggle()});
     const mb=document.querySelector('.menu-bar-container')||document.querySelector('[class*="menuBar"]');
     if(mb)mb.appendChild(watchBtn);
