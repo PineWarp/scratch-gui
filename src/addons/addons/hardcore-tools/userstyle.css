@@ -1,0 +1,44 @@
+/* Command Palette */
+.hc-cp-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-cp-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-cp-input-row { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-cp-icon { font-size:16px; opacity:.5; }
+.hc-cp-input { flex:1; background:transparent; border:0; outline:none; color:inherit; font-size:14px; }
+.hc-cp-input::placeholder { color:rgba(255,255,255,.35); }
+.hc-cp-list { flex:1; overflow-y:auto; padding:4px 0; }
+.hc-cp-item { display:flex; align-items:center; gap:8px; padding:8px 14px; cursor:pointer; transition:background .1s; }
+.hc-cp-item:hover, .hc-cp-item.selected { background:rgba(255,255,255,.08); }
+.hc-cp-label { font-size:13px; }
+.hc-cp-hint { margin-left:auto; font-size:11px; opacity:.4; }
+.hc-cp-empty { padding:20px; text-align:center; opacity:.4; font-size:13px; }
+.hc-cp-footer { padding:8px 14px; border-top:1px solid rgba(255,255,255,.06); font-size:11px; opacity:.35; text-align:center; }
+
+/* Watch Panel */
+.hc-watch-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-watch-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; }
+.hc-watch-input-row { display:flex; gap:6px; padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.08); }
+.hc-watch-input { flex:1; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:4px; padding:6px 10px; color:inherit; font-size:12px; outline:none; }
+.hc-watch-input:focus { border-color:var(--looks-secondary,#4c97ff); }
+.hc-watch-add { background:var(--looks-secondary,#4c97ff); color:#fff; border:0; border-radius:4px; padding:6px 14px; cursor:pointer; font-size:12px; }
+.hc-watch-add:hover { opacity:.85; }
+.hc-watch-list { flex:1; overflow-y:auto; }
+.hc-watch-row { display:flex; align-items:center; gap:8px; padding:6px 12px; border-bottom:1px solid rgba(255,255,255,.04); }
+.hc-watch-row:hover { background:rgba(255,255,255,.04); }
+.hc-watch-expr { flex:1; font-size:12px; opacity:.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-watch-value { font-size:12px; font-weight:600; font-family:monospace; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-watch-value.error { color:var(--status-danger,#e53935); font-weight:400; }
+.hc-watch-del { background:transparent; border:0; color:rgba(255,255,255,.3); cursor:pointer; padding:2px 6px; font-size:14px; border-radius:3px; }
+.hc-watch-del:hover { background:rgba(255,255,255,.1); color:#fff; }
+.hc-watch-empty { padding:20px; text-align:center; opacity:.35; font-size:13px; }
+.hc-watch-footer { padding:8px 12px; border-top:1px solid rgba(255,255,255,.06); font-size:11px; opacity:.3; text-align:center; }
+
+/* Heatmap */
+.hc-heatmap-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; }
+.hc-heatmap-btn:hover { opacity:1; background:rgba(255,255,255,.08); }
+.hc-heatmap-btn.active { opacity:1; background:rgba(229,57,53,.2); }
+.hc-heatmap-overlay { transition:opacity .3s; }
+.hc-heatmap-tooltip { transition:opacity .15s; }
+
+/* Menu bar buttons */
+.hc-watch-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; margin-left:2px; }
+.hc-watch-btn:hover { opacity:1; background:rgba(255,255,255,.08); }
