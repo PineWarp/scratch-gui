@@ -84,7 +84,7 @@ function createDevTimeline(addon, msg) {
         if (!win) return;
         const content = win.content;
         if (!entries.length) {
-            content.innerHTML = '<div class="hc-tl-empty">' + esc(msg('tl-empty')) + '</div>';
+            content.innerHTML = '<div class="hc-tl-empty">' + esc(msg('hardcore-p17/tl-empty')) + '</div>';
             return;
         }
         let html = '<div class="hc-tl-list">';
@@ -97,15 +97,15 @@ function createDevTimeline(addon, msg) {
                 '<div class="hc-tl-item-header">' +
                 '<span class="hc-tl-time">' + esc(timeStr) + '</span>' +
                 '<span class="hc-tl-target">' + esc(entry.targetName) + '</span>' +
-                '<span class="hc-tl-count">' + entry.blockCount + ' ' + esc(msg('tl-blocks')) + '</span>' +
+                '<span class="hc-tl-count">' + entry.blockCount + ' ' + esc(msg('hardcore-p17/tl-blocks')) + '</span>' +
                 '</div>' +
                 '<div class="hc-tl-summary">' + esc(entry.summary) + '</div>' +
                 '</div>';
         });
         html += '</div>';
         html += '<div class="hc-tl-footer">' +
-            '<button class="hc-tl-btn hc-tl-restore">' + esc(msg('tl-restore')) + '</button>' +
-            '<button class="hc-tl-btn hc-tl-clear">' + esc(msg('tl-clear')) + '</button>' +
+            '<button class="hc-tl-btn hc-tl-restore">' + esc(msg('hardcore-p17/tl-restore')) + '</button>' +
+            '<button class="hc-tl-btn hc-tl-clear">' + esc(msg('hardcore-p17/tl-clear')) + '</button>' +
             '</div>';
         content.innerHTML = html;
 
@@ -142,7 +142,7 @@ function createDevTimeline(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-dev-timeline',
-            title: msg('tl-title'),
+            title: msg('hardcore-p17/tl-title'),
             width: 420, height: 460,
             minWidth: 320, minHeight: 280,
             className: 'hc-tl-window',
@@ -271,7 +271,7 @@ function createBlockDesync(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-block-desync',
-            title: msg('bd-title'),
+            title: msg('hardcore-p17/bd-title'),
             width: 460, height: 440,
             minWidth: 340, minHeight: 280,
             className: 'hc-bd-window',
@@ -288,14 +288,14 @@ function createBlockDesync(addon, msg) {
         const forks = findForks();
         const content = win.content;
         if (!forks.length) {
-            content.innerHTML = '<div class="hc-bd-empty">' + esc(msg('bd-clean')) + '</div>';
+            content.innerHTML = '<div class="hc-bd-empty">' + esc(msg('hardcore-p17/bd-clean')) + '</div>';
             return;
         }
         let html = '<div class="hc-bd-count">' + esc(msg('bd-count', {count: forks.length})) + '</div>';
         html += forks.map(f =>
             '<div class="hc-bd-item">' +
             '<div class="hc-bd-name">' + esc(f.name) +
-            (f.isForked ? ' <span class="hc-bd-fork">' + esc(msg('bd-fork')) + '</span>' : ' <span class="hc-bd-sync">' + esc(msg('bd-sync')) + '</span>') +
+            (f.isForked ? ' <span class="hc-bd-fork">' + esc(msg('hardcore-p17/bd-fork')) + '</span>' : ' <span class="hc-bd-sync">' + esc(msg('hardcore-p17/bd-sync')) + '</span>') +
             '</div>' +
             f.copies.map(c =>
                 '<div class="hc-bd-copy" data-target="' + esc(c.targetId) + '" data-block="' + esc(c.blockId) + '">' +
@@ -304,8 +304,8 @@ function createBlockDesync(addon, msg) {
                 '</div>'
             ).join('') +
             (f.isForked ? '<div class="hc-bd-sync-btns">' +
-                '<button class="hc-bd-btn hc-bd-sync-1" data-name="' + esc(f.name) + '" data-idx="0">' + esc(msg('bd-sync-from-1')) + '</button>' +
-                '<button class="hc-bd-btn hc-bd-sync-2" data-name="' + esc(f.name) + '" data-idx="1">' + esc(msg('bd-sync-from-2')) + '</button>' +
+                '<button class="hc-bd-btn hc-bd-sync-1" data-name="' + esc(f.name) + '" data-idx="0">' + esc(msg('hardcore-p17/bd-sync-from-1')) + '</button>' +
+                '<button class="hc-bd-btn hc-bd-sync-2" data-name="' + esc(f.name) + '" data-idx="1">' + esc(msg('hardcore-p17/bd-sync-from-2')) + '</button>' +
                 '</div>' : '') +
             '</div>'
         ).join('');
@@ -382,8 +382,8 @@ export default async function({addon, msg, console}) {
             btn.addEventListener('click', e => { e.stopPropagation(); handler(); });
             mb.appendChild(btn);
         };
-        mkBtn(msg('menu-tl'), '📅', () => timeline.toggle());
-        mkBtn(msg('menu-bd'), '🔀', () => desync.toggle());
+        mkBtn(msg('hardcore-p17/menu-tl'), '📅', () => timeline.toggle());
+        mkBtn(msg('hardcore-p17/menu-bd'), '🔀', () => desync.toggle());
     }
 
     /* keyboard shortcuts */
