@@ -76,13 +76,13 @@ function createBatchReplace(addon, msg) {
         let scopeInfo = '';
         if (type === 'broadcast') {
             refs = findBroadcastReferences(runtime, name);
-            scopeInfo = msg('br-scope-global');
+            scopeInfo = msg('hardcore-p15/br-scope-global');
         } else {
             refs = findVariableReferences(runtime, id, name);
             /* check scope: is it global or sprite-local? */
             const stage = runtime.getTargetForStage();
             const isGlobal = stage?.variables?.[id] != null;
-            scopeInfo = isGlobal ? msg('br-scope-global') : msg('br-scope-local', {sprite: vm.editingTarget?.name || ''});
+            scopeInfo = isGlobal ? msg('hardcore-p15/br-scope-global') : msg('br-scope-local', {sprite: vm.editingTarget?.name || ''});
             /* check for name conflicts across scopes */
             const allTargets = runtime.targets || [];
             const conflicts = [];
@@ -102,10 +102,10 @@ function createBatchReplace(addon, msg) {
         content.className = 'hc-br-content';
         content.innerHTML =
             '<div class="hc-br-info">' +
-            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('br-type')) + '</span><span class="hc-br-val">' + esc(type === 'broadcast' ? msg('br-broadcast') : msg('br-variable')) + '</span></div>' +
-            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('br-name')) + '</span><span class="hc-br-val">' + esc(name) + '</span></div>' +
-            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('br-scope')) + '</span><span class="hc-br-val">' + esc(scopeInfo) + '</span></div>' +
-            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('br-refs')) + '</span><span class="hc-br-val">' + refs.length + ' ' + esc(msg('br-blocks')) + '</span></div>' +
+            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('hardcore-p15/br-type')) + '</span><span class="hc-br-val">' + esc(type === 'broadcast' ? msg('hardcore-p15/br-broadcast') : msg('hardcore-p15/br-variable')) + '</span></div>' +
+            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('hardcore-p15/br-name')) + '</span><span class="hc-br-val">' + esc(name) + '</span></div>' +
+            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('hardcore-p15/br-scope')) + '</span><span class="hc-br-val">' + esc(scopeInfo) + '</span></div>' +
+            '<div class="hc-br-row"><span class="hc-br-key">' + esc(msg('hardcore-p15/br-refs')) + '</span><span class="hc-br-val">' + refs.length + ' ' + esc(msg('hardcore-p15/br-blocks')) + '</span></div>' +
             '</div>' +
             '<div class="hc-br-refs">' +
             (refs.length ? refs.map(r =>
@@ -113,15 +113,15 @@ function createBatchReplace(addon, msg) {
                 '<span class="hc-br-ref-sprite">' + esc(r.targetName) + '</span>' +
                 '<span class="hc-br-ref-block">' + esc(r.blockType) + '</span>' +
                 '</div>'
-            ).join('') : '<div class="hc-br-empty">' + esc(msg('br-no-refs')) + '</div>') +
+            ).join('') : '<div class="hc-br-empty">' + esc(msg('hardcore-p15/br-no-refs')) + '</div>') +
             '</div>' +
             '<div class="hc-br-field">' +
-            '<label class="hc-br-label">' + esc(msg('br-new-name')) + '</label>' +
+            '<label class="hc-br-label">' + esc(msg('hardcore-p15/br-new-name')) + '</label>' +
             '<input class="hc-br-input" id="hc-br-new" type="text" value="' + esc(name) + '" autocomplete="off" spellcheck="false" />' +
             '</div>' +
             '<div class="hc-br-buttons">' +
-            '<button class="hc-br-btn hc-br-cancel">' + esc(msg('cancel')) + '</button>' +
-            '<button class="hc-br-btn hc-br-ok"' + (refs.length === 0 ? ' disabled' : '') + '>' + esc(msg('br-replace')) + '</button>' +
+            '<button class="hc-br-btn hc-br-cancel">' + esc(msg('hardcore-p15/cancel')) + '</button>' +
+            '<button class="hc-br-btn hc-br-ok"' + (refs.length === 0 ? ' disabled' : '') + '>' + esc(msg('hardcore-p15/br-replace')) + '</button>' +
             '</div>';
         win.content.appendChild(content);
 
@@ -241,7 +241,7 @@ function createOrphanDetect(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-orphan',
-            title: msg('od-title'),
+            title: msg('hardcore-p15/od-title'),
             width: 440, height: 420,
             minWidth: 340, minHeight: 280,
             className: 'hc-od-window',
@@ -259,7 +259,7 @@ function createOrphanDetect(addon, msg) {
         const orphans = scan();
         const content = win.content.querySelector('.hc-od-content');
         if (!orphans.length) {
-            content.innerHTML = '<div class="hc-od-empty">' + esc(msg('od-clean')) + '</div>';
+            content.innerHTML = '<div class="hc-od-empty">' + esc(msg('hardcore-p15/od-clean')) + '</div>';
             return;
         }
         let html = '<div class="hc-od-count">' + esc(msg('od-count', {count: orphans.length})) + '</div>';
@@ -268,8 +268,8 @@ function createOrphanDetect(addon, msg) {
             '<div class="hc-od-name">' + esc(o.name) + '</div>' +
             '<div class="hc-od-type ' + o.type + '">' +
             (o.type === 'no-receiver' ?
-                esc(msg('od-no-receiver')) + ' (' + o.sends.length + ' ' + esc(msg('br-sends')) + ')' :
-                esc(msg('od-no-sender')) + ' (' + o.receivers.length + ' ' + esc(msg('od-receivers')) + ')') +
+                esc(msg('hardcore-p15/od-no-receiver')) + ' (' + o.sends.length + ' ' + esc(msg('hardcore-p15/br-sends')) + ')' :
+                esc(msg('hardcore-p15/od-no-sender')) + ' (' + o.receivers.length + ' ' + esc(msg('hardcore-p15/od-receivers')) + ')') +
             '</div>' +
             '<div class="hc-od-refs">' +
             (o.type === 'no-receiver' ? o.sends : o.receivers).map(r =>
@@ -333,12 +333,12 @@ function createSymbolRefs(addon, msg) {
             /* find definition(s) */
             for (const target of runtime.targets || []) {
                 if (target.variables?.[id]) {
-                    defs.push({targetName: target.isStage ? msg('sr-stage') : target.name, targetId: target.id, blockId: null});
+                    defs.push({targetName: target.isStage ? msg('hardcore-p15/sr-stage') : target.name, targetId: target.id, blockId: null});
                 }
             }
             refs = findVariableReferences(runtime, id, name);
         } else if (type === 'broadcast') {
-            defs = [{targetName: msg('sr-stage'), targetId: runtime.getTargetForStage()?.id || '', blockId: null}];
+            defs = [{targetName: msg('hardcore-p15/sr-stage'), targetId: runtime.getTargetForStage()?.id || '', blockId: null}];
             refs = findBroadcastReferences(runtime, name);
         } else if (type === 'custom') {
             /* find definition and references */
@@ -362,20 +362,20 @@ function createSymbolRefs(addon, msg) {
         const content = document.createElement('div');
         content.className = 'hc-sr-content';
         content.innerHTML =
-            '<div class="hc-sr-section">' + esc(msg('sr-defs')) + '</div>' +
+            '<div class="hc-sr-section">' + esc(msg('hardcore-p15/sr-defs')) + '</div>' +
             (defs.length ? defs.map(d =>
                 '<div class="hc-sr-row hc-sr-def" data-target="' + esc(d.targetId) + '"' + (d.blockId ? ' data-block="' + esc(d.blockId) + '"' : '') + '>' +
                 '<span class="hc-sr-sprite">' + esc(d.targetName) + '</span>' +
-                '<span class="hc-sr-type">' + esc(msg('sr-definition')) + '</span>' +
+                '<span class="hc-sr-type">' + esc(msg('hardcore-p15/sr-definition')) + '</span>' +
                 '</div>'
-            ).join('') : '<div class="hc-sr-empty">' + esc(msg('sr-no-defs')) + '</div>') +
-            '<div class="hc-sr-section">' + esc(msg('sr-refs')) + ' (' + refs.length + ')</div>' +
+            ).join('') : '<div class="hc-sr-empty">' + esc(msg('hardcore-p15/sr-no-defs')) + '</div>') +
+            '<div class="hc-sr-section">' + esc(msg('hardcore-p15/sr-refs')) + ' (' + refs.length + ')</div>' +
             (refs.length ? refs.map(r =>
                 '<div class="hc-sr-row hc-sr-ref" data-target="' + esc(r.targetId) + '" data-block="' + esc(r.blockId) + '">' +
                 '<span class="hc-sr-sprite">' + esc(r.targetName) + '</span>' +
                 '<span class="hc-sr-type">' + esc(r.blockType) + '</span>' +
                 '</div>'
-            ).join('') : '<div class="hc-sr-empty">' + esc(msg('sr-no-refs')) + '</div>');
+            ).join('') : '<div class="hc-sr-empty">' + esc(msg('hardcore-p15/sr-no-refs')) + '</div>');
 
         win.content.appendChild(content);
 
@@ -420,7 +420,7 @@ export default async function({addon, msg, console}) {
             btn.addEventListener('click', e => { e.stopPropagation(); handler(); });
             mb.appendChild(btn);
         };
-        mkBtn(msg('menu-orphan'), '🔍', () => orphanDetect.toggle());
+        mkBtn(msg('hardcore-p15/menu-orphan'), '🔍', () => orphanDetect.toggle());
     }
 
     /* right-click on variable in variable panel → batch replace / symbol refs */
