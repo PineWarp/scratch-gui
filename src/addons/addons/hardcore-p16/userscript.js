@@ -75,14 +75,14 @@ function createWatchdogSnapshot(addon, msg) {
         if (!win) return;
         const content = win.content;
         if (!snapshots.length) {
-            content.innerHTML = '<div class="hc-wd-empty">' + esc(msg('wd-empty')) + '</div>';
+            content.innerHTML = '<div class="hc-wd-empty">' + esc(msg('hardcore-p16/wd-empty')) + '</div>';
             return;
         }
         let html = '<div class="hc-wd-count">' + esc(msg('wd-count', {count: snapshots.length})) + '</div>';
         html += snapshots.map((s, i) =>
             '<div class="hc-wd-item" data-idx="' + i + '">' +
             '<div class="hc-wd-header">' +
-            '<span class="hc-wd-target">' + esc(s.targetName) + (s.isClone ? ' <span class="hc-wd-tag">' + esc(msg('wd-clone')) + '</span>' : '') + '</span>' +
+            '<span class="hc-wd-target">' + esc(s.targetName) + (s.isClone ? ' <span class="hc-wd-tag">' + esc(msg('hardcore-p16/wd-clone')) + '</span>' : '') + '</span>' +
             '<span class="hc-wd-duration">' + s.duration + 'ms</span>' +
             '</div>' +
             '<div class="hc-wd-frames">' +
@@ -111,7 +111,7 @@ function createWatchdogSnapshot(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-watchdog',
-            title: msg('wd-title'),
+            title: msg('hardcore-p16/wd-title'),
             width: 460, height: 420,
             minWidth: 340, minHeight: 280,
             className: 'hc-wd-window',
@@ -270,7 +270,7 @@ function createStructuredBackpack(addon, msg) {
         const result = preCheck(blockObjects);
         win = WindowManager.createWindow({
             id: 'hc-backpack-check',
-            title: msg('bc-title'),
+            title: msg('hardcore-p16/bc-title'),
             width: 420, height: 380,
             minWidth: 320, minHeight: 240,
             className: 'hc-bc-window',
@@ -284,14 +284,14 @@ function createStructuredBackpack(addon, msg) {
         content.className = 'hc-bc-content';
         if (!result.missing.length) {
             content.innerHTML =
-                '<div class="hc-bc-ok">' + esc(msg('bc-all-ok')) + '</div>' +
+                '<div class="hc-bc-ok">' + esc(msg('hardcore-p16/bc-all-ok')) + '</div>' +
                 '<div class="hc-bc-deps">' +
-                '<div class="hc-bc-dep-section">' + esc(msg('bc-custom')) + ': ' + result.deps.customBlocks.size + '</div>' +
-                '<div class="hc-bc-dep-section">' + esc(msg('bc-variables')) + ': ' + result.deps.variables.size + '</div>' +
-                '<div class="hc-bc-dep-section">' + esc(msg('bc-broadcasts')) + ': ' + result.deps.broadcasts.size + '</div>' +
+                '<div class="hc-bc-dep-section">' + esc(msg('hardcore-p16/bc-custom')) + ': ' + result.deps.customBlocks.size + '</div>' +
+                '<div class="hc-bc-dep-section">' + esc(msg('hardcore-p16/bc-variables')) + ': ' + result.deps.variables.size + '</div>' +
+                '<div class="hc-bc-dep-section">' + esc(msg('hardcore-p16/bc-broadcasts')) + ': ' + result.deps.broadcasts.size + '</div>' +
                 '</div>' +
                 '<div class="hc-bc-buttons">' +
-                '<button class="hc-bc-btn hc-bc-ok-btn">' + esc(msg('bc-import')) + '</button>' +
+                '<button class="hc-bc-btn hc-bc-ok-btn">' + esc(msg('hardcore-p16/bc-import')) + '</button>' +
                 '</div>';
         } else {
             let html = '<div class="hc-bc-warn">' + esc(msg('bc-missing', {count: result.missing.length})) + '</div>';
@@ -302,8 +302,8 @@ function createStructuredBackpack(addon, msg) {
             });
             html += '</div>';
             html += '<div class="hc-bc-buttons">' +
-                '<button class="hc-bc-btn hc-bc-cancel">' + esc(msg('cancel')) + '</button>' +
-                '<button class="hc-bc-btn hc-bc-import">' + esc(msg('bc-import-anyway')) + '</button>' +
+                '<button class="hc-bc-btn hc-bc-cancel">' + esc(msg('hardcore-p16/cancel')) + '</button>' +
+                '<button class="hc-bc-btn hc-bc-import">' + esc(msg('hardcore-p16/bc-import-anyway')) + '</button>' +
                 '</div>';
             content.innerHTML = html;
         }
@@ -348,7 +348,7 @@ export default async function({addon, msg, console}) {
             btn.addEventListener('click', e => { e.stopPropagation(); handler(); });
             mb.appendChild(btn);
         };
-        mkBtn(msg('menu-wd'), '⏱', () => watchdog.toggle());
+        mkBtn(msg('hardcore-p16/menu-wd'), '⏱', () => watchdog.toggle());
     }
 
     /* hook: when a script is about to be added from backpack, show pre-check */
