@@ -146,6 +146,50 @@ const base = {
                     }
                 });
             });
+
+            // Local stand-in for functions/api/git-proxy/[[path]].js. The
+            // upstream URL is carried in the path (isomorphic-git strips the
+            // scheme and joins with "/"), and push needs POST with a streamed
+            // body, so this is mounted as middleware instead of app.get().
+            // Without it, Gitee/PAT pushes cannot be exercised in dev at all.
+            app.use('/api/git-proxy/', (req, res) => {
+                let target;
+                try {
+                    target = new URL(`https://${req.originalUrl.slice('/api/git-proxy/'.length)}`);
+                } catch (e) {
+                    res.status(400).end('Malformed upstream URL');
+                    return;
+                }
+                if (!/\/(?:info\/refs|git-upload-pack|git-receive-pack)$/.test(target.pathname)) {
+                    res.status(403).end('Only git smart-HTTP endpoints are proxied');
+                    return;
+                }
+                const lib = target.protocol === 'https:' ? https : http;
+                const headers = {};
+                for (const name of ['authorization', 'content-type', 'accept', 'git-protocol']) {
+                    if (req.headers[name]) {
+                        headers[name] = req.headers[name];
+                    }
+                }
+                headers['user-agent'] = 'git/2.43.0 (bilup-git-proxy)';
+                const upstreamReq = lib.request(target, {method: req.method, headers}, upstream => {
+                    res.writeHead(upstream.statusCode || 502, {
+                        'content-type': upstream.headers['content-type'] || 'application/octet-stream',
+                        // git advertisements must not be cached
+                        'cache-control': 'no-store',
+                        'access-control-allow-origin': '*'
+                    });
+                    upstream.pipe(res);
+                });
+                upstreamReq.on('error', () => {
+                    if (res.headersSent) {
+                        res.end();
+                    } else {
+                        res.status(502).end('Proxy error');
+                    }
+                });
+                req.pipe(upstreamReq);
+            });
         }
     },
     output: {

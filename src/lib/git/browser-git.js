@@ -16,6 +16,7 @@ import RestorePointAPI from '../api/restore-points.js';
 import {getFormattedMessage, translateGitProgressPhase} from './i18n.js';
 import {DETACHED_BRANCH} from './graph-layout.js';
 import {classifyPull, PULL_VERDICTS} from './remote/reconcile.js';
+import {corsProxyForUrl as resolveCorsProxy, PUBLIC_PROXY} from './cors-proxy.js';
 
 const FS_NAME = 'bilup-git';
 const REPO_DIR = '/repo';
@@ -656,13 +657,10 @@ const getRemotes = async vm => {
     }));
 };
 
-const DEFAULT_CORS_PROXY = 'https://cors.isomorphic-git.org';
-
-// All browser-side git HTTP goes through this CORS proxy (a pure-browser
-// implementation cannot talk to git remotes directly). Kept as a function so a
-// per-remote proxy (e.g. a self-hosted one) can be plugged in later.
-// eslint-disable-next-line no-unused-vars
-const corsProxyForUrl = url => DEFAULT_CORS_PROXY;
+// All browser-side git HTTP goes through a CORS relay (a pure-browser
+// implementation cannot talk to git remotes directly). Which relay is used per
+// host — and why Gitee must not use the public one — lives in ./cors-proxy.js.
+const corsProxyForUrl = remoteUrl => resolveCorsProxy(remoteUrl);
 
 const corsProxyForRemote = async (fs, remoteName) => {
     try {
@@ -674,7 +672,7 @@ const corsProxyForRemote = async (fs, remoteName) => {
     } catch (e) {
         // ignore
     }
-    return DEFAULT_CORS_PROXY;
+    return PUBLIC_PROXY;
 };
 
 // Point refs/remotes/<remote>/<branch> at the local branch's tip, mirroring the

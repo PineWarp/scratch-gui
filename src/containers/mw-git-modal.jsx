@@ -30,6 +30,11 @@ import {
 } from '../lib/git/git-diff.js';
 
 const TOKEN_KEY = 'mw:git-token';
+// HTTPS basic-auth username for the remote. Kept separate from the commit
+// author name on purpose: Gitee / GitLab / Gitea validate the account login,
+// while the author name is whatever the user wants to appear in the log
+// (often a Chinese display name, which the server rejects with a 401).
+const REMOTE_USERNAME_KEY = 'mw:git-remote-username';
 const DEFAULT_BRANCH_KEY = 'mw:git-default-branch';
 
 const messages = defineMessages({
@@ -382,6 +387,7 @@ class TWGitModal extends React.Component {
             pushRemote: 'origin',
             pushBranch: '',
             remoteToken: readLocal(TOKEN_KEY, ''),
+            remoteUsername: readLocal(REMOTE_USERNAME_KEY, ''),
             remoteService: '',
             // Clone
             cloneUrl: '',
@@ -453,6 +459,7 @@ class TWGitModal extends React.Component {
             'handleChangePushRemote',
             'handleChangePushBranch',
             'handleChangeRemoteToken',
+            'handleChangeRemoteUsername',
             'handleChangeRemoteService',
             'handleAddRemote',
             'handleRemoveRemote',
@@ -773,13 +780,15 @@ class TWGitModal extends React.Component {
         }
     }
 
-    // Shared auth rule (see lib/git/auth.js): author name as username
-    // (Gitea/GitLab/self-hosted) or 'x-access-token' placeholder when unset
+    // Shared auth rule (see lib/git/auth.js): the configured remote username
+    // (account login), falling back to the commit author name for people who
+    // use the same string for both, or 'x-access-token' when neither is set
     // (GitHub PAT style). Anonymous when no token is stored.
     buildAuth () {
         return buildHttpAuth({
             token: this.state.remoteToken,
-            username: (getDefaultAuthor().name || '').trim()
+            username: (this.state.remoteUsername || '').trim() ||
+                (getDefaultAuthor().name || '').trim()
         });
     }
 
@@ -1078,6 +1087,12 @@ class TWGitModal extends React.Component {
         const token = e.target.value;
         this.setState({remoteToken: token});
         writeLocal(TOKEN_KEY, token);
+    }
+
+    handleChangeRemoteUsername (e) {
+        const remoteUsername = e.target.value;
+        this.setState({remoteUsername});
+        writeLocal(REMOTE_USERNAME_KEY, remoteUsername);
     }
 
     handleChangeRemoteService (e) {
@@ -1494,6 +1509,8 @@ class TWGitModal extends React.Component {
                 onChangePushRemote={this.handleChangePushRemote}
                 onChangePushBranch={this.handleChangePushBranch}
                 onChangeRemoteToken={this.handleChangeRemoteToken}
+                remoteUsername={this.state.remoteUsername}
+                onChangeRemoteUsername={this.handleChangeRemoteUsername}
                 onChangeRemoteService={this.handleChangeRemoteService}
                 onAddRemote={this.handleAddRemote}
                 onRemoveRemote={this.handleRemoveRemote}

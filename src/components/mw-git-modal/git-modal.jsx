@@ -173,6 +173,22 @@ const messages = defineMessages({
         description: 'Placeholder for the personal access token input',
         id: 'mw.git.remote.tokenPlaceholder'
     },
+    usernameLabel: {
+        defaultMessage: 'Username',
+        description: 'Label for the remote account username input',
+        id: 'mw.git.remote.username'
+    },
+    usernamePlaceholder: {
+        defaultMessage: 'Remote account name, e.g. your Gitee login',
+        description: 'Placeholder for the remote account username input',
+        id: 'mw.git.remote.usernamePlaceholder'
+    },
+    usernameHelp: {
+        defaultMessage: 'The account name on the remote host — not the commit author name. ' +
+            'Gitee and GitLab validate this on push.',
+        description: 'Explains what the remote username is used for',
+        id: 'mw.git.remote.usernameHelp'
+    },
     readmePlaceholder: {
         defaultMessage: '# My Project\n\nDescribe your project here…',
         description: 'Placeholder for the README editor',
@@ -1580,6 +1596,22 @@ class GitModalComponent extends React.Component {
                 </Box>
                 <Box className={styles.field}>
                     <label className={styles.fieldLabel}>
+                        <FormattedMessage {...messages.usernameLabel} />
+                    </label>
+                    <input
+                        className={styles.input}
+                        type="text"
+                        autoComplete="username"
+                        value={this.props.remoteUsername}
+                        onChange={this.props.onChangeRemoteUsername}
+                        placeholder={this.props.intl.formatMessage(messages.usernamePlaceholder)}
+                    />
+                    <p className={styles.muted}>
+                        <FormattedMessage {...messages.usernameHelp} />
+                    </p>
+                </Box>
+                <Box className={styles.field}>
+                    <label className={styles.fieldLabel}>
                         <FormattedMessage
                             defaultMessage="Personal access token (PAT)"
                             description="Token label for Personal Access Token"
@@ -2109,6 +2141,8 @@ GitModalComponent.propTypes = {
     pushRemote: PropTypes.string,
     pushBranch: PropTypes.string,
     remoteToken: PropTypes.string,
+    remoteUsername: PropTypes.string,
+    onChangeRemoteUsername: PropTypes.func,
     remoteService: PropTypes.string,
     onChangeRemoteService: PropTypes.func,
     diffLoading: PropTypes.bool,

@@ -166,13 +166,17 @@ const translateGitError = (raw, fallback = raw) => {
         return '认证失败（401）。请检查 Settings 中的作者名与 Remote 中的访问令牌（Token）。';
     }
     if (/403|forbidden/i.test(raw)) {
-        return '访问被拒绝（403）。令牌可能缺少仓库权限，或远端禁止该操作。';
+        return '访问被拒绝（403）。若控制台同时出现 “blocked by CORS policy”，' +
+            '说明是中转代理拒绝了请求（公共代理 cors.isomorphic-git.org 遇到 URL 里重复的 ' +
+            'https:// 会返回 403 且不带 CORS 头），而不是令牌没权限。';
     }
     if (/404|not found/i.test(raw)) {
         return '找不到目标（404）。请检查远端仓库地址是否正确、仓库是否公开或令牌是否有权访问。';
     }
     if (/cors|failed to fetch|networkerror|network error/i.test(raw)) {
-        return '网络/CORS 错误：无法连接远端。当前通过 cors.isomorphic-git.org 转发请求，请检查网络与远端可达性。';
+        return '网络/CORS 错误：无法连接远端。Gitee / GitHub 的 git 端点都不发 ' +
+            'Access-Control-Allow-Origin，浏览器必须经代理转发；请检查网络，' +
+            '以及 /api/git-proxy 在当前部署下是否可用。';
     }
     return fallback;
 };
