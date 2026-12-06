@@ -415,6 +415,7 @@
     "tw.workspaceBookmarks.add": "添加当前位置",
     "tw.workspaceBookmarks.addTitle": "添加书签",
     "tw.workspaceBookmarks.editTitle": "编辑书签",
+    "tw.workspaceBookmarks.categoryLabel": "分类:",
     "tw.workspaceBookmarks.export": "导出",
     "tw.workspaceBookmarks.import": "导入",
     "tw.workspaceBookmarks.clearAll": "全部清除",

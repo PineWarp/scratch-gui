@@ -10,10 +10,6 @@ import bindAll from 'lodash.bindall';
 import bowser from 'bowser';
 import React from 'react';
 
-import WindowManager from '../../addons/window-system/window-manager.js';
-
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
 import { updateCallbacks } from '../../lib/shortcuts/event-router.js';
 
 import VM from 'scratch-vm';
@@ -636,49 +632,20 @@ class MenuBar extends React.Component {
         });
     }
 
-    showBookmarkForm(title, nameDefault, categoryDefault, existingCategories) {
-        const intl = this.props.intl;
+    showBookmarkForm(title, nameDefault, categoryDefault) {
         return new Promise(resolve => {
-            let win = WindowManager.createWindow({
-                id: 'bookmark-form',
+            this.props.openSimpleDialog({
+                type: 'form',
                 title: title,
-                width: 360,
-                height: 240,
-                minWidth: 280,
-                minHeight: 200,
-                className: 'bm-form-window',
-                minimizable: false,
-                maximizable: false,
-                closable: true,
-                resizable: false,
-                onClose: () => { resolve(null); }
+                message: this.props.intl.formatMessage({
+                    defaultMessage: 'Bookmark name:',
+                    id: 'tw.workspaceBookmarks.namePrompt'
+                }),
+                defaultValue: nameDefault,
+                defaultValue2: categoryDefault,
+                onOk: (name, category) => resolve({name: (name || '').trim(), category: (category || '').trim()}),
+                onCancel: () => resolve(null)
             });
-            win.show().bringToFront();
-            const content = document.createElement('div');
-            content.className = 'bm-form-content';
-            content.innerHTML =
-                '<div class="bm-form-field">' +
-                '<label class="bm-form-label">' + esc(intl.formatMessage({defaultMessage: 'Bookmark name:', id: 'tw.workspaceBookmarks.namePrompt'})) + '</label>' +
-                '<input class="bm-form-input" id="bm-form-name" type="text" value="' + esc(nameDefault) + '" />' +
-                '</div>' +
-                '<div class="bm-form-field">' +
-                '<label class="bm-form-label">' + esc(intl.formatMessage({defaultMessage: 'Category (existing: {categories})', id: 'tw.workspaceBookmarks.categoryPrompt'}, {categories: existingCategories})) + '</label>' +
-                '<input class="bm-form-input" id="bm-form-category" type="text" value="' + esc(categoryDefault) + '" />' +
-                '</div>' +
-                '<div class="bm-form-buttons">' +
-                '<button class="bm-form-btn bm-form-cancel">' + esc(intl.formatMessage({defaultMessage: 'Cancel', id: 'common.cancel'})) + '</button>' +
-                '<button class="bm-form-btn bm-form-ok">' + esc(intl.formatMessage({defaultMessage: 'OK', id: 'common.ok'})) + '</button>' +
-                '</div>';
-            win.getContentElement().appendChild(content);
-            const nameInput = content.querySelector('#bm-form-name');
-            const catInput = content.querySelector('#bm-form-category');
-            setTimeout(() => { nameInput.focus(); nameInput.select(); }, 50);
-            const ok = () => { win.destroy(false); resolve({name: nameInput.value.trim(), category: catInput.value.trim()}); };
-            const cancel = () => { win.destroy(false); resolve(null); };
-            content.querySelector('.bm-form-ok').addEventListener('click', ok);
-            content.querySelector('.bm-form-cancel').addEventListener('click', cancel);
-            nameInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ok(); } });
-            catInput.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); ok(); } });
         });
     }
 
@@ -1207,8 +1174,7 @@ class MenuBar extends React.Component {
                 this.props.intl.formatMessage({
                     defaultMessage: 'General',
                     id: 'tw.menuBar.bookmarkDefaultCategory'
-                }),
-                this.state.workspaceBookmarksCategories.join(', ')
+                })
             );
             if (!formResult) return;
             const name = formResult.name || `Bookmark ${this.state.workspaceBookmarks.length + 1}`;
@@ -1298,8 +1264,7 @@ class MenuBar extends React.Component {
                 bookmark.category || this.props.intl.formatMessage({
                     defaultMessage: 'General',
                     id: 'tw.menuBar.bookmarkDefaultCategory'
-                }),
-                this.state.workspaceBookmarksCategories.join(', ')
+                })
             );
             if (!formResult || !formResult.name.trim()) return;
             const newName = formResult.name.trim();
