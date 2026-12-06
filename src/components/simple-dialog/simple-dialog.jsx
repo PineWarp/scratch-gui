@@ -25,21 +25,20 @@ class SimpleDialogComponent extends React.Component {
             formValue2: props.defaultValue2 || ''
         };
     }
-    
+
     componentDidMount () {
         if (this.inputRef) {
             this.inputRef.focus();
             this.inputRef.select();
         }
     }
-    
+
     handleInputChange = e => {
         this.setState({inputValue: e.target.value});
     };
-    
+
     handleInput2Change = e => {
         this.setState({formValue2: e.target.value});
-    };
     };
 
     handleKeyPress = e => {
@@ -53,13 +52,13 @@ class SimpleDialogComponent extends React.Component {
             this.props.onCancel();
         }
     };
-    
+
     render () {
         const {type, title, message, intl} = this.props;
         const isPrompt = type === 'prompt';
         const isConfirm = type === 'confirm';
         const isForm = type === 'form';
-        
+
         return (
             <Modal
                 className={styles.modalContent}
