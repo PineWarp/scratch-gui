@@ -35,9 +35,16 @@ const PUBLIC_PROXY = 'https://cors.isomorphic-git.org';
 const SAME_ORIGIN_ROUTE = '/api/git-proxy';
 
 // Where the relay lives in production. The packaged desktop app serves the
-// editor from `tw-editor://gui`, so `location.origin` is not a usable base —
-// it calls the deployed Function instead (which explicitly allows that Origin).
-const HOSTED_PROXY_ORIGIN = 'https://www.bilup.org';
+// editor from `tw-editor://`, so `location.origin` is not a usable base — it
+// calls the deployed Function instead (which explicitly allows that Origin).
+//
+// The host is `com.bilup.org`: that is what the `web` branch is served from on
+// Cloudflare Pages, and CI copies `functions/` to that branch's root so
+// `/api/git-proxy` actually executes (see .github/workflows/CI.yml, "Deploy to
+// web branch"). NOT `www.bilup.org` — that host serves the Hugo marketing site
+// and answers every path with an HTML page, which isomorphic-git reports as
+// "Remote did not reply using the 'smart' HTTP protocol".
+const HOSTED_PROXY_ORIGIN = 'https://com.bilup.org';
 
 // hostname -> relay kind. 'own' = our /api/git-proxy Function.
 // Only Gitee is listed on purpose: GitHub / GitLab already work through the
