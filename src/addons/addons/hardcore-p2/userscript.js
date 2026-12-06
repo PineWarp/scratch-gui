@@ -79,7 +79,7 @@ function createConditionalBreakpoints(addon, msg) {
             '<button class="hc-bp-btn hc-bp-cancel">' + esc(msg('hardcore-p2/cancel')) + '</button>' +
             '<button class="hc-bp-btn hc-bp-ok">' + esc(msg('hardcore-p2/ok')) + '</button>' +
             '</div>';
-        bpWin.content.appendChild(content);
+        bpWin.getContentElement().appendChild(content);
         const input = content.querySelector('#hc-bp-cond');
         setTimeout(() => input.focus(), 50);
         const ok = () => {
@@ -196,7 +196,7 @@ function createCloneContext(addon, msg) {
     const render = () => {
         if (!win) return;
         const clones = getClones();
-        const content = win.content;
+        const content = win.getContentElement();
         if (!clones.length) {
             content.innerHTML = '<div class="hc-cc-empty">' + esc(msg('hardcore-p2/no-clones')) + '</div>';
             return;
@@ -268,7 +268,7 @@ function createCloneContext(addon, msg) {
             onClose: () => close()
         });
         win.show().bringToFront();
-        win.content.innerHTML = '<div class="hc-cc-content"></div>';
+        win.getContentElement().innerHTML = '<div class="hc-cc-content"></div>';
         render();
         visible = true;
     };
@@ -322,7 +322,7 @@ function createTimeline(addon, msg) {
 
     const render = () => {
         if (!win) return;
-        const content = win.content;
+        const content = win.getContentElement();
         if (!samples.length) {
             content.innerHTML = '<div class="hc-tl-empty">' + esc(msg('hardcore-p2/tl-empty')) + '</div>';
             return;
@@ -388,7 +388,7 @@ function createTimeline(addon, msg) {
             onClose: () => close()
         });
         win.show().bringToFront();
-        win.content.innerHTML = '<div class="hc-tl-content"></div>';
+        win.getContentElement().innerHTML = '<div class="hc-tl-content"></div>';
         samples = [];
         collecting = true;
         render();
