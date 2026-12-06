@@ -123,7 +123,7 @@ function createBatchReplace(addon, msg) {
             '<button class="hc-br-btn hc-br-cancel">' + esc(msg('hardcore-p15/cancel')) + '</button>' +
             '<button class="hc-br-btn hc-br-ok"' + (refs.length === 0 ? ' disabled' : '') + '>' + esc(msg('hardcore-p15/br-replace')) + '</button>' +
             '</div>';
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
 
         const newNameInput = content.querySelector('#hc-br-new');
         setTimeout(() => newNameInput.focus(), 50);
@@ -250,14 +250,14 @@ function createOrphanDetect(addon, msg) {
             onClose: () => { win = null; }
         });
         win.show().bringToFront();
-        win.content.innerHTML = '<div class="hc-od-content"></div>';
+        win.getContentElement().innerHTML = '<div class="hc-od-content"></div>';
         render();
     };
 
     const render = () => {
         if (!win) return;
         const orphans = scan();
-        const content = win.content.querySelector('.hc-od-content');
+        const content = win.getContentElement().querySelector('.hc-od-content');
         if (!orphans.length) {
             content.innerHTML = '<div class="hc-od-empty">' + esc(msg('hardcore-p15/od-clean')) + '</div>';
             return;
@@ -377,7 +377,7 @@ function createSymbolRefs(addon, msg) {
                 '</div>'
             ).join('') : '<div class="hc-sr-empty">' + esc(msg('hardcore-p15/sr-no-refs')) + '</div>');
 
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
 
         content.querySelectorAll('.hc-sr-row').forEach(row => {
             row.addEventListener('click', () => {
