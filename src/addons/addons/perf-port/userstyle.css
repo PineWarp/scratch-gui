@@ -1,0 +1,20 @@
+/* Frame Probe */
+.hc-fp-window { --bg: var(--ui-modal-background, #2b2b2b); }
+.hc-fp-content { display:flex; flex-direction:column; height:100%; background:var(--ui-modal-background,#2b2b2b); color:var(--text-primary,#e0e0e0); border-radius:8px; overflow:hidden; padding:12px; gap:8px; }
+.hc-fp-empty { padding:20px; text-align:center; opacity:.3; font-size:13px; }
+.hc-fp-stats { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.hc-fp-stat { display:flex; justify-content:space-between; padding:4px 8px; background:rgba(255,255,255,.04); border-radius:4px; font-size:12px; }
+.hc-fp-key { opacity:.5; }
+.hc-fp-val { font-weight:600; font-family:monospace; }
+.hc-fp-section { font-size:11px; opacity:.4; text-transform:uppercase; letter-spacing:.5px; margin-top:4px; }
+.hc-fp-blocks { display:flex; flex-direction:column; gap:2px; }
+.hc-fp-block-row { display:flex; align-items:center; gap:8px; padding:3px 8px; font-size:11px; }
+.hc-fp-block-name { flex:1; opacity:.7; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hc-fp-block-count { font-weight:600; font-family:monospace; min-width:40px; text-align:right; }
+.hc-fp-block-avg { opacity:.4; font-family:monospace; min-width:40px; text-align:right; }
+.hc-fp-chart { display:flex; align-items:flex-end; gap:1px; height:44px; margin-top:4px; }
+.hc-fp-bar { width:3px; border-radius:1px 1px 0 0; min-height:1px; transition:height .1s; }
+
+/* Menu bar buttons */
+.hc-perf-menu-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border:0; border-radius:6px; background:transparent; cursor:pointer; font-size:14px; opacity:.6; transition:opacity .15s,background .15s; margin-left:2px; }
+.hc-perf-menu-btn:hover { opacity:1; background:rgba(255,255,255,.08); }

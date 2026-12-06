@@ -961,5 +961,15 @@
   "performance-profiler/suggestion-block-rate": "作品每秒执行约 {rate} 个积木，整体负载较高。",
   "performance-profiler/suggestion-clone-churn": "克隆峰值 {max}，结束时仅剩 {final}，克隆频繁创建与删除，考虑复用克隆对象。",
   "performance-profiler/suggestion-ok": "未发现明显的性能问题。",
-  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据"
+  "performance-profiler/suggestion-rerun": "建议在项目运行稳定后重新剖析以获得更准确数据",
+  "perf-port/fp-title": "帧性能探针",
+  "perf-port/fp-empty": "打开后开始采集帧数据",
+  "perf-port/fp-avg": "平均帧",
+  "perf-port/fp-max": "最大帧",
+  "perf-port/fp-p95": "P95帧",
+  "perf-port/fp-threads": "线程数",
+  "perf-port/fp-top-blocks": "执行最多的积木",
+  "perf-port/perf-menu-culling": "积木视口裁剪",
+  "perf-port/perf-menu-collision": "碰撞网格索引",
+  "perf-port/perf-menu-probe": "帧性能探针"
 }
