@@ -669,7 +669,7 @@ class MenuBar extends React.Component {
                 '<button class="bm-form-btn bm-form-cancel">' + esc(intl.formatMessage({defaultMessage: 'Cancel', id: 'common.cancel'})) + '</button>' +
                 '<button class="bm-form-btn bm-form-ok">' + esc(intl.formatMessage({defaultMessage: 'OK', id: 'common.ok'})) + '</button>' +
                 '</div>';
-            win.content.appendChild(content);
+            win.getContentElement().appendChild(content);
             const nameInput = content.querySelector('#bm-form-name');
             const catInput = content.querySelector('#bm-form-category');
             setTimeout(() => { nameInput.focus(); nameInput.select(); }, 50);
