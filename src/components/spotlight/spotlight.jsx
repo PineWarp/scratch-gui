@@ -23,6 +23,10 @@ import {activateTab} from '../../reducers/editor-tab.js';
 import {HELP_ENTRIES} from '../../lib/help/index.js';
 import {renderMenuItem, calculateActualHeight} from '../../lib/spotlight/renderingUtils.js';
 import {beginPreviewBatch} from '../../lib/block-preview/previewRenderer.js';
+import {catalog, templateText} from '../../lib/tw-quick-add/catalog';
+import {parseSentence, flatten} from '../../lib/tw-quick-add/parse';
+import {insertChain} from '../../lib/tw-quick-add/build';
+import {freeShift, unionOf} from '../../lib/tw-quick-add/placement';
 import {
     findNextSelectableIndex,
     handleSpriteSelection,
@@ -106,6 +110,28 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
             popupInput.setAttribute('aria-label', msg('/middle-click-popup/search-aria-label'));
             popupInput.setAttribute('placeholder', msg('/middle-click-popup/search-placeholder'));
             popupInput.setAttribute('role', 'searchbox');
+
+            // 一句话添加：输入整句拆积木，回车贴进工作区。
+            const quickAddKey = 'sa-mcp-quick-add';
+            const quickAddOn = localStorage.getItem(quickAddKey) === '1';
+            const quickAddToggle = popupInputContainer.appendChild(document.createElement('button'));
+            quickAddToggle.type = 'button';
+            quickAddToggle.className = `sa-mcp-quickadd-toggle${quickAddOn ? ' sa-mcp-quickadd-active' : ''}`;
+            quickAddToggle.title = msg('/middle-click-popup/quick-add');
+            quickAddToggle.textContent = msg('/middle-click-popup/quick-add');
+            quickAddToggle.addEventListener('click', () => {
+                quickAddMode = !quickAddMode;
+                localStorage.setItem(quickAddKey, quickAddMode ? '1' : '0');
+                quickAddToggle.classList.toggle('sa-mcp-quickadd-active', quickAddMode);
+                popupInput.placeholder = quickAddMode ?
+                    msg('/middle-click-popup/quick-add-placeholder') : msg('/middle-click-popup/search-placeholder');
+                if (quickAddMode) quickAddUpdate();
+                popupInput.focus();
+            });
+            let quickAddMode = quickAddOn;
+            let quickAddTemplates = null;
+            let quickAddChain = [];
+            let quickAddIndex = 0;
 
             const popupResultBox = popupContainer.appendChild(document.createElement('div'));
             popupResultBox.classList.add('sa-mcp-result-box');
@@ -352,6 +378,11 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
 
             function updateInput () {
                 if (searchFrame) cancelAnimationFrame(searchFrame);
+
+                if (quickAddMode) {
+                    quickAddUpdate();
+                    return;
+                }
 
                 if (popupInput.value.trim().length === 0) {
                     popupContainer.classList.toggle('sa-mcp-container-collapsed', searchMode !== 'everything');
@@ -634,6 +665,82 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
                 popupInputSuggestion.scrollLeft = popupInput.scrollLeft;
             }
 
+            // 一句话添加：整句 → 积木链，下拉列第一段候选，回车贴进工作区。
+            function quickAddUpdate () {
+                while (popupResultBox.firstChild) popupResultBox.removeChild(popupResultBox.firstChild);
+                popupPreviewContainer.style.display = 'none';
+                popupInputSuggestion.value = '';
+                quickAddChain = [];
+                quickAddIndex = 0;
+                const text = popupInput.value;
+                if (!text.trim()) {
+                    popupResultBox.style.display = 'none';
+                    popupStatusText.textContent = msg('/middle-click-popup/start-typing');
+                    return;
+                }
+                if (!quickAddTemplates) {
+                    quickAddTemplates = catalog(Blockly, vm, Blockly.getMainWorkspace());
+                }
+                const nodes = parseSentence(text, quickAddTemplates);
+                quickAddChain = nodes;
+                if (!nodes.length) {
+                    popupResultBox.style.display = '';
+                    const li = document.createElement('div');
+                    li.className = 'sa-mcp-quickadd-row';
+                    li.textContent = msg('/middle-click-popup/quick-add-no-match');
+                    popupResultBox.appendChild(li);
+                    popupStatusText.textContent = '';
+                    return;
+                }
+                const clause0 = nodes[0];
+                const variants = clause0.all.length ? clause0.all : [clause0];
+                const tail = nodes.length > 1 ?
+                    ` …${flatten(nodes.slice(1)).map(n => templateText(n.template, n.values, n.blocks)).join(' 然后 ')}` : '';
+                popupResultBox.style.display = '';
+                variants.forEach((candidate, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'sa-mcp-quickadd-row' + (i === 0 ? ' selected' : '');
+                    row.textContent = `${templateText(candidate.template, candidate.values, candidate.blocks)}${tail}`;
+                    row.addEventListener('mousedown', e => {
+                        e.preventDefault();
+                        quickAddIndex = i;
+                        quickAddUpdate();
+                        popupInput.focus();
+                    });
+                    popupResultBox.appendChild(row);
+                });
+                popupStatusText.textContent = msg('/middle-click-popup/quick-add-count', {count: nodes.length});
+            }
+
+            function insertQuickAdd () {
+                const nodes = quickAddChain;
+                if (!nodes || !nodes.length) return;
+                const clause0 = nodes[0];
+                const variants = clause0.all.length ? clause0.all : [clause0];
+                const wrappedIndex = ((quickAddIndex % variants.length) + variants.length) % variants.length;
+                const chosen = variants[wrappedIndex] || variants[0];
+                const chain = [chosen, ...flatten(nodes.slice(1))];
+                const workspace = Blockly.getMainWorkspace();
+                if (!workspace) return;
+
+                // 落点：已有脚本外接框正下方 24px，压住就一直往下让。
+                const posOf = b => {
+                    const xy = b.getRelativeToSurfaceXY();
+                    return {x: xy.x, y: xy.y, w: b.width || 100, h: b.height || 48};
+                };
+                const occupied = workspace.getTopBlocks().map(posOf);
+                const box = unionOf(occupied) || {x: 40, y: 40, w: 120, h: 48};
+                const shift = freeShift({x: box.x, y: box.y + box.h + 24, w: box.w, h: box.h}, occupied);
+                const first = insertChain(workspace, chain, box.x, box.y + box.h + 24 + shift.dy);
+                if (first) {
+                    // 滚到新脚本处
+                    const s = workspace.getMetrics();
+                    const xy = first.getRelativeToSurfaceXY();
+                    workspace.scrollbar.set(xy.x - s.contentLeft - 32, xy.y - s.contentTop - 32);
+                }
+                popupStatusText.textContent = msg('/middle-click-popup/quick-add-inserted', {count: chain.length});
+            }
+
             function selectBlock () {
                 const selectedPreview = queryPreviews[selectedPreviewIdx];
                 if (!selectedPreview) return;
@@ -710,6 +817,20 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
             }
 
             const onKeyDown = e => {
+                if (quickAddMode && (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                    const rows = popupResultBox.querySelectorAll('.sa-mcp-quickadd-row');
+                    if (e.key === 'Enter') {
+                        insertQuickAdd();
+                    } else if (rows.length) {
+                        const step = e.key === 'ArrowDown' ? 1 : -1;
+                        quickAddIndex = (quickAddIndex + step + rows.length) % rows.length;
+                        rows.forEach((row, i) => row.classList.toggle('selected', i === quickAddIndex));
+                        rows[quickAddIndex].scrollIntoView({block: 'nearest'});
+                    }
+                    e.stopPropagation();
+                    e.preventDefault();
+                    return;
+                }
                 switch (e.key) {
                 case 'Escape':
                     if (popupInput.value.length > 0) {
