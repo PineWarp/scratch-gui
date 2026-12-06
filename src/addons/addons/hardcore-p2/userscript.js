@@ -30,13 +30,13 @@ function createConditionalBreakpoints(addon, msg) {
             const menuItems = [];
             if (existing) {
                 menuItems.push({
-                    text: msg('remove-bp'),
+                    text: msg('hardcore-p2/remove-bp'),
                     enabled: true,
                     callback: () => { breakpoints.delete(blockId); }
                 });
             } else {
                 menuItems.push({
-                    text: msg('set-bp'),
+                    text: msg('hardcore-p2/set-bp'),
                     enabled: true,
                     callback: () => { openBPForm(blockId, block); }
                 });
@@ -59,7 +59,7 @@ function createConditionalBreakpoints(addon, msg) {
         if (bpWin) { bpWin.destroy(false); bpWin = null; }
         bpWin = WindowManager.createWindow({
             id: 'hc-bp-form',
-            title: msg('bp-title'),
+            title: msg('hardcore-p2/bp-title'),
             width: 360, height: 220,
             minWidth: 280, minHeight: 180,
             className: 'hc-bp-window',
@@ -72,12 +72,12 @@ function createConditionalBreakpoints(addon, msg) {
         content.className = 'hc-bp-content';
         content.innerHTML =
             '<div class="hc-bp-field">' +
-            '<label class="hc-bp-label">' + esc(msg('bp-condition-label')) + '</label>' +
-            '<input class="hc-bp-input" id="hc-bp-cond" type="text" placeholder="' + esc(msg('bp-placeholder')) + '" autocomplete="off" spellcheck="false" />' +
+            '<label class="hc-bp-label">' + esc(msg('hardcore-p2/bp-condition-label')) + '</label>' +
+            '<input class="hc-bp-input" id="hc-bp-cond" type="text" placeholder="' + esc(msg('hardcore-p2/bp-placeholder')) + '" autocomplete="off" spellcheck="false" />' +
             '</div>' +
             '<div class="hc-bp-buttons">' +
-            '<button class="hc-bp-btn hc-bp-cancel">' + esc(msg('cancel')) + '</button>' +
-            '<button class="hc-bp-btn hc-bp-ok">' + esc(msg('ok')) + '</button>' +
+            '<button class="hc-bp-btn hc-bp-cancel">' + esc(msg('hardcore-p2/cancel')) + '</button>' +
+            '<button class="hc-bp-btn hc-bp-ok">' + esc(msg('hardcore-p2/ok')) + '</button>' +
             '</div>';
         bpWin.content.appendChild(content);
         const input = content.querySelector('#hc-bp-cond');
@@ -198,12 +198,12 @@ function createCloneContext(addon, msg) {
         const clones = getClones();
         const content = win.content;
         if (!clones.length) {
-            content.innerHTML = '<div class="hc-cc-empty">' + esc(msg('no-clones')) + '</div>';
+            content.innerHTML = '<div class="hc-cc-empty">' + esc(msg('hardcore-p2/no-clones')) + '</div>';
             return;
         }
         /* clone selector */
-        let html = '<div class="hc-cc-selector"><label>' + esc(msg('clone-selector')) + '</label><select class="hc-cc-select">';
-        html += '<option value="">— ' + esc(msg('all-targets')) + ' —</option>';
+        let html = '<div class="hc-cc-selector"><label>' + esc(msg('hardcore-p2/clone-selector')) + '</label><select class="hc-cc-select">';
+        html += '<option value="">— ' + esc(msg('hardcore-p2/all-targets')) + ' —</option>';
         clones.forEach(c => {
             html += `<option value="${esc(c.id)}"${selectedCloneId === c.id ? ' selected' : ''}>${esc(c.name)} (${esc(c.id.slice(0,8))})</option>`;
         });
@@ -218,8 +218,8 @@ function createCloneContext(addon, msg) {
             const info = getCloneInfo(showTarget);
             const isClone = showTarget.isClone;
             html += `<div class="hc-cc-info">`;
-            html += `<div class="hc-cc-name">${esc(showTarget.name)}${isClone ? ' <span class="hc-cc-tag">' + esc(msg('clone-tag')) + '</span>' : ''}</div>`;
-            html += `<div class="hc-cc-section">${esc(msg('variables'))}</div>`;
+            html += `<div class="hc-cc-name">${esc(showTarget.name)}${isClone ? ' <span class="hc-cc-tag">' + esc(msg('hardcore-p2/clone-tag')) + '</span>' : ''}</div>`;
+            html += `<div class="hc-cc-section">${esc(msg('hardcore-p2/variables'))}</div>`;
             const varEntries = Object.entries(info.vars);
             if (varEntries.length) {
                 html += '<div class="hc-cc-grid">';
@@ -229,15 +229,15 @@ function createCloneContext(addon, msg) {
                 });
                 html += '</div>';
             } else {
-                html += '<div class="hc-cc-empty">' + esc(msg('no-vars')) + '</div>';
+                html += '<div class="hc-cc-empty">' + esc(msg('hardcore-p2/no-vars')) + '</div>';
             }
             if (Object.keys(info.lists).length) {
-                html += `<div class="hc-cc-section">${esc(msg('lists'))}</div>`;
+                html += `<div class="hc-cc-section">${esc(msg('hardcore-p2/lists'))}</div>`;
                 const listEntries = Object.entries(info.lists);
                 html += '<div class="hc-cc-grid">';
                 listEntries.forEach(([name, val]) => {
                     const len = Array.isArray(val) ? val.length : '?';
-                    html += `<div class="hc-cc-row"><span class="hc-cc-key">${esc(name)}</span><span class="hc-cc-val">${esc(len)} ${esc(msg('items'))}</span></div>`;
+                    html += `<div class="hc-cc-row"><span class="hc-cc-key">${esc(name)}</span><span class="hc-cc-val">${esc(len)} ${esc(msg('hardcore-p2/items'))}</span></div>`;
                 });
                 html += '</div>';
             }
@@ -259,7 +259,7 @@ function createCloneContext(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-clone-context',
-            title: msg('cc-title'),
+            title: msg('hardcore-p2/cc-title'),
             width: 380, height: 420,
             minWidth: 280, minHeight: 240,
             className: 'hc-cc-window',
@@ -324,7 +324,7 @@ function createTimeline(addon, msg) {
         if (!win) return;
         const content = win.content;
         if (!samples.length) {
-            content.innerHTML = '<div class="hc-tl-empty">' + esc(msg('tl-empty')) + '</div>';
+            content.innerHTML = '<div class="hc-tl-empty">' + esc(msg('hardcore-p2/tl-empty')) + '</div>';
             return;
         }
         /* build a grid: rows = unique thread targets, cols = frames */
@@ -367,9 +367,9 @@ function createTimeline(addon, msg) {
 
         /* legend */
         html += '<div class="hc-tl-legend">' +
-            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-running"></span>' + esc(msg('tl-running')) + '</span>' +
-            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-waiting"></span>' + esc(msg('tl-waiting')) + '</span>' +
-            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-done"></span>' + esc(msg('tl-done')) + '</span>' +
+            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-running"></span>' + esc(msg('hardcore-p2/tl-running')) + '</span>' +
+            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-waiting"></span>' + esc(msg('hardcore-p2/tl-waiting')) + '</span>' +
+            '<span class="hc-tl-legend-item"><span class="hc-tl-dot hl-done"></span>' + esc(msg('hardcore-p2/tl-done')) + '</span>' +
             '</div>';
 
         content.innerHTML = html;
@@ -379,7 +379,7 @@ function createTimeline(addon, msg) {
         if (win) { win.show().bringToFront(); return; }
         win = WindowManager.createWindow({
             id: 'hc-timeline',
-            title: msg('tl-title'),
+            title: msg('hardcore-p2/tl-title'),
             width: 500, height: 360,
             minWidth: 360, minHeight: 240,
             className: 'hc-tl-window',
@@ -427,8 +427,8 @@ export default async function({addon, msg, console}) {
             btn.addEventListener('click', e => { e.stopPropagation(); handler(); });
             mb.appendChild(btn);
         };
-        mkBtn(msg('menu-cc'), '🧬', () => cc.toggle());
-        mkBtn(msg('menu-tl'), '📊', () => tl.toggle());
+        mkBtn(msg('hardcore-p2/menu-cc'), '🧬', () => cc.toggle());
+        mkBtn(msg('hardcore-p2/menu-tl'), '📊', () => tl.toggle());
     }
 
     addon.tab.addEventListener('urlChange', () => { cc.close(); tl.close(); });
