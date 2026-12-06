@@ -14,6 +14,45 @@ import {mergeStoredAppearance} from './appearance.js';
 const CUSTOM_THEMES_STORAGE_KEY = 'tw:custom-themes';
 const MAX_CUSTOM_THEMES = 50; // Reasonable limit to prevent storage issues
 
+// `createGradientAccent` 给每个 stop 加的不透明度。旧版导出会把它误读成位置，
+// 认出这个指纹才能安全地修复被写坏的主题（不去动用户真的把 stop 堆在一起的情况）。
+const LEGACY_FLAT_POSITION = 80;
+
+// `to <side>` → 角度。CSS 里 0deg 指向上方，`to right` 等价 90deg。
+const SIDE_DIRECTIONS = {
+    'top': 0,
+    'top right': 45,
+    'right': 90,
+    'bottom right': 135,
+    'bottom': 180,
+    'bottom left': 225,
+    'left': 270,
+    'top left': 315
+};
+
+// 极简具名色表：只覆盖 CSS 基础色，够接住第三方主题里的 "red" / "navy"；
+// 表里没有的颜色 parseColor 返回 null（不猜，也不伪造 hex）。
+const NAMED_COLORS = {
+    black: '#000000',
+    silver: '#c0c0c0',
+    gray: '#808080',
+    white: '#ffffff',
+    maroon: '#800000',
+    red: '#ff0000',
+    purple: '#800080',
+    fuchsia: '#ff00ff',
+    green: '#008000',
+    lime: '#00ff00',
+    olive: '#808000',
+    yellow: '#ffff00',
+    navy: '#000080',
+    blue: '#0000ff',
+    teal: '#008080',
+    aqua: '#00ffff',
+    orange: '#ffa500',
+    rebeccapurple: '#663399'
+};
+
 /**
  * Utility functions for custom gradients and accent creation
  */
@@ -30,10 +69,287 @@ class GradientUtils {
         }
 
         const sortedStops = colorStops
+            .slice()
             .sort((a, b) => a.position - b.position)
             .map(stop => `${stop.color} ${stop.position}%`);
 
         return `linear-gradient(${direction}deg, ${sortedStops.join(', ')})`;
+    }
+
+    /**
+     * Split a CSS value on top-level commas.
+     * Commas inside `rgb()`, `color-mix()`, `oklab()` … belong to the color,
+     * not to the stop separator, so a plain `split(',')` corrupts every stop.
+     * @param {string} text CSS fragment
+     * @returns {string[]} non-empty trimmed parts
+     */
+    static splitTopLevel (text) {
+        const parts = [];
+        let depth = 0;
+        let start = 0;
+        for (let i = 0; i < text.length; i++) {
+            const ch = text.charAt(i);
+            if (ch === '(') depth++;
+            else if (ch === ')') depth = Math.max(0, depth - 1);
+            else if (ch === ',' && depth === 0) {
+                parts.push(text.slice(start, i));
+                start = i + 1;
+            }
+        }
+        parts.push(text.slice(start));
+        return parts.map(part => part.trim()).filter(Boolean);
+    }
+
+    /**
+     * Read one color token off the front of a gradient stop, leaving the
+     * position part behind. Function colors are consumed with balanced parens,
+     * so `color-mix(in srgb, #ff6b6b 80%, transparent) 40%` becomes
+     * token="color-mix(...)" rest=" 40%".
+     * @param {string} text gradient stop
+     * @returns {{token: string, rest: string}} color token and remainder
+     */
+    static readColorToken (text) {
+        const source = String(text || '').trim();
+        let i = 0;
+        while (i < source.length) {
+            const ch = source.charAt(i);
+            if (ch === '(') {
+                let depth = 0;
+                let closed = -1;
+                for (let j = i; j < source.length; j++) {
+                    const inner = source.charAt(j);
+                    if (inner === '(') depth++;
+                    else if (inner === ')') {
+                        depth--;
+                        if (depth === 0) {
+                            closed = j + 1;
+                            break;
+                        }
+                    }
+                }
+                if (closed === -1) return {token: source, rest: ''};
+                i = closed;
+                continue;
+            }
+            if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '/') break;
+            i++;
+        }
+        return {token: source.slice(0, i), rest: source.slice(i)};
+    }
+
+    /**
+     * Parse a CSS color expression into a 6-digit hex color.
+     * Understands everything this app writes itself (hex, rgb/rgba, hsl/hsla,
+     * oklab, `color-mix(…, transparent)`) and returns null instead of guessing.
+     * @param {string} value arbitrary CSS color
+     * @returns {string|null} `#rrggbb`, or null when not understood
+     */
+    static parseColor (value) {
+        if (typeof value !== 'string') return null;
+        const text = value.trim();
+        if (!text) return null;
+
+        const hexMatch = text.match(/^#([0-9a-f]{3,8})$/i);
+        if (hexMatch) {
+            let digits = hexMatch[1];
+            if (digits.length === 3 || digits.length === 4) {
+                digits = digits.split('')
+                    .map(char => char + char)
+                    .join('');
+            }
+            if (digits.length === 8) digits = digits.slice(0, 6); // drop alpha
+            return digits.length === 6 ? `#${digits.toLowerCase()}` : null;
+        }
+
+        const named = NAMED_COLORS[text.toLowerCase()];
+        if (named) return named;
+
+        const rgbMatch = text.match(/^rgba?\(([^)]*)\)$/i);
+        if (rgbMatch) {
+            const channels = rgbMatch[1].split(/[\s,/]+/)
+                .filter(Boolean)
+                .slice(0, 3);
+            if (channels.length < 3) return null;
+            const values = channels.map((channel, index) => {
+                const number = parseFloat(channel);
+                if (!Number.isFinite(number)) return null;
+                // 只有 rgb 通道允许百分比写法；alpha 不会出现在这里
+                if (channel.endsWith('%') && index < 3) return Math.round((number * 255) / 100);
+                return Math.round(number);
+            });
+            if (values.some(number => number === null)) return null;
+            return `#${values
+                .map(number => Math.max(0, Math.min(255, number))
+                    .toString(16)
+                    .padStart(2, '0'))
+                .join('')}`;
+        }
+
+        if (/^color-mix\(/i.test(text)) {
+            const open = text.indexOf('(');
+            const close = text.lastIndexOf(')');
+            if (open === -1 || close <= open) return null;
+            const parts = this.splitTopLevel(text.slice(open + 1, close));
+            for (const part of parts) {
+                if (/^in[\s(]/i.test(part)) continue;
+                const {token} = this.readColorToken(part);
+                if (!token || /^(transparent|currentcolor|none|inherit)$/i.test(token)) continue;
+                const parsed = this.parseColor(token);
+                if (parsed) return parsed;
+            }
+            return null;
+        }
+
+        const oklabMatch = text.match(/^oklab\(\s*([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)/i);
+        if (oklabMatch) {
+            const {r, g, b} = this.oklabToRgb(
+                parseFloat(oklabMatch[1]),
+                parseFloat(oklabMatch[2]),
+                parseFloat(oklabMatch[3])
+            );
+            return `#${[r, g, b].map(channel => channel.toString(16)
+                .padStart(2, '0'))
+                .join('')}`;
+        }
+
+        const hslMatch = text.match(
+            /^hsla?\(\s*([+-]?[\d.]+)(?:deg)?[\s,]+([+-]?[\d.]+)%?[\s,]+([+-]?[\d.]+)%?/i
+        );
+        if (hslMatch) {
+            return this.hslToHex(
+                parseFloat(hslMatch[1]),
+                parseFloat(hslMatch[2]),
+                parseFloat(hslMatch[3])
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Normalize gradient data into the canonical shape used by export /
+     * `CustomTheme.import` / the editor: 6-digit hex colors, positions in
+     * 0–100, direction as a number in 0–359.
+     * @param {object} data `{colors: [{color, position}], direction, primaryColor}`
+     * @param {object} [options] options
+     * @param {boolean} [options.repairFlatStops] spread stops that all ended up on
+     *   the same position (repairs themes damaged by the old color-mix parsing bug)
+     * @returns {object|null} normalized data, or null if fewer than 2 usable stops
+     */
+    static normalizeGradient (data, options = {}) {
+        if (!data || !Array.isArray(data.colors)) return null;
+
+        const colors = [];
+        data.colors.forEach(stop => {
+            if (!stop || typeof stop !== 'object') return;
+            const color = this.parseColor(stop.color);
+            const position = Number(stop.position);
+            if (!color || !Number.isFinite(position)) return;
+            colors.push({color, position: Math.max(0, Math.min(100, position))});
+        });
+        if (colors.length < 2) return null;
+
+        // 旧版导出会把每个 stop 的位置读成 color-mix 里的不透明度（全变成 80%），
+        // 整条渐变退化成一条硬边。真实位置已经丢了，只能按原始顺序均匀铺开，
+        // 至少形状还接近用户原本设计的渐变。
+        if (options.repairFlatStops && colors.length >= 3 &&
+            colors.every(stop => stop.position === LEGACY_FLAT_POSITION)) {
+            const last = colors.length - 1;
+            colors.forEach((stop, index) => {
+                stop.position = (index / last) * 100;
+            });
+        }
+
+        colors.sort((a, b) => a.position - b.position);
+
+        const directionValue = Number(data.direction);
+        const direction = Number.isFinite(directionValue) ?
+            ((Math.round(directionValue) % 360) + 360) % 360 : 90;
+
+        const normalized = {colors, direction};
+        const primaryColor = this.parseColor(data.primaryColor);
+        if (primaryColor) normalized.primaryColor = primaryColor;
+        return normalized;
+    }
+
+    /**
+     * Parse a `linear-gradient()` value back into gradient data.
+     * Used only for themes saved before the source stops were kept on the
+     * accent object (or imported from other apps).
+     * @param {string} value CSS linear-gradient value
+     * @returns {object|null} normalized gradient data
+     */
+    static parseLinearGradient (value) {
+        if (typeof value !== 'string') return null;
+        const match = value.match(/linear-gradient\(([\s\S]*)\)\s*$/i);
+        if (!match) return null;
+
+        const parts = this.splitTopLevel(match[1]);
+        if (parts.length < 3) return null; // direction (optional) + at least 2 stops
+
+        let direction = 90;
+        let stopParts = parts;
+
+        const first = parts[0];
+        const angleMatch = first.match(/^([+-]?[\d.]+)deg$/i);
+        const turnMatch = first.match(/^([+-]?[\d.]+)turn$/i);
+        const sideMatch = first.match(/^to\s+(.+)$/i);
+        if (angleMatch) {
+            direction = parseFloat(angleMatch[1]);
+            stopParts = parts.slice(1);
+        } else if (turnMatch) {
+            direction = parseFloat(turnMatch[1]) * 360;
+            stopParts = parts.slice(1);
+        } else if (sideMatch) {
+            const side = SIDE_DIRECTIONS[sideMatch[1].trim().toLowerCase()];
+            direction = typeof side === 'number' ? side : 90;
+            stopParts = parts.slice(1);
+        }
+
+        const colors = [];
+        stopParts.forEach(part => {
+            const {token, rest} = this.readColorToken(part);
+            const color = this.parseColor(token);
+            if (!color) return;
+            const positionMatch = rest.match(/([\d.]+)(%|px)/i);
+            colors.push({
+                color,
+                position: positionMatch && positionMatch[2] === '%' ?
+                    parseFloat(positionMatch[1]) : null
+            });
+        });
+        if (colors.length < 2) return null;
+
+        if (colors.every(stop => stop.position === null)) {
+            // 和 CSS 一样：都没写位置就均匀铺开
+            const last = colors.length - 1;
+            colors.forEach((stop, index) => {
+                stop.position = (index / last) * 100;
+            });
+        } else {
+            // 缺位置的 stop 在左右最近的已知位置之间线性插值
+            const lastIndex = colors.length - 1;
+            colors.forEach((stop, index) => {
+                if (stop.position !== null) return;
+                let before = index - 1;
+                while (before >= 0 && colors[before].position === null) before--;
+                let after = index + 1;
+                while (after <= lastIndex && colors[after].position === null) after++;
+                if (before < 0) {
+                    stop.position = 0;
+                    return;
+                }
+                if (after > lastIndex) {
+                    stop.position = 100;
+                    return;
+                }
+                const startValue = colors[before].position;
+                const endValue = colors[after].position;
+                stop.position = startValue + ((endValue - startValue) * ((index - before) / (after - before)));
+            });
+        }
+
+        return this.normalizeGradient({colors, direction}, {repairFlatStops: true});
     }
 
     /**
@@ -61,9 +377,14 @@ class GradientUtils {
      * @returns {object} HSL object {h, s, l}
      */
     static hexToHsl (hex) {
-        const r = parseInt(hex.slice(1, 3), 16) / 255;
-        const g = parseInt(hex.slice(3, 5), 16) / 255;
-        const b = parseInt(hex.slice(5, 7), 16) / 255;
+        // 只对能解析的颜色做换算；解析不了就返回中性灰，否则会算出
+        // "#NaNNaNNaN" 这种非法值，把依赖它的 CSS 变量整体搞坏。
+        const normalized = this.parseColor(hex);
+        if (!normalized) return {h: 0, s: 0, l: 50};
+
+        const r = parseInt(normalized.slice(1, 3), 16) / 255;
+        const g = parseInt(normalized.slice(3, 5), 16) / 255;
+        const b = parseInt(normalized.slice(5, 7), 16) / 255;
 
         const max = Math.max(r, g, b);
         const min = Math.min(r, g, b);
@@ -154,6 +475,48 @@ class GradientUtils {
     }
 
     /**
+     * Convert OKLab to sRGB (0–255)
+     * Based on Björn Ottosson's reference implementation
+     * @param {number} L OKLab L component
+     * @param {number} a OKLab a component
+     * @param {number} b OKLab b component
+     * @returns {object} An object of {r, g, b}
+     */
+    static oklabToRgb (L, a, b) {
+        // OKLab → LMS
+        const l_ = L + (0.3963377774 * a) + (0.2158037573 * b);
+        const m_ = L - (0.1055613458 * a) - (0.0638541728 * b);
+        const s_ = L - (0.0894841775 * a) - (1.2914855480 * b);
+
+        const l = l_ * l_ * l_;
+        const m = m_ * m_ * m_;
+        const s = s_ * s_ * s_;
+
+        // LMS → linear sRGB
+        let r = (4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s);
+        let g = (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s);
+        let b2 = (-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s);
+
+        // linear → gamma
+        const compand = x =>
+            (x <= 0.0031308 ?
+                12.92 * x :
+                (1.055 * Math.pow(x, 1 / 2.4)) - 0.055);
+
+        r = compand(r);
+        g = compand(g);
+        b2 = compand(b2);
+
+        const clamp = v => Math.min(255, Math.max(0, Math.round(v * 255)));
+
+        return {
+            r: clamp(r),
+            g: clamp(g),
+            b: clamp(b2)
+        };
+    }
+
+    /**
      * Generate color variations for an accent theme
      * @param {string} baseColor - Base hex color
      * @returns {object} Color variations
@@ -208,16 +571,24 @@ class GradientUtils {
      * @returns {object} Custom accent theme object
      */
     static createGradientAccent (colorStops, primaryColor, options = {}) {
+        const gradient = this.normalizeGradient({
+            colors: colorStops,
+            direction: options.direction
+        });
+        if (!gradient) {
+            throw new Error('At least 2 valid color stops are required');
+        }
+
         const baseColors = this.generateAccentColors(primaryColor, options);
 
         // Create a version with reduced opacity for menu bar background
-        const gradientStopsWithOpacity = colorStops.map(stop => ({
+        const gradientStopsWithOpacity = gradient.colors.map(stop => ({
             color: this.hexToRgba(stop.color, 0.8),
             position: stop.position
         }));
-        const gradientWithOpacity = this.createLinearGradient(gradientStopsWithOpacity, options.direction || 90);
+        const gradientWithOpacity = this.createLinearGradient(gradientStopsWithOpacity, gradient.direction);
 
-        return {
+        const accent = {
             guiColors: {
                 ...baseColors,
                 'menu-bar-background-image': gradientWithOpacity
@@ -227,6 +598,22 @@ class GradientUtils {
                 checkboxActiveBorder: this.darkenColor(primaryColor, 10)
             }
         };
+
+        // 把生成这条渐变的原始 stop 挂在 accent 上。
+        // 以前导出主题时要回头解析 CSS 字符串，而字符串里的
+        // color-mix(in srgb, #ff6b6b 80%, transparent) 会被正则读成
+        // "颜色 #ff6b6b，位置 80%" —— 所有 stop 全挤到 80%，刷新后渐变变成硬边。
+        // 有了源数据就不需要再解析 CSS（不可枚举，不会被 JSON.stringify 带出去）。
+        Object.defineProperty(accent, 'sourceGradient', {
+            value: {
+                colors: gradient.colors.map(stop => ({...stop})),
+                direction: gradient.direction,
+                primaryColor: this.parseColor(primaryColor) || gradient.colors[0].color
+            },
+            enumerable: false
+        });
+
+        return accent;
     }
 
     /**
@@ -354,18 +741,27 @@ class CustomTheme extends Theme {
         this.uuid = this.generateUUID();
 
         // Raw gradient data ({colors, direction}) becomes a full accent, same as import()
-        const isGradientData = accent && typeof accent === 'object' && Array.isArray(accent.colors);
-        const resolved = isGradientData ?
-            GradientUtils.createGradientAccent(
+        const isGradientData = Boolean(accent) && typeof accent === 'object' && Array.isArray(accent.colors);
+        let resolved = accent;
+        if (isGradientData) {
+            resolved = GradientUtils.createGradientAccent(
                 accent.colors,
-                accent.colors[0] ? accent.colors[0].color : '#ff6b6b',
-                {direction: accent.direction || '90'}
-            ) :
-            accent;
+                accent.primaryColor || (accent.colors[0] && accent.colors[0].color) || '#ff6b6b',
+                {direction: accent.direction}
+            );
+        }
         this.customAccent = resolved && typeof resolved === 'object' && resolved.guiColors ? resolved : null;
 
-        // Store the original accent data (either gradient format or full accent object)
-        this.originalAccent = accent;
+        // Store the original accent data — always as gradient data when we know it,
+        // so export/import never has to reverse-engineer a CSS gradient string.
+        if (isGradientData) {
+            this.originalAccent = GradientUtils.normalizeGradient(accent, {repairFlatStops: true}) || accent;
+        } else if (this.customAccent && this.customAccent.sourceGradient) {
+            this.originalAccent =
+                GradientUtils.normalizeGradient(this.customAccent.sourceGradient) || accent;
+        } else {
+            this.originalAccent = accent;
+        }
     }
 
     generateUUID () {
@@ -506,142 +902,37 @@ class CustomTheme extends Theme {
 
     /**
      * Convert OKLab to sRGB (0–255)
-     * Based on Björn Ottosson's reference implementation
      * @param {number} L OKLab L component
      * @param {number} a OKLab a component
      * @param {number} b OKLab b component
      * @returns {object} An object of {r, g, b}
      */
     oklabToRgb (L, a, b) {
-        // OKLab → LMS
-        const l_ = L + (0.3963377774 * a) + (0.2158037573 * b);
-        const m_ = L - (0.1055613458 * a) - (0.0638541728 * b);
-        const s_ = L - (0.0894841775 * a) - (1.2914855480 * b);
-
-        const l = l_ * l_ * l_;
-        const m = m_ * m_ * m_;
-        const s = s_ * s_ * s_;
-
-        // LMS → linear sRGB
-        let r = (4.0767416621 * l) - (3.3077115913 * m) + (0.2309699292 * s);
-        let g = (-1.2684380046 * l) + (2.6097574011 * m) - (0.3413193965 * s);
-        let b2 = (-0.0041960863 * l) - (0.7034186147 * m) + (1.7076147010 * s);
-
-        // linear → gamma
-        const compand = x =>
-            (x <= 0.0031308 ?
-                12.92 * x :
-                (1.055 * Math.pow(x, 1 / 2.4)) - 0.055);
-
-        r = compand(r);
-        g = compand(g);
-        b2 = compand(b2);
-
-        const clamp = v => Math.min(255, Math.max(0, Math.round(v * 255)));
-
-        return {
-            r: clamp(r),
-            g: clamp(g),
-            b: clamp(b2)
-        };
+        return GradientUtils.oklabToRgb(L, a, b);
     }
 
-    
     /**
-  * Export gradient accent to format
- * @returns {object} Gradient format
-  */
+     * Export gradient accent to format
+     * @returns {object} Gradient format
+     */
     _exportGradient () {
-        if (this.originalAccent && typeof this.originalAccent === 'object' &&
-            Array.isArray(this.originalAccent.colors)) {
-            return this.originalAccent;
+        // Preferred path: the accent carries the stops it was generated from,
+        // so the round trip is lossless and no CSS parsing is involved.
+        const original = this.originalAccent;
+        if (original && typeof original === 'object' && Array.isArray(original.colors)) {
+            const normalized = GradientUtils.normalizeGradient(original, {repairFlatStops: true});
+            if (normalized) return normalized;
         }
 
-        // Only ever derive the gradient from this theme's own stored colors.
-        // Reading the live DOM here would export whatever theme is currently
+        // Legacy fallback: themes stored as a bare accent object (no source stops)
+        // can only be reversed out of their own gradient string.
+        // Only ever derive the gradient from this theme's own stored colors —
+        // reading the live DOM here would export whatever theme is currently
         // applied and silently overwrite every other theme with it.
         const menuBarImage = (this.customAccent && this.customAccent.guiColors &&
             this.customAccent.guiColors['menu-bar-background-image']) || '';
 
-        if (!menuBarImage) return null;
-
-        const directionMatch = menuBarImage.match(/([\d.]+)deg/i);
-        const direction = directionMatch ? directionMatch[1] : '90';
-
-        const colorStops = [];
-
-        // Match full color stop tokens (rgb/rgba/hex/oklab + optional position)
-        const stops = menuBarImage.match(
-            /(oklab\([^)]+\)|rgba?\([^)]+\)|#[a-fA-F0-9]{3,8})\s*([\d.]+%?)?/gi
-        ) || [];
-
-        stops.forEach((stop, index) => {
-            let color = null;
-            let position = null;
-
-            const rgbaMatch = stop.match(
-                /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*[\d.]+)?\s*\)\s*([\d.]+)?%?/i
-            );
-
-            const hexMatch = stop.match(/#([a-fA-F0-9]{3,8})/);
-
-            const oklabMatch = stop.match(
-                /oklab\(\s*([+-]?[\d.]+)\s+([+-]?[\d.]+)\s+([+-]?[\d.]+)(?:\s*\/\s*([+-]?[\d.]+))?\s*\)\s*([\d.]+)?%?/i
-            );
-
-            if (rgbaMatch) {
-                const [, r, g, b, pos] = rgbaMatch;
-
-                color =
-                `#${
-                    parseInt(r, 10).toString(16)
-                        .padStart(2, '0')
-                }${parseInt(g, 10).toString(16)
-                    .padStart(2, '0')
-                }${parseInt(b, 10).toString(16)
-                    .padStart(2, '0')}`;
-
-                position = typeof pos === 'undefined' ?
-                    (index / (stops.length - 1)) * 100 :
-                    parseFloat(pos);
-
-            } else if (hexMatch) {
-                color = hexMatch[0];
-
-                const posMatch = stop.match(/([\d.]+)%/);
-                position = posMatch ?
-                    parseFloat(posMatch[1]) :
-                    (index / (stops.length - 1)) * 100;
-
-            } else if (oklabMatch) {
-                const [, L, A, B, _alpha, pos] = oklabMatch;
-
-                const {r, g, b} = this.oklabToRgb(
-                    parseFloat(L),
-                    parseFloat(A),
-                    parseFloat(B)
-                );
-
-                color = `#${r.toString(16).padStart(2, '0')
-                }${g.toString(16).padStart(2, '0')
-                }${b.toString(16).padStart(2, '0')}`;
-
-                position = typeof pos === 'undefined' ?
-                    (index / (stops.length - 1)) * 100 :
-                    parseFloat(pos);
-            }
-
-            if (color !== null && position !== null) {
-                colorStops.push({color, position});
-            }
-        });
-
-        colorStops.sort((a, b) => a.position - b.position);
-
-        return {
-            colors: colorStops,
-            direction: direction.toString()
-        };
+        return GradientUtils.parseLinearGradient(menuBarImage);
     }
 
     /**
@@ -678,20 +969,25 @@ class CustomTheme extends Theme {
                 guiColors: GradientUtils.generateAccentColors('#ff6b6b')
             };
         } else if (accentToUse && typeof accentToUse === 'object' && Array.isArray(accentToUse.colors)) {
-            // Check if accent is in gradient format (colors array)
-            const colors = accentToUse.colors;
-            const direction = accentToUse.direction || '90';
-            const primaryColor = colors[0] ? colors[0].color : '#ff6b6b';
+            // Check if accent is in gradient format (colors array).
+            // Repair the flat-80% signature before rebuilding the accent, so a theme
+            // already damaged by the old exporter is healed on load instead of
+            // staying a hard edge forever.
+            const repaired = GradientUtils.normalizeGradient(accentToUse, {repairFlatStops: true});
+            const colors = repaired ? repaired.colors : accentToUse.colors;
+            const direction = repaired ? repaired.direction :
+                (typeof accentToUse.direction === 'undefined' ? 90 : accentToUse.direction);
+            // 保留主题自带的强调色；以前这里永远回退到第一个 stop 的颜色
+            const primaryColor = accentToUse.primaryColor || (colors[0] ? colors[0].color : '#ff6b6b');
             accentToUse = GradientUtils.createGradientAccent(colors, primaryColor, {direction});
         }
 
         if (data.menuBarForeground && accentToUse && typeof accentToUse === 'object') {
-            accentToUse = {
-                ...accentToUse,
-                guiColors: {
-                    ...(accentToUse.guiColors || {}),
-                    'menu-bar-foreground': data.menuBarForeground
-                }
+            // 就地改 guiColors，别用展开运算符重建对象 —— accent 上的 sourceGradient
+            // 是不可枚举的，展开会把它丢掉，导出时又只能回退到解析 CSS 字符串。
+            accentToUse.guiColors = {
+                ...(accentToUse.guiColors || {}),
+                'menu-bar-foreground': data.menuBarForeground
             };
         }
 
@@ -722,7 +1018,8 @@ class CustomTheme extends Theme {
         // Keep the stored gradient data as the export source of truth so the
         // theme round-trips losslessly through import/export cycles.
         if (data.accent && typeof data.accent === 'object' && Array.isArray(data.accent.colors)) {
-            theme.originalAccent = data.accent;
+            theme.originalAccent =
+                GradientUtils.normalizeGradient(data.accent, {repairFlatStops: true}) || theme.originalAccent;
         }
 
         return theme;
@@ -1030,84 +1327,28 @@ class CustomThemeManager {
 
         const gradientString = theme.customAccent.guiColors['menu-bar-background-image'];
 
-        // Try to parse the gradient string to extract colors and direction
-        const gradientMatch = gradientString.match(/linear-gradient\((\d+)deg,\s*(.+)\)/);
-        if (!gradientMatch) {
+        // The theme knows the stops it was built from — trust them instead of
+        // reverse-engineering the CSS string (which cannot tell a stop position
+        // apart from the `80%` inside `color-mix(…, transparent)`).
+        const original = theme.originalAccent;
+        const hasSourceStops = Boolean(original) && typeof original === 'object' &&
+            Array.isArray(original.colors);
+        const gradient = (hasSourceStops ?
+            GradientUtils.normalizeGradient(original, {repairFlatStops: true}) : null) ||
+            GradientUtils.parseLinearGradient(gradientString);
+
+        if (!gradient || gradient.colors.length < 2) {
             return null;
         }
 
-        const direction = parseInt(gradientMatch[1], 10);
-        const colorString = gradientMatch[2];
-
-        // Parse color stops using a more sophisticated approach
-        const colorStops = [];
-        
-        // Split the color string by looking for patterns that start with rgba( or #
-        // This handles the comma issue within RGBA values
-        const stopPattern = /(?:rgba?\(\d+,\s*\d+,\s*\d+(?:,\s*[\d.]+)?\)\s*[\d.]*%?|#[a-fA-F0-9]{3,8}\s*[\d.]*%?)/g;
-        const stopMatches = colorString.match(stopPattern);
-        
-        if (!stopMatches) {
-            return null;
-        }
-
-        stopMatches.forEach((stopString, index) => {
-            let color;
-            let position;
-
-            // Clean up the stop string
-            stopString = stopString.trim();
-
-            // Check for RGBA format: rgba(255, 107, 107, 0.8) 50%
-            const rgbaMatch = stopString.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]+)?\)\s*([\d.]+)%?/);
-            if (rgbaMatch) {
-                const [, r, g, b, pos] = rgbaMatch;
-                const rHex = parseInt(r, 10).toString(16)
-                    .padStart(2, '0');
-                const gHex = parseInt(g, 10).toString(16)
-                    .padStart(2, '0');
-                const bHex = parseInt(b, 10).toString(16)
-                    .padStart(2, '0');
-                color = `#${rHex}${gHex}${bHex}`;
-                position = pos ? parseFloat(pos) : (index / (stopMatches.length - 1)) * 100;
-            } else {
-                // Check for hex format: #ff6b6b 50%
-                const hexMatch = stopString.match(/#([a-fA-F0-9]{3,8})/);
-                const posMatch = stopString.match(/([\d.]+)%/);
-                
-                if (hexMatch) {
-                    color = hexMatch[0];
-                    // Ensure 6-digit hex
-                    if (color.length === 4) {
-                        color = `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`;
-                    }
-                } else {
-                    color = '#000000'; // fallback
-                }
-                
-                position = posMatch ? parseFloat(posMatch[1]) : (index / (stopMatches.length - 1)) * 100;
-            }
-
-            colorStops.push({color, position});
-        });
-
-        // Sort color stops by position
-        colorStops.sort((a, b) => a.position - b.position);
-
-        // Try to extract primary color from accent colors
-        let primaryColor = '#ff6b6b'; // fallback
-        if (theme.customAccent.guiColors['motion-primary']) {
-            primaryColor = theme.customAccent.guiColors['motion-primary'];
-        }
-
-        // If we have color stops, use the first one as primary color
-        if (colorStops.length > 0) {
-            primaryColor = colorStops[0].color;
-        }
+        const primaryColor =
+            GradientUtils.parseColor(hasSourceStops && original.primaryColor) ||
+            GradientUtils.parseColor(theme.customAccent.guiColors['motion-primary']) ||
+            gradient.colors[0].color;
 
         return {
-            colorStops,
-            direction,
+            colorStops: gradient.colors,
+            direction: gradient.direction,
             primaryColor,
             gradientString
         };
