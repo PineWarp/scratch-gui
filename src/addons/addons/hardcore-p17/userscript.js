@@ -151,7 +151,7 @@ function createDevTimeline(addon, msg) {
             onClose: () => close()
         });
         win.show().bringToFront();
-        win.content.innerHTML = '<div class="hc-tl-content"></div>';
+        win.getContentElement().innerHTML = '<div class="hc-tl-content"></div>';
         render();
 
         /* attach Blockly change listener */
