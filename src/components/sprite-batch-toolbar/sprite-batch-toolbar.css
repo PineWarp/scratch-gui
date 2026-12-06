@@ -1,0 +1,86 @@
+@import "../../css/colors.css";
+@import "../../css/units.css";
+
+.toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    background-color: $ui-secondary;
+    border-bottom: 1px solid $ui-black-transparent;
+    font-size: 0.7rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.toolbar::-webkit-scrollbar {
+    display: none;
+}
+
+.count {
+    flex: 0 0 auto;
+    color: $text-primary;
+    font-weight: 600;
+    white-space: nowrap;
+    margin-right: 0.125rem;
+}
+
+.button {
+    flex: 0 0 auto;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid $ui-black-transparent;
+    border-radius: 0.25rem;
+    background: $ui-white;
+    color: $text-primary;
+    font-size: 0.7rem;
+    font-family: inherit;
+    line-height: 1.5;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+    border-color: $looks-secondary;
+    color: $looks-secondary;
+}
+
+.button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.toggle {
+    margin-left: auto;
+    border-color: $looks-secondary;
+    color: $looks-secondary;
+    font-weight: 600;
+}
+
+.danger {
+    border-color: $status-danger;
+    color: $status-danger;
+}
+
+.danger:hover:not(:disabled) {
+    background: $status-danger;
+    border-color: $status-danger;
+    color: $ui-white;
+}
+
+.exit {
+    margin-left: auto;
+    background: $looks-secondary;
+    border-color: $looks-secondary;
+    color: $ui-white;
+    font-weight: 600;
+}
+
+.exit:hover:not(:disabled) {
+    color: $ui-white;
+    filter: brightness(1.08);
+}

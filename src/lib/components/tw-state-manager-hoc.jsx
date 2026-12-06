@@ -12,8 +12,10 @@ import {initMenuBarLayout} from '../mw-menu-bar-layout';
 
 import {
     setCloud,
-    setUsername
+    setUsername,
+    setWarpBreakerThreshold
 } from '../../reducers/tw';
+import {applyWarpBreaker, WARP_BREAKER_STORAGE_KEY} from '../tw-warp-breaker';
 import {getDisableCloudVariables} from '../mw-editor-defaults.js';
 import {
     defaultProjectId,
@@ -402,6 +404,16 @@ const TWStateManager = function (WrappedComponent) {
                 });
             }
 
+            // Warp 超时熔断：应用本地持久化或默认阈值（GUI 层安全网）
+            const savedBreaker = getStorageItem(WARP_BREAKER_STORAGE_KEY);
+            const parsedBreaker = savedBreaker === null ? NaN : Number(savedBreaker);
+            const breakerThreshold = Number.isFinite(parsedBreaker) && parsedBreaker >= 0 ?
+                parsedBreaker : this.props.warpBreakerThreshold;
+            applyWarpBreaker(this.props.vm, breakerThreshold);
+            if (breakerThreshold !== this.props.warpBreakerThreshold) {
+                this.props.onSetWarpBreakerThreshold(breakerThreshold);
+            }
+
             for (const extension of urlParams.getAll('extension')) {
                 this.props.vm.extensionManager.loadExtensionURL(extension);
             }
@@ -490,6 +502,9 @@ const TWStateManager = function (WrappedComponent) {
             }
         }
         componentDidUpdate (prevProps) {
+            if (this.props.warpBreakerThreshold !== prevProps.warpBreakerThreshold) {
+                applyWarpBreaker(this.props.vm, this.props.warpBreakerThreshold);
+            }
             if (this.props.username !== prevProps.username && this.props.username !== this.doNotPersistUsername) {
                 // TODO: this always restores the current username once at startup, which is unnecessary
                 setLocalStorage(USERNAME_KEY, this.props.username);
@@ -722,6 +737,8 @@ const TWStateManager = function (WrappedComponent) {
                 projectChanged,
                 compilerOptions,
                 runtimeOptions,
+                warpBreakerThreshold,
+                onSetWarpBreakerThreshold,
                 highQualityPen,
                 framerate,
                 interpolation,
@@ -770,6 +787,8 @@ const TWStateManager = function (WrappedComponent) {
         }),
         highQualityPen: PropTypes.bool,
         framerate: PropTypes.number,
+        warpBreakerThreshold: PropTypes.number,
+        onSetWarpBreakerThreshold: PropTypes.func,
         interpolation: PropTypes.bool,
         turbo: PropTypes.bool,
         onSetIsFullScreen: PropTypes.func,
@@ -801,6 +820,7 @@ const TWStateManager = function (WrappedComponent) {
         runtimeOptions: state.scratchGui.tw.runtimeOptions,
         highQualityPen: state.scratchGui.tw.highQualityPen,
         framerate: state.scratchGui.tw.framerate,
+        warpBreakerThreshold: state.scratchGui.tw.warpBreakerThreshold,
         interpolation: state.scratchGui.tw.interpolation,
         turbo: state.scratchGui.vmStatus.turbo,
         username: state.scratchGui.tw.username,
@@ -814,6 +834,7 @@ const TWStateManager = function (WrappedComponent) {
         onSetProjectId: projectId => dispatch(setProjectId(projectId)),
         onSetUsername: username => dispatch(setUsername(username)),
         onSetCloud: cloud => dispatch(setCloud(cloud)),
+        onSetWarpBreakerThreshold: threshold => dispatch(setWarpBreakerThreshold(threshold)),
         onSetCollaborationRoomId: roomId => dispatch(setCollaborationRoomId(roomId)),
         onOpenCollaborationModal: () => dispatch(openCollaborationModal())
     });

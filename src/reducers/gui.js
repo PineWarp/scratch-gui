@@ -22,6 +22,7 @@ import fontsLoadedReducer, {fontsLoadedInitialState} from './fonts-loaded';
 import restoreDeletionReducer, {restoreDeletionInitialState} from './restore-deletion';
 import stageSizeReducer, {stageSizeInitialState} from './stage-size';
 import targetReducer, {targetsInitialState} from './targets';
+import spriteMultiSelectReducer, {spriteMultiSelectInitialState} from './sprite-multi-select';
 import themeReducer, {themeInitialState} from './theme';
 import timeoutReducer, {timeoutInitialState} from './timeout';
 import timeTravelReducer, {timeTravelInitialState} from './time-travel';
@@ -67,6 +68,7 @@ const guiInitialState = {
     fontsLoaded: fontsLoadedInitialState,
     restoreDeletion: restoreDeletionInitialState,
     targets: targetsInitialState,
+    spriteMultiSelect: spriteMultiSelectInitialState,
     theme: themeInitialState,
     mwProjectTheme: mwProjectThemeInitialState,
     timeout: timeoutInitialState,
@@ -178,6 +180,7 @@ const guiReducer = combineReducers({
     fontsLoaded: fontsLoadedReducer,
     restoreDeletion: restoreDeletionReducer,
     targets: targetReducer,
+    spriteMultiSelect: spriteMultiSelectReducer,
     theme: themeReducer,
     mwProjectTheme: mwProjectThemeReducer,
     timeout: timeoutReducer,

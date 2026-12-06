@@ -1,5 +1,6 @@
 const SET_FRAMERATE = 'tw/SET_FRAMERATE';
 const SET_INTERPOLATION = 'tw/SET_INTERPOLATION';
+const SET_WARP_BREAKER_THRESHOLD = 'tw/SET_WARP_BREAKER_THRESHOLD';
 const SET_COMPILER_OPTIONS = 'tw/SET_COMPILER_OPTIONS';
 const SET_RUNTIME_OPTIONS = 'tw/SET_RUNTIME_OPTIONS';
 const SET_USERNAME = 'tw/SET_USERNAME';
@@ -24,6 +25,8 @@ import {isLowEndDevice} from '../lib/utils/device-performance.js';
 export const initialState = {
     framerate: 30,
     interpolation: false,
+    // Warp 超时熔断阈值（毫秒）。GUI 层安全网，0 表示禁用。默认 2000ms。
+    warpBreakerThreshold: 2000,
     cloud: true,
     username: '',
     // Enable high-quality pen rendering by default on capable devices;
@@ -70,6 +73,10 @@ const reducer = function (state, action) {
     case SET_INTERPOLATION:
         return Object.assign({}, state, {
             interpolation: action.interpolation
+        });
+    case SET_WARP_BREAKER_THRESHOLD:
+        return Object.assign({}, state, {
+            warpBreakerThreshold: action.warpBreakerThreshold
         });
     case SET_COMPILER_OPTIONS:
         return Object.assign({}, state, {
@@ -165,6 +172,13 @@ const setInterpolationState = function (interpolation) {
     return {
         type: SET_INTERPOLATION,
         interpolation: interpolation
+    };
+};
+
+const setWarpBreakerThreshold = function (warpBreakerThreshold) {
+    return {
+        type: SET_WARP_BREAKER_THRESHOLD,
+        warpBreakerThreshold: warpBreakerThreshold
     };
 };
 
@@ -299,6 +313,7 @@ export {
     initialState as twInitialState,
     setFramerateState,
     setInterpolationState,
+    setWarpBreakerThreshold,
     setCompilerOptionsState,
     setRuntimeOptionsState,
     setUsername,

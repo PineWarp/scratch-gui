@@ -49,6 +49,49 @@
     background: $ui-white;
 }
 
+/* 多选态用绿色边框，与「当前编辑角色」的蓝色区分开 */
+.sprite-selector-item.multi-selected {
+    border-color: $status-success;
+    box-shadow: 0px 0px 0px 3px $ui-black-transparent;
+    background: $ui-white;
+}
+
+/* specificity 高于下面的 :hover，保证悬停时仍保留绿色选中边框 */
+.sprite-selector-item.multi-selected:hover {
+    border-color: $status-success;
+}
+
+.multi-check {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 0.875rem;
+    height: 0.875rem;
+    box-sizing: border-box;
+    border: 2px solid $ui-black-transparent;
+    border-radius: 0.25rem;
+    background: $ui-white;
+    pointer-events: none;
+    z-index: 12;
+}
+
+.multi-check-on {
+    border-color: $status-success;
+    background: $status-success;
+}
+
+.multi-check-on::after {
+    content: "";
+    position: absolute;
+    left: 0.25rem;
+    top: 0.0625rem;
+    width: 0.1875rem;
+    height: 0.375rem;
+    border: solid $ui-white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
 .sprite-selector-item:hover {
     border: 2px solid $looks-secondary;
     background: $ui-white;

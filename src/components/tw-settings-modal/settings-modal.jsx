@@ -688,6 +688,43 @@ const UnclipPalette = createBooleanSetting('UnclipPalette', settingDefinitions.u
 const VanillaPalette = createBooleanSetting('VanillaPalette', settingDefinitions.vanillaPalette);
 const DisableCloudVariables = createBooleanSetting('DisableCloudVariables', settingDefinitions.disableCloudVariables);
 
+const WarpBreaker = ({value, onChange}) => (
+    <Setting
+        active={value > 0}
+        primary={
+            <div className={classNames(styles.label, styles.customStageSize)}>
+                <FormattedMessage
+                    defaultMessage="Warp Timeout Breaker"
+                    description="Warp timeout breaker setting"
+                    id="mw.settingsModal.warpBreaker"
+                />
+                <BufferedInput
+                    value={value}
+                    onSubmit={onChange}
+                    className={styles.customStageSizeInput}
+                    type="number"
+                    min="0"
+                    max="60000"
+                    step="100"
+                />
+                <span>{'ms'}</span>
+            </div>
+        }
+        help={
+            <FormattedMessage
+                // eslint-disable-next-line max-len
+                defaultMessage="Force-yields a thread when a single execution step runs longer than this many milliseconds, so one stuck script cannot freeze the editor for too long. Warp-mode scripts benefit most. The thread resumes on the next frame instead of being killed. Set to 0 to disable. This is a safety net on top of the built-in Warp Timer; it checks at step boundaries and cannot interrupt a single block that never returns."
+                description="Warp timeout breaker help"
+                id="mw.settingsModal.warpBreakerHelp"
+            />
+        }
+    />
+);
+WarpBreaker.propTypes = {
+    value: PropTypes.number,
+    onChange: PropTypes.func
+};
+
 const DisableCompiler = props => (
     <BooleanSetting
         {...props}
@@ -1106,6 +1143,13 @@ const pageConfigurations = {
                         props: props => ({
                             value: props.warpTimer,
                             onChange: props.onWarpTimerChange
+                        })
+                    },
+                    {
+                        component: WarpBreaker,
+                        props: props => ({
+                            value: props.warpBreakerThreshold,
+                            onChange: props.onWarpBreakerChange
                         })
                     }
                 ]
@@ -1715,6 +1759,8 @@ SettingsModalComponent.propTypes = {
     onRemoveLimitsChange: PropTypes.func,
     warpTimer: PropTypes.bool,
     onWarpTimerChange: PropTypes.func,
+    warpBreakerThreshold: PropTypes.number,
+    onWarpBreakerChange: PropTypes.func,
     disableCompiler: PropTypes.bool,
     onDisableCompilerChange: PropTypes.func,
     disableCloudVariables: PropTypes.bool,

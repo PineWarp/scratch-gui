@@ -211,12 +211,24 @@ const localMessages = {
         'mw.settingsModal.accentMenuBarHelp': 'When this is off, the menu bar uses the plain color of the light or dark theme.',
         'mw.settingsModal.disableCloudVariables': 'Disable Cloud Variables',
         'mw.settingsModal.disableCloudVariablesHelp': 'Disables cloud variables by default. Projects keep their cloud variables, but they will not connect until this setting is turned off.',
+        'mw.settingsModal.warpBreaker': 'Warp Timeout Breaker',
+        'mw.settingsModal.warpBreakerHelp': 'Force-yields a thread when a single execution step runs longer than this many milliseconds, so one stuck script cannot freeze the editor for too long. Warp-mode scripts benefit most. The thread resumes on the next frame instead of being killed. Set to 0 to disable. This is a safety net on top of the built-in Warp Timer; it checks at step boundaries and cannot interrupt a single block that never returns.',
         'mw.settingsModal.scratchHatBlocks': 'Cat Hat Blocks',
         'mw.settingsModal.scratchHatBlocksHelp': 'Draws cat ears and a face on hat blocks, like Scratch did for April Fools\' Day 2020. Takes effect after blocks reload.',
         'mw.settingsModal.scratchHatBlocksWatch': 'Cat eyes follow mouse cursor',
         'mw.settingsModal.scratchHatBlocksWatchHelp': 'The face on hat blocks watches the mouse cursor. This may impact performance while the editor is open.',
         'tw.menuBar.accentMenuBar': 'Use the accent color for the menu bar',
         'tw.menuBar.textColor': 'Menu bar text',
+
+        // 角色列表批量操作（components/sprite-batch-toolbar）
+        'mw.spriteSelector.multiSelect': 'Multi-select',
+        'mw.spriteSelector.selectedCount': '{count} selected',
+        'mw.spriteSelector.selectAll': 'All',
+        'mw.spriteSelector.clearSelection': 'Clear',
+        'mw.spriteSelector.batchShow': 'Show',
+        'mw.spriteSelector.batchHide': 'Hide',
+        'mw.spriteSelector.batchDelete': 'Delete',
+        'mw.spriteSelector.exitMultiSelect': 'Done',
 
         // Custom themes page
         'mw.customThemes.saveCurrent': 'Save current look',
@@ -751,12 +763,24 @@ const localMessages = {
         'mw.settingsModal.accentMenuBarHelp': '关闭时，菜单栏使用浅色或深色主题的纯色。',
         'mw.settingsModal.disableCloudVariables': '禁用云变量',
         'mw.settingsModal.disableCloudVariablesHelp': '默认禁用云变量。作品会保留云变量，但在关闭此设置前不会连接。',
+        'mw.settingsModal.warpBreaker': 'Warp 超时熔断',
+        'mw.settingsModal.warpBreakerHelp': '当线程的单次执行步骤超过设定的毫秒数时，强制让出一次，避免一个卡住的脚本长时间冻结编辑器（warp 加速模式最容易触发）。线程会在下一帧继续运行，不会被终止。设为 0 可关闭。这是内置「循环计时器」之外的安全网：它在步骤边界检查，无法中断单个永不返回的积木。',
         'mw.settingsModal.scratchHatBlocks': '猫积木',
         'mw.settingsModal.scratchHatBlocksHelp': '在帽子积木上绘制猫耳和猫脸，就像 Scratch 2020 年愚人节那样。重新加载积木后生效。',
         'mw.settingsModal.scratchHatBlocksWatch': '猫眼跟随鼠标',
         'mw.settingsModal.scratchHatBlocksWatchHelp': '帽子积木上的猫脸会跟随鼠标移动。开启期间可能影响编辑器性能。',
         'tw.menuBar.accentMenuBar': '菜单栏使用主题强调色',
         'tw.menuBar.textColor': '菜单栏文字',
+
+        // 角色列表批量操作
+        'mw.spriteSelector.multiSelect': '多选',
+        'mw.spriteSelector.selectedCount': '已选 {count} 个',
+        'mw.spriteSelector.selectAll': '全选',
+        'mw.spriteSelector.clearSelection': '清空',
+        'mw.spriteSelector.batchShow': '显示',
+        'mw.spriteSelector.batchHide': '隐藏',
+        'mw.spriteSelector.batchDelete': '删除',
+        'mw.spriteSelector.exitMultiSelect': '完成',
 
         // 自定义主题页
         'mw.customThemes.saveCurrent': '保存当前外观',
