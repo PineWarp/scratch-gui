@@ -117,7 +117,7 @@ import {setProjectUnchanged} from '../../reducers/project-changed';
 import {showStandardAlert, showAlertWithTimeout, closeAlertWithId} from '../../reducers/alerts';
 import collectMetadata from '../../lib/collect-metadata';
 import LazyScratchBlocks from '../../lib/tw-lazy-scratch-blocks';
-import buildHttpAuth from '../../lib/git/auth.js';
+import buildHttpAuth, {REMOTE_USERNAME_KEY} from '../../lib/git/auth.js';
 import translateGitError from '../../lib/git/errors.js';
 import {hasChanges as gitHasChanges} from '../../lib/git/state/selectors.js';
 import {mediaRecorderSupported} from '../../addons/environment.js';
@@ -813,15 +813,20 @@ class MenuBar extends React.Component {
 
     async gitAuth () {
         let token = '';
+        let username = '';
         try {
             token = getStorageItem('mw:git-token') || '';
+            username = getStorageItem(REMOTE_USERNAME_KEY) || '';
         } catch (e) {
             token = '';
+            username = '';
         }
         const {getDefaultAuthor} = await import('../../lib/git/browser-git');
-        // Shared auth rule (lib/git/auth.js): anonymous when no token is stored,
-        // otherwise author name as username or 'x-access-token' (GitHub PAT style).
-        return buildHttpAuth({token, username: getDefaultAuthor().name});
+        // Shared auth rule (lib/git/auth.js) — identical to the git window's
+        // buildAuth: the Remote panel's username wins, otherwise the host
+        // decides (Gitee wants `oauth2`), then the commit author name, then
+        // 'x-access-token'. Anonymous when no token is stored.
+        return buildHttpAuth({token, username, fallbackUsername: getDefaultAuthor().name});
     }
 
     // Every File → Git action goes through the shared ops layer, so it takes the

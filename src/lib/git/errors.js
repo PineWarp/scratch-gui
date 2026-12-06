@@ -163,12 +163,13 @@ const translateGitError = (raw, fallback = raw) => {
         return '推送/合并被拒绝：远端包含本地没有的新提交（non-fast-forward）。请先在 Remote 拉取远端分支，再处理分叉后重试。';
     }
     if (/401|unauthorized|authentication/i.test(raw)) {
-        return '认证失败（401）。请检查 Settings 中的作者名与 Remote 中的访问令牌（Token）。';
+        return '认证失败（401）：远端没有收到有效凭据。最常见的原因是 Remote 里的令牌为空或没保存' +
+            '（Gitee 匿名推送一定回 401 "Unauthorized"），其次是令牌填错或已过期。';
     }
     if (/403|forbidden/i.test(raw)) {
-        return '访问被拒绝（403）。若控制台同时出现 “blocked by CORS policy”，' +
-            '说明是中转代理拒绝了请求（公共代理 cors.isomorphic-git.org 遇到 URL 里重复的 ' +
-            'https:// 会返回 403 且不带 CORS 头），而不是令牌没权限。';
+        return '访问被拒绝（403）。Gitee 的 403 多数是「用户名与令牌不匹配」' +
+            '（原文 "The token username invalid"）：basic-auth 的用户名必须是 oauth2 或令牌所属账号，' +
+            '填提交作者名会直接 403。若控制台同时出现 "blocked by CORS policy"，则是中转代理拒绝了请求。';
     }
     if (/404|not found/i.test(raw)) {
         return '找不到目标（404）。请检查远端仓库地址是否正确、仓库是否公开或令牌是否有权访问。';

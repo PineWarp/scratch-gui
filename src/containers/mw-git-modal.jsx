@@ -18,7 +18,7 @@ import {openFractchMode} from '../lib/git/fractch-mode.js';
 // lib/git/ops/index.js.
 import gitOps from '../lib/git/ops/index.js';
 import translateGitError, {GIT_ERROR_CODES} from '../lib/git/errors.js';
-import buildHttpAuth from '../lib/git/auth.js';
+import buildHttpAuth, {isForgeHost, REMOTE_USERNAME_KEY} from '../lib/git/auth.js';
 import {getDefaultAuthor, setDefaultAuthor, getFs, REPO_DIR} from '../lib/git/browser-git.js';
 import buildCommitGraphLayout from '../lib/git/graph-layout.js';
 import {setDefaultBranch as persistDefaultBranch} from '../lib/git/config.js';
@@ -30,11 +30,6 @@ import {
 } from '../lib/git/git-diff.js';
 
 const TOKEN_KEY = 'mw:git-token';
-// HTTPS basic-auth username for the remote. Kept separate from the commit
-// author name on purpose: Gitee / GitLab / Gitea validate the account login,
-// while the author name is whatever the user wants to appear in the log
-// (often a Chinese display name, which the server rejects with a 401).
-const REMOTE_USERNAME_KEY = 'mw:git-remote-username';
 const DEFAULT_BRANCH_KEY = 'mw:git-default-branch';
 
 const messages = defineMessages({
@@ -188,6 +183,12 @@ const messages = defineMessages({
         defaultMessage: 'Select a branch to push',
         description: 'Error when pushing with no branch selected',
         id: 'mw.git.error.selectBranch'
+    },
+    pushNeedsToken: {
+        defaultMessage: 'This host does not accept anonymous pushes. ' +
+            'Fill in the access token in the Remote section first.',
+        description: 'Error when pushing to a public forge without a token',
+        id: 'mw.git.error.pushNeedsToken'
     },
     // Push and pull both need a checked-out branch to move. When HEAD holds a
     // raw commit instead, "select a branch" is misleading — there is none to
@@ -781,15 +782,30 @@ class TWGitModal extends React.Component {
     }
 
     // Shared auth rule (see lib/git/auth.js): the configured remote username
-    // (account login), falling back to the commit author name for people who
-    // use the same string for both, or 'x-access-token' when neither is set
-    // (GitHub PAT style). Anonymous when no token is stored.
+    // wins, otherwise the host decides (Gitee wants the literal `oauth2`; other
+    // hosts still fall back to the commit author name), and 'x-access-token'
+    // when neither is set. Anonymous when no token is stored.
+    //
+    // The token is read from storage rather than only from component state: the
+    // File-menu push path (menu-bar.jsx `gitAuth`) has always read
+    // `mw:git-token` straight from storage, and the two surfaces disagreeing is
+    // exactly how a stored token ends up not being sent at all — the request
+    // then goes out anonymously and the forge answers 401, which reads like
+    // "wrong token". `handleChangeRemoteToken` writes on every keystroke, so
+    // storage is always at least as fresh as the input.
     buildAuth () {
+        const token = (readLocal(TOKEN_KEY, '') || this.state.remoteToken || '').trim();
         return buildHttpAuth({
-            token: this.state.remoteToken,
-            username: (this.state.remoteUsername || '').trim() ||
-                (getDefaultAuthor().name || '').trim()
+            token,
+            username: this.state.remoteUsername,
+            fallbackUsername: getDefaultAuthor().name
         });
+    }
+
+    // Remote URL of the selected push target, for the "token missing" guard.
+    remoteUrlFor (name) {
+        const match = (this.state.remotes || []).find(r => (r.name || r.remote) === name);
+        return match ? match.url : '';
     }
 
     async handleCommit () {
@@ -1149,6 +1165,13 @@ class TWGitModal extends React.Component {
             this.setLocalError(this.props.intl.formatMessage(
                 this.state.detached ? messages.detachedNoBranch : messages.selectBranch
             ));
+            return;
+        }
+        // A public forge never accepts an anonymous push. Without this check the
+        // request goes out with no credentials and comes back as a bare 401,
+        // which sends the user hunting for a token that was never sent.
+        if (!this.buildAuth() && isForgeHost(this.remoteUrlFor(remote))) {
+            this.setLocalError(this.props.intl.formatMessage(messages.pushNeedsToken));
             return;
         }
         try {

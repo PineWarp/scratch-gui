@@ -34,12 +34,17 @@ import {getItem as getStorageItem, setItem, removeItem} from '../utils/safe-stor
 const PUBLIC_PROXY = 'https://cors.isomorphic-git.org';
 const SAME_ORIGIN_ROUTE = '/api/git-proxy';
 
-// hostname -> relay kind. 'same-origin' = our own /api/git-proxy Function.
+// Where the relay lives in production. The packaged desktop app serves the
+// editor from `tw-editor://gui`, so `location.origin` is not a usable base —
+// it calls the deployed Function instead (which explicitly allows that Origin).
+const HOSTED_PROXY_ORIGIN = 'https://www.bilup.org';
+
+// hostname -> relay kind. 'own' = our /api/git-proxy Function.
 // Only Gitee is listed on purpose: GitHub / GitLab already work through the
 // public proxy, and listing them here would make this change a regression on
 // any deployment that does not ship the Pages Function.
 const HOST_RELAYS = {
-    'gitee.com': 'same-origin'
+    'gitee.com': 'own'
 };
 
 // A user-supplied relay wins over everything below. Lets a self-hosted /
@@ -57,10 +62,12 @@ const readLocal = key => {
 };
 
 // `location` is absent under Node (unit tests / SSR), hence the guard.
-const sameOriginProxy = () => {
-    if (typeof location === 'undefined') return null;
-    if (!/^https?:$/.test(location.protocol)) return null;
-    return `${location.origin}${SAME_ORIGIN_ROUTE}`;
+const ownProxy = () => {
+    if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
+        return `${location.origin}${SAME_ORIGIN_ROUTE}`;
+    }
+    // Desktop shell / file:// / any non-http origin: use the deployed relay.
+    return `${HOSTED_PROXY_ORIGIN}${SAME_ORIGIN_ROUTE}`;
 };
 
 const parseRemoteUrl = url => {
@@ -83,10 +90,8 @@ const corsProxyForUrl = url => {
     if (override) return override;
 
     const relay = HOST_RELAYS[hostOf(url)];
-    if (relay === 'same-origin') {
-        // Fall back to the public proxy when the app is served from a place
-        // that cannot run the Pages Function (file://, a bare static host).
-        return sameOriginProxy() || PUBLIC_PROXY;
+    if (relay === 'own') {
+        return ownProxy();
     }
     return PUBLIC_PROXY;
 };

@@ -179,13 +179,13 @@ const messages = defineMessages({
         id: 'mw.git.remote.username'
     },
     usernamePlaceholder: {
-        defaultMessage: 'Remote account name, e.g. your Gitee login',
+        defaultMessage: 'Optional — e.g. ArriaPro',
         description: 'Placeholder for the remote account username input',
         id: 'mw.git.remote.usernamePlaceholder'
     },
     usernameHelp: {
-        defaultMessage: 'The account name on the remote host — not the commit author name. ' +
-            'Gitee and GitLab validate this on push.',
+        defaultMessage: 'Optional. Leave empty and the host decides (Gitee uses oauth2, ' +
+            'others use the author name). Fill it in only if a push is rejected with 403.',
         description: 'Explains what the remote username is used for',
         id: 'mw.git.remote.usernameHelp'
     },

@@ -46,7 +46,6 @@ const UPSTREAM_USER_AGENT = 'git/2.43.0 (bilup-git-proxy)';
 // referer) is dropped on purpose: no credentials or page context should leak
 // to the git host, and hop-by-hop headers must not be replayed.
 const FORWARD_REQUEST_HEADERS = [
-    'authorization',
     'content-type',
     'accept',
     'git-protocol',
@@ -59,6 +58,18 @@ const CORS_HEADERS = {
     'access-control-allow-headers': 'Authorization, Content-Type, Accept, Git-Protocol',
     'access-control-max-age': '86400'
 };
+
+// Requests from the packaged desktop app arrive with a custom-scheme Origin
+// (or `null`), not https. They are the main consumer of this relay, so they are
+// allowed explicitly; everything else still has to be our own web origin.
+const ALLOWED_ORIGIN_PATTERNS = [
+    /^https?:\/\/(?:[a-z0-9-]+\.)*bilup\.org$/i,
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i,
+    /^tw[_-]editor:\/\/[^/]*$/i,
+    /^null$/i
+];
+
+const isAllowedOrigin = origin => ALLOWED_ORIGIN_PATTERNS.some(re => re.test(origin));
 
 const badRequest = (message, status = 400) => new Response(message, {
     status,
@@ -77,10 +88,10 @@ export const onRequest = async context => {
         return badRequest('Method not allowed', 405);
     }
 
-    // Same-origin callers are fine; a foreign Origin means someone else is
-    // driving our proxy from their page.
+    // Same-origin callers send no Origin at all; the packaged desktop app sends
+    // its custom scheme. Anything else is someone else's page driving us.
     const origin = request.headers.get('origin');
-    if (origin && origin !== url.origin) {
+    if (origin && origin !== url.origin && !isAllowedOrigin(origin)) {
         return badRequest('Cross-origin use of this proxy is not allowed', 403);
     }
 
@@ -109,6 +120,8 @@ export const onRequest = async context => {
         const value = request.headers.get(name);
         if (value) headers.set(name, value);
     }
+    const auth = request.headers.get('authorization');
+    if (auth) headers.set('authorization', auth);
     headers.set('user-agent', UPSTREAM_USER_AGENT);
 
     const init = {
