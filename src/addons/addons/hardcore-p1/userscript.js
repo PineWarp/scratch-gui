@@ -87,7 +87,7 @@ function createOutlinePanel(addon, msg) {
         win.show().bringToFront();
         const content = document.createElement('div');content.className='hc-p1-outline-content';
         content.innerHTML = `<div class="hc-p1-outline-header">${esc(msg('hardcore-p1/global-outline'))}</div><div class="hc-p1-outline-list"></div><div class="hc-p1-outline-footer">${esc(msg('hardcore-p1/click-to-jump'))}</div>`;
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
         listEl = content.querySelector('.hc-p1-outline-list');
         render();
         visible = true;
@@ -145,7 +145,7 @@ function createFindUsages(addon, msg) {
                 });
             });
         }
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
         visible = true;
     };
 
@@ -237,7 +237,7 @@ function createBroadcastTopology(addon, msg) {
         win.show().bringToFront();
         const content = document.createElement('div');content.className='hc-p1-topo-content';
         content.innerHTML = `<div class="hc-p1-topo-header">${esc(msg('hardcore-p1/broadcast-topo'))}</div><svg class="hc-p1-topo-svg" xmlns="http://www.w3.org/2000/svg"></svg><div class="hc-p1-topo-legend"><span class="hc-p1-legend-item"><span class="hc-p1-legend-dot" style="background:#ff9800"></span> ${esc(msg('hardcore-p1/sender'))}</span><span class="hc-p1-legend-item"><span class="hc-p1-legend-dot" style="background:#8bc34a"></span> ${esc(msg('hardcore-p1/receiver'))}</span><span class="hc-p1-legend-item"><span class="hc-p1-legend-dot" style="background:#4c97ff"></span> ${esc(msg('hardcore-p1/both'))}</span></div>`;
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
         svgEl = content.querySelector('.hc-p1-topo-svg');
         render();
         visible = true;
