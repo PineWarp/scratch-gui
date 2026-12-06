@@ -36,17 +36,17 @@ const stopPropagation = e => {
     e.stopPropagation();
 };
 
-/** Format a timestamp as a short relative string: "just now", "5m ago", "2h ago", "3d ago", or a locale date. */
-const formatRelativeTime = timestamp => {
+/** Format a timestamp as a short relative string. */
+const formatRelativeTime = (timestamp, intl) => {
     if (!timestamp) return null;
     const diff = Date.now() - timestamp;
     const min = Math.floor(diff / 60000);
-    if (min < 1) return 'just now';
-    if (min < 60) return `${min}m ago`;
+    if (min < 1) return intl ? intl.formatMessage({id: 'tw.workspaceBookmarks.timeJustNow', defaultMessage: 'Just now'}) : '刚刚';
+    if (min < 60) return intl ? intl.formatMessage({id: 'tw.workspaceBookmarks.timeMinutes', defaultMessage: '{min}m ago'}, {min}) : `${min}分钟前`;
     const hr = Math.floor(min / 60);
-    if (hr < 24) return `${hr}h ago`;
+    if (hr < 24) return intl ? intl.formatMessage({id: 'tw.workspaceBookmarks.timeHours', defaultMessage: '{hr}h ago'}, {hr}) : `${hr}小时前`;
     const day = Math.floor(hr / 24);
-    if (day < 7) return `${day}d ago`;
+    if (day < 7) return intl ? intl.formatMessage({id: 'tw.workspaceBookmarks.timeDays', defaultMessage: '{day}d ago'}, {day}) : `${day}天前`;
     try {
         return new Date(timestamp).toLocaleDateString();
     } catch {
@@ -226,7 +226,7 @@ const WorkspaceBookmarksMenu = props => {
     const renderBookmark = (bookmark, indexInAll) => {
         const isPinned = !!bookmark.pinned;
         const isCurrent = bookmark.state?.targetId && bookmark.state.targetId === currentTargetId;
-        const relTime = formatRelativeTime(bookmark.timestamp);
+        const relTime = formatRelativeTime(bookmark.timestamp, intl);
         const targetName = bookmark.state?.targetId ? (targetNames?.[bookmark.state.targetId] || null) : null;
         const isEditing = editingIndex === indexInAll;
         const isDragging = dragIndex === indexInAll;

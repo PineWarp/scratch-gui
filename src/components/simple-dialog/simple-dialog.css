@@ -81,6 +81,24 @@
     outline-offset: 2px;
 }
 
+.select {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border: 2px solid var(--ui-tertiary, #ccc);
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    margin-bottom: 0.75rem;
+    box-sizing: border-box;
+    background: var(--input-background, #fff);
+    color: var(--text-primary);
+}
+
+.select:focus {
+    outline: none;
+    border-color: var(--ui-primary, #4d97ff);
+}
+
 .formLabel {
     display: block;
     font-size: 0.85rem;

@@ -123,14 +123,17 @@ class SimpleDialogComponent extends React.Component {
                                     id="tw.workspaceBookmarks.categoryLabel"
                                 />
                             </label>
-                            <input
-                                className={styles.input}
-                                type="text"
+                            <select
+                                className={styles.select}
                                 value={this.state.formValue2}
                                 onChange={this.handleInput2Change}
                                 onKeyPress={this.handleKeyPress}
                                 aria-label={intl.formatMessage({id: 'tw.workspaceBookmarks.categoryLabel', defaultMessage: 'Category:'})}
-                            />
+                            >
+                                {(this.props.categoryOptions || []).map(opt => (
+                                    <option key={opt} value={opt}>{opt}</option>
+                                ))}
+                            </select>
                         </>
                     )}
 
@@ -175,6 +178,7 @@ SimpleDialogComponent.propTypes = {
     message: PropTypes.node.isRequired,
     defaultValue: PropTypes.string,
     defaultValue2: PropTypes.string,
+    categoryOptions: PropTypes.arrayOf(PropTypes.string),
     onOk: PropTypes.func.isRequired,
     onCancel: PropTypes.func.isRequired
 };

@@ -632,7 +632,7 @@ class MenuBar extends React.Component {
         });
     }
 
-    showBookmarkForm(title, nameDefault, categoryDefault) {
+    showBookmarkForm(title, nameDefault, categoryDefault, categoryOptions) {
         return new Promise(resolve => {
             this.props.openSimpleDialog({
                 type: 'form',
@@ -643,6 +643,7 @@ class MenuBar extends React.Component {
                 }),
                 defaultValue: nameDefault,
                 defaultValue2: categoryDefault,
+                categoryOptions: categoryOptions,
                 onOk: (name, category) => resolve({name: (name || '').trim(), category: (category || '').trim()}),
                 onCancel: () => resolve(null)
             });
@@ -1174,7 +1175,11 @@ class MenuBar extends React.Component {
                 this.props.intl.formatMessage({
                     defaultMessage: 'General',
                     id: 'tw.menuBar.bookmarkDefaultCategory'
-                })
+                }),
+                [...this.state.workspaceBookmarksCategories, this.props.intl.formatMessage({
+                    defaultMessage: 'General',
+                    id: 'tw.menuBar.bookmarkDefaultCategory'
+                })]
             );
             if (!formResult) return;
             const name = formResult.name || `Bookmark ${this.state.workspaceBookmarks.length + 1}`;
@@ -1264,7 +1269,11 @@ class MenuBar extends React.Component {
                 bookmark.category || this.props.intl.formatMessage({
                     defaultMessage: 'General',
                     id: 'tw.menuBar.bookmarkDefaultCategory'
-                })
+                }),
+                [...this.state.workspaceBookmarksCategories, this.props.intl.formatMessage({
+                    defaultMessage: 'General',
+                    id: 'tw.menuBar.bookmarkDefaultCategory'
+                })]
             );
             if (!formResult || !formResult.name.trim()) return;
             const newName = formResult.name.trim();
