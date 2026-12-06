@@ -120,7 +120,7 @@ function createWatchdogSnapshot(addon, msg) {
             onClose: () => close()
         });
         win.show().bringToFront();
-        win.content.innerHTML = '<div class="hc-wd-content"></div>';
+        win.getContentElement().innerHTML = '<div class="hc-wd-content"></div>';
         snapshots = [];
         enabled = true;
         lastFrameTime = performance.now();
@@ -307,7 +307,7 @@ function createStructuredBackpack(addon, msg) {
                 '</div>';
             content.innerHTML = html;
         }
-        win.content.appendChild(content);
+        win.getContentElement().appendChild(content);
 
         const importBtn = content.querySelector('.hc-bc-ok-btn, .hc-bc-import');
         if (importBtn) {
