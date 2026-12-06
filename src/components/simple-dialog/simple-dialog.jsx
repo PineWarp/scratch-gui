@@ -21,34 +21,44 @@ class SimpleDialogComponent extends React.Component {
     constructor (props) {
         super(props);
         this.state = {
-            inputValue: props.defaultValue || ''
+            inputValue: props.defaultValue || '',
+            formValue2: props.defaultValue2 || ''
         };
     }
-    
+
     componentDidMount () {
         if (this.inputRef) {
             this.inputRef.focus();
             this.inputRef.select();
         }
     }
-    
+
     handleInputChange = e => {
         this.setState({inputValue: e.target.value});
     };
-    
+
+    handleInput2Change = e => {
+        this.setState({formValue2: e.target.value});
+    };
+
     handleKeyPress = e => {
         if (e.key === 'Enter' && this.props.onOk) {
-            this.props.onOk(this.state.inputValue);
+            if (this.props.type === 'form') {
+                this.props.onOk(this.state.inputValue, this.state.formValue2);
+            } else {
+                this.props.onOk(this.state.inputValue);
+            }
         } else if (e.key === 'Escape') {
             this.props.onCancel();
         }
     };
-    
+
     render () {
         const {type, title, message, intl} = this.props;
         const isPrompt = type === 'prompt';
         const isConfirm = type === 'confirm';
-        
+        const isForm = type === 'form';
+
         return (
             <Modal
                 className={styles.modalContent}
@@ -59,8 +69,8 @@ class SimpleDialogComponent extends React.Component {
                 aria-modal="true"
                 aria-labelledby="simpleDialog-title"
                 width={400}
-                minHeight={180}
-                maxHeight={250}
+                minHeight={isForm ? 220 : 180}
+                maxHeight={isForm ? 300 : 250}
                 resizable={false}
             >
                 <div className={styles.body}>
@@ -86,12 +96,50 @@ class SimpleDialogComponent extends React.Component {
                         />
                     )}
 
+                    {isForm && (
+                        <>
+                            <label className={styles.formLabel}>
+                                <FormattedMessage
+                                    defaultMessage="Bookmark name:"
+                                    description="Label for bookmark name field"
+                                    id="tw.workspaceBookmarks.namePrompt"
+                                />
+                            </label>
+                            <input
+                                ref={ref => {
+                                    this.inputRef = ref;
+                                }}
+                                className={styles.input}
+                                type="text"
+                                value={this.state.inputValue}
+                                onChange={this.handleInputChange}
+                                onKeyPress={this.handleKeyPress}
+                                aria-label={intl.formatMessage({id: 'tw.workspaceBookmarks.namePrompt', defaultMessage: 'Bookmark name:'})}
+                            />
+                            <label className={styles.formLabel}>
+                                <FormattedMessage
+                                    defaultMessage="Category:"
+                                    description="Label for bookmark category field"
+                                    id="tw.workspaceBookmarks.categoryLabel"
+                                />
+                            </label>
+                            <input
+                                className={styles.input}
+                                type="text"
+                                value={this.state.formValue2}
+                                onChange={this.handleInput2Change}
+                                onKeyPress={this.handleKeyPress}
+                                aria-label={intl.formatMessage({id: 'tw.workspaceBookmarks.categoryLabel', defaultMessage: 'Category:'})}
+                            />
+                        </>
+                    )}
+
                     <div
                         className={styles.buttonRow}
                         role="group"
                         aria-label="Dialog actions"
                     >
-                        {(isConfirm || isPrompt) && (
+                        {(isConfirm || isPrompt || isForm) && (
                             <button
                                 className={styles.cancelButton}
                                 onClick={this.props.onCancel}
@@ -102,7 +150,13 @@ class SimpleDialogComponent extends React.Component {
                         )}
                         <button
                             className={styles.okButton}
-                            onClick={() => this.props.onOk(this.state.inputValue)}
+                            onClick={() => {
+                                if (isForm) {
+                                    this.props.onOk(this.state.inputValue, this.state.formValue2);
+                                } else {
+                                    this.props.onOk(this.state.inputValue);
+                                }
+                            }}
                             type="button"
                         >
                             <FormattedMessage {...messages.ok} />
@@ -116,10 +170,11 @@ class SimpleDialogComponent extends React.Component {
 
 SimpleDialogComponent.propTypes = {
     intl: intlShape,
-    type: PropTypes.oneOf(['alert', 'confirm', 'prompt']).isRequired,
+    type: PropTypes.oneOf(['alert', 'confirm', 'prompt', 'form']).isRequired,
     title: PropTypes.string.isRequired,
     message: PropTypes.node.isRequired,
     defaultValue: PropTypes.string,
+    defaultValue2: PropTypes.string,
     onOk: PropTypes.func.isRequired,
     onCancel: PropTypes.func.isRequired
 };
