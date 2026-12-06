@@ -1,14 +1,20 @@
-:global(.sa-if-plus) {
+.sa-if-plus {
+    /* The button is drawn by its children only: the group itself must never
+       answer a hit test, otherwise the empty box the <g> spans would swallow
+       presses meant for the block underneath. */
+    pointer-events: none;
     cursor: pointer;
 }
 
-:global(.sa-if-plus-bg) {
+.sa-if-plus-bg {
+    pointer-events: auto;
     fill: #ffffff;
     stroke: rgba(0, 0, 0, 0.25);
     stroke-width: 1;
 }
 
-:global(.sa-if-plus-mark) {
+.sa-if-plus-mark {
+    pointer-events: auto;
     stroke: #4d4d4d;
     stroke-width: 2.4;
     stroke-linecap: round;

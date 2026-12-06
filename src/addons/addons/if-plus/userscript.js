@@ -7,6 +7,9 @@
 //
 // Everything produces ordinary control_if / control_if_else blocks, so
 // projects using this feature stay fully compatible with other editors.
+//
+// The button is drawn on workspace blocks only: the blocks inside the block
+// palette (flyout) are templates and must stay untouched, see isPaletteBlock().
 
 export default async function ({addon, console}) {
     const ScratchBlocks = await addon.tab.traps.getBlockly();
@@ -16,6 +19,24 @@ export default async function ({addon, console}) {
     const PLUS_CLASS = 'sa-if-plus';
 
     const isIfBlock = block => block && (block.type === 'control_if' || block.type === 'control_if_else');
+
+    /**
+     * True for the blocks that live in the block palette (flyout).
+     *
+     * The palette is a separate, read-only workspace whose blocks are
+     * templates: Blockly rebuilds them and nothing there is part of the
+     * project. Putting the button on them left a live control inside the
+     * palette, so clicking it ran the conversion on the palette's own block —
+     * "如果" turned into "如果否则" and stayed that way for every later drag,
+     * because the flyout keeps the block it created until the category is
+     * rebuilt. Dragging a palette block out already creates a fresh block in
+     * the main workspace, and that copy gets its own button on first render,
+     * so the palette needs no button at all.
+     */
+    const isPaletteBlock = block => Boolean(block && (
+        block.isInFlyout ||
+        (block.workspace && block.workspace.isFlyout)
+    ));
 
     /**
      * Vertical center of the thin bar under the last statement input, in block
@@ -75,6 +96,13 @@ export default async function ({addon, console}) {
         );
     };
 
+    const removePlusButton = block => {
+        const svgRoot = block && block.getSvgRoot();
+        if (!svgRoot) return;
+        const existing = svgRoot.querySelector(`.${PLUS_CLASS}`);
+        if (existing) existing.remove();
+    };
+
     /**
      * Renders the white plus button on one block's SVG root. The button is a
      * small circle with a plus mark, anchored at the block's bottom-right
@@ -83,6 +111,10 @@ export default async function ({addon, console}) {
     const addPlusButton = block => {
         const svgRoot = block.getSvgRoot();
         if (!svgRoot) return;
+        if (isPaletteBlock(block)) {
+            removePlusButton(block);
+            return;
+        }
 
         let group = svgRoot.querySelector(`.${PLUS_CLASS}`);
         if (!group) {
@@ -121,13 +153,6 @@ export default async function ({addon, console}) {
             // Fallback: render still succeeded, only the position is off.
             console.warn('if-plus: could not position the plus button', error);
         }
-    };
-
-    const removePlusButton = block => {
-        const svgRoot = block && block.getSvgRoot();
-        if (!svgRoot) return;
-        const existing = svgRoot.querySelector(`.${PLUS_CLASS}`);
-        if (existing) existing.remove();
     };
 
     /**
@@ -237,8 +262,12 @@ export default async function ({addon, console}) {
         if (!target || typeof target.closest !== 'function') return;
         const group = target.closest(`.${PLUS_CLASS}`);
         if (!group) return;
+        // Only the drawn button counts as a press on it. Anything hit inside
+        // the group's padding (the stylesheet keeps that area non-interactive)
+        // must fall through to Blockly untouched.
+        if (!target.closest('.sa-if-plus-bg') && !target.closest('.sa-if-plus-mark')) return;
         const block = group.__ifPlusBlock;
-        if (!block || !isIfBlock(block)) return;
+        if (!block || !isIfBlock(block) || isPaletteBlock(block)) return;
         e.stopPropagation();
         e.preventDefault();
         onPlusClick(block);
@@ -247,12 +276,16 @@ export default async function ({addon, console}) {
 
     // Render hook: every time a block is (re)rendered, put the plus button
     // back on the "如果" / "如果否则" blocks. Disposed blocks simply lose
-    // their button with their SVG tree.
+    // their button with their SVG tree. Palette blocks never keep one.
     const originalRender = ScratchBlocks.BlockSvg.prototype.render;
     ScratchBlocks.BlockSvg.prototype.render = function () {
         const result = originalRender.apply(this, arguments);
         if (!addon.self.disabled && isIfBlock(this)) {
-            addPlusButton(this);
+            if (isPaletteBlock(this)) {
+                removePlusButton(this);
+            } else {
+                addPlusButton(this);
+            }
         }
         return result;
     };
