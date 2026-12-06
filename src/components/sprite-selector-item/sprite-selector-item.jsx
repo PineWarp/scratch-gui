@@ -26,18 +26,10 @@ const SpriteSelectorItem = props => {
         <div
             className={classNames(props.className, styles.spriteSelectorItem, {
                 [styles.isSelected]: props.selected,
-                [styles.multiSelected]: props.multiSelectMode && props.multiSelected,
                 [styles.card]: props.layout === 'card',
                 [styles.row]: props.layout === 'row'
             })}
         >
-            {props.multiSelectMode ? (
-                <div
-                    className={classNames(styles.multiCheck, {
-                        [styles.multiCheckOn]: props.multiSelected
-                    })}
-                />
-            ) : null}
             <ContextMenuTrigger
                 attributes={{
                     'className': styles.selectionButton,
@@ -162,8 +154,6 @@ SpriteSelectorItem.propTypes = {
         handle: PropTypes.string
     })),
     layout: PropTypes.oneOf(['tile', 'card', 'row']),
-    multiSelectMode: PropTypes.bool,
-    multiSelected: PropTypes.bool,
     // eslint-disable-next-line react/forbid-prop-types
     name: PropTypes.any,
     number: PropTypes.number,

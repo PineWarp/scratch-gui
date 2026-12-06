@@ -92,4 +92,5 @@ export default {
   "resize-selected-item": () => import(/* webpackChunkName: "addon-entry-resize-selected-item" */ "../addons/resize-selected-item/_runtime_entry.js"),
   "performance-profiler": () => import(/* webpackChunkName: "addon-entry-performance-profiler" */ "../addons/performance-profiler/_runtime_entry.js"),
   "if-plus": () => import(/* webpackChunkName: "addon-entry-if-plus" */ "../addons/if-plus/_runtime_entry.js"),
+  "sprite-multi-select": () => import(/* webpackChunkName: "addon-entry-sprite-multi-select" */ "../addons/sprite-multi-select/_runtime_entry.js"),
 };

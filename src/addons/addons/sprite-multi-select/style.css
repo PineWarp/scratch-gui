@@ -1,0 +1,119 @@
+/* 多选态：绿色边框 + 左上角居中的对勾徽章（伪元素定位，不依赖额外 DOM） */
+[class*='sprite-selector-item_sprite-selector-item'].sa-multi-select {
+    border-color: var(--status-success, #4caf50) !important;
+    box-shadow: 0px 0px 0px 3px var(--ui-black-transparent);
+    background: var(--ui-white) !important;
+}
+
+/* specificity 高于 hover，保持绿色选中边框 */
+[class*='sprite-selector-item_sprite-selector-item'].sa-multi-select:hover {
+    border-color: var(--status-success, #4caf50) !important;
+}
+
+[class*='sprite-selector-item_sprite-selector-item'].sa-multi-select::before {
+    content: "";
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    width: 0.9rem;
+    height: 0.9rem;
+    box-sizing: border-box;
+    border: 2px solid var(--ui-black-transparent);
+    border-radius: 0.25rem;
+    background: var(--ui-white);
+    z-index: 12;
+    pointer-events: none;
+}
+
+[class*='sprite-selector-item_sprite-selector-item'].sa-multi-select::after {
+    content: "";
+    position: absolute;
+    /* 对勾中心对齐徽章中心（徽章 0.25~1.15rem，中心 0.7rem；勾 0.22×0.42rem） */
+    top: 0.49rem;
+    left: 0.59rem;
+    width: 0.22rem;
+    height: 0.42rem;
+    border: solid var(--ui-white);
+    border-width: 0 0.09rem 0.09rem 0;
+    transform: rotate(45deg);
+    z-index: 13;
+    pointer-events: none;
+}
+
+/* 多选态隐藏单个删除按钮 */
+.sa-multi-active [class*='sprite-selector-item_sprite-selector-item'] [class*='delete-button'] {
+    display: none !important;
+}
+
+/* 工具栏 */
+.sa-multi-toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    box-sizing: border-box;
+    background: var(--ui-secondary);
+    border-bottom: 1px solid var(--ui-black-transparent);
+    font-size: 0.7rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.sa-multi-toolbar::-webkit-scrollbar {
+    display: none;
+}
+
+.sa-multi-toolbar button {
+    flex: 0 0 auto;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid var(--ui-black-transparent);
+    border-radius: 0.25rem;
+    background: var(--ui-white);
+    color: var(--text-primary);
+    font-size: 0.7rem;
+    font-family: inherit;
+    line-height: 1.5;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.sa-multi-toolbar button:hover:not(:disabled) {
+    border-color: var(--looks-secondary);
+    color: var(--looks-secondary);
+}
+
+.sa-multi-toolbar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.sa-multi-count {
+    flex: 0 0 auto;
+    color: var(--text-primary);
+    font-weight: 600;
+    white-space: nowrap;
+    margin-right: 0.125rem;
+}
+
+.sa-multi-toolbar button[data-sa-action="delete"] {
+    border-color: var(--status-danger, #e53935);
+    color: var(--status-danger, #e53935);
+}
+
+.sa-multi-toolbar button[data-sa-action="delete"]:hover:not(:disabled) {
+    background: var(--status-danger, #e53935);
+    border-color: var(--status-danger, #e53935);
+    color: var(--ui-white);
+}
+
+.sa-multi-toolbar button[data-sa-action="exit"] {
+    margin-left: auto;
+    background: var(--looks-secondary);
+    border-color: var(--looks-secondary);
+    color: var(--ui-white);
+    font-weight: 600;
+}

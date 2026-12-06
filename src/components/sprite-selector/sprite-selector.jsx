@@ -4,7 +4,6 @@ import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import Box from '../box/box.jsx';
 import SpriteInfo from '../../containers/sprite-info.jsx';
-import SpriteBatchToolbar from '../../containers/sprite-batch-toolbar.jsx';
 import SpriteList from './sprite-list.jsx';
 import ActionMenu from '../action-menu/action-menu.jsx';
 import {STAGE_DISPLAY_SIZES} from '../../lib/constants/layout-constants';
@@ -100,8 +99,6 @@ const SpriteSelectorComponent = function (props) {
                 onChangeX={onChangeSpriteX}
                 onChangeY={onChangeSpriteY}
             />
-
-            <SpriteBatchToolbar />
 
             <SpriteList
                 editingTarget={editingTarget}

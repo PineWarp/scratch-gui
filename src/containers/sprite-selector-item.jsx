@@ -4,7 +4,6 @@ import React from 'react';
 import {connect} from 'react-redux';
 
 import {setHoveredSprite} from '../reducers/hovered-target';
-import {toggleMultiSelectId} from '../reducers/sprite-multi-select';
 import {updateAssetDrag} from '../reducers/asset-drag';
 import VM from 'scratch-vm';
 import getCostumeUrl from '../lib/utils/get-costume-url';
@@ -88,13 +87,9 @@ class SpriteSelectorItem extends React.PureComponent {
     }
     handleClick (e) {
         e.preventDefault();
-        if (this.noClick) return;
-        if (this.props.multiSelectActive) {
-            // 多选模式下点击切换选中态，不改变当前编辑角色
-            this.props.dispatchToggleMultiSelectId(this.props.id);
-            return;
+        if (!this.noClick) {
+            this.props.onClick(this.props.id);
         }
-        this.props.onClick(this.props.id);
     }
     handleDelete (e) {
         e.stopPropagation(); // To prevent from bubbling back to handleClick
@@ -138,8 +133,6 @@ class SpriteSelectorItem extends React.PureComponent {
             dragPayload,
             receivedBlocks,
             costumeURL,
-            multiSelectActive,
-            multiSelected,
             vm,
             /* eslint-enable no-unused-vars */
             ...props
@@ -150,15 +143,13 @@ class SpriteSelectorItem extends React.PureComponent {
                 costumeURL={this.getCostumeData()}
                 preventContextMenu={this.dragRecognizer.gestureInProgress()}
                 onClick={this.handleClick}
-                onDeleteButtonClick={(onDeleteButtonClick && !multiSelectActive) ? this.handleDelete : null}
+                onDeleteButtonClick={onDeleteButtonClick ? this.handleDelete : null}
                 onDuplicateButtonClick={onDuplicateButtonClick ? this.handleDuplicate : null}
                 onExportButtonClick={onExportButtonClick ? this.handleExport : null}
                 onRenameButtonClick={onRenameButtonClick ? this.handleRename : null}
                 onMouseDown={this.handleMouseDown}
                 onMouseEnter={this.handleMouseEnter}
                 onMouseLeave={this.handleMouseLeave}
-                multiSelectMode={multiSelectActive}
-                multiSelected={multiSelected}
                 {...props}
             />
         );
@@ -186,9 +177,6 @@ SpriteSelectorItem.propTypes = {
     name: PropTypes.any,
     onClick: PropTypes.func,
     onDeleteButtonClick: PropTypes.func,
-    dispatchToggleMultiSelectId: PropTypes.func,
-    multiSelectActive: PropTypes.bool,
-    multiSelected: PropTypes.bool,
     onRenameButtonClick: PropTypes.func,
     onDrag: PropTypes.func.isRequired,
     onDuplicateButtonClick: PropTypes.func,
@@ -201,9 +189,6 @@ SpriteSelectorItem.propTypes = {
 const mapStateToProps = (state, {id}) => {
     const activity = state.scratchGui.collaboration.activity;
     const vm = state.scratchGui.vm;
-    const multiSelect = state.scratchGui.spriteMultiSelect;
-    // 多选仅作用于角色（字符串 id），造型/声音列表（数字索引）不参与
-    const isSpriteId = typeof id === 'string';
 
     // The same component backs the sprite list (string id) and the costume and
     // sound lists (numeric index). For an asset, "who else is on it" means
@@ -223,17 +208,12 @@ const mapStateToProps = (state, {id}) => {
         receivedBlocks: state.scratchGui.hoveredTarget.receivedBlocks &&
                 state.scratchGui.hoveredTarget.sprite === id,
         editingUsers,
-        multiSelectActive: isSpriteId && multiSelect.active,
-        multiSelected: isSpriteId && multiSelect.ids.includes(id),
         vm
     };
 };
 const mapDispatchToProps = dispatch => ({
     dispatchSetHoveredSprite: spriteId => {
         dispatch(setHoveredSprite(spriteId));
-    },
-    dispatchToggleMultiSelectId: spriteId => {
-        dispatch(toggleMultiSelectId(spriteId));
     },
     onDrag: data => dispatch(updateAssetDrag(data))
 });

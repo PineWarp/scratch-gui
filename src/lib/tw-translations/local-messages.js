@@ -220,15 +220,6 @@ const localMessages = {
         'tw.menuBar.accentMenuBar': 'Use the accent color for the menu bar',
         'tw.menuBar.textColor': 'Menu bar text',
 
-        // 角色列表批量操作（components/sprite-batch-toolbar）
-        'mw.spriteSelector.multiSelect': 'Multi-select',
-        'mw.spriteSelector.selectedCount': '{count} selected',
-        'mw.spriteSelector.selectAll': 'All',
-        'mw.spriteSelector.clearSelection': 'Clear',
-        'mw.spriteSelector.batchShow': 'Show',
-        'mw.spriteSelector.batchHide': 'Hide',
-        'mw.spriteSelector.batchDelete': 'Delete',
-        'mw.spriteSelector.exitMultiSelect': 'Done',
 
         // Custom themes page
         'mw.customThemes.saveCurrent': 'Save current look',
@@ -772,15 +763,6 @@ const localMessages = {
         'tw.menuBar.accentMenuBar': '菜单栏使用主题强调色',
         'tw.menuBar.textColor': '菜单栏文字',
 
-        // 角色列表批量操作
-        'mw.spriteSelector.multiSelect': '多选',
-        'mw.spriteSelector.selectedCount': '已选 {count} 个',
-        'mw.spriteSelector.selectAll': '全选',
-        'mw.spriteSelector.clearSelection': '清空',
-        'mw.spriteSelector.batchShow': '显示',
-        'mw.spriteSelector.batchHide': '隐藏',
-        'mw.spriteSelector.batchDelete': '删除',
-        'mw.spriteSelector.exitMultiSelect': '完成',
 
         // 自定义主题页
         'mw.customThemes.saveCurrent': '保存当前外观',
