@@ -731,7 +731,7 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
                 const occupied = workspace.getTopBlocks().map(posOf);
                 const box = unionOf(occupied) || {x: 40, y: 40, w: 120, h: 48};
                 const shift = freeShift({x: box.x, y: box.y + box.h + 24, w: box.w, h: box.h}, occupied);
-                const first = insertChain(workspace, chain, box.x, box.y + box.h + 24 + shift.dy);
+                const first = insertChain(Blockly, workspace, chain, box.x, box.y + box.h + 24 + shift.dy);
                 if (first) {
                     // 滚到新脚本处
                     const s = workspace.getMetrics();

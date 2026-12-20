@@ -117,13 +117,13 @@ export const chainXml = nodes => {
 
 /**
  * 放进工作区，左上角在工作区坐标 (x, y)；返回第一块。
+ * @param {object} Blockly ScratchBlocks 模块
  * @param {object} ws Blockly 工作区
  * @param {object[]} nodes parse.js 的 Node[]
  * @returns {?object} 第一块积木
  */
-export const insertChain = (ws, nodes, x, y) => {
-    const Blockly = window.Blockly;
-    if (!Blockly || !nodes.length) {
+export const insertChain = (Blockly, ws, nodes, x, y) => {
+    if (!Blockly || !Blockly.Xml || !nodes.length) {
         return null;
     }
     const xml = chainXml(nodes);
