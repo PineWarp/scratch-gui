@@ -19,21 +19,21 @@ const COLOR = {
 };
 
 const LIGHT_PRESETS = [
-    {label: '手电筒', id: 'flashlight', color: [1, 0.9, 0.7], intensity: 200, radius: 300},
-    {label: '火把', id: 'torch', color: [1, 0.6, 0.2], intensity: 150, radius: 200},
-    {label: '蜡烛', id: 'candle', color: [1, 0.85, 0.5], intensity: 80, radius: 120},
-    {label: '台灯', id: 'lamp', color: [0.9, 0.95, 1], intensity: 120, radius: 250},
-    {label: '霓虹', id: 'neon', color: [1, 0.2, 0.8], intensity: 180, radius: 280},
-    {label: '月光', id: 'moonlight', color: [0.7, 0.8, 1], intensity: 60, radius: 9999},
-    {label: '自定义', id: 'custom', color: [1, 1, 1], intensity: 100, radius: 200}
+    {text: '手电筒', value: 'flashlight', color: [1, 0.9, 0.7], intensity: 200, radius: 300},
+    {text: '火把', value: 'torch', color: [1, 0.6, 0.2], intensity: 150, radius: 200},
+    {text: '蜡烛', value: 'candle', color: [1, 0.85, 0.5], intensity: 80, radius: 120},
+    {text: '台灯', value: 'lamp', color: [0.9, 0.95, 1], intensity: 120, radius: 250},
+    {text: '霓虹', value: 'neon', color: [1, 0.2, 0.8], intensity: 180, radius: 280},
+    {text: '月光', value: 'moonlight', color: [0.7, 0.8, 1], intensity: 60, radius: 9999},
+    {text: '自定义', value: 'custom', color: [1, 1, 1], intensity: 100, radius: 200}
 ];
 
 const SCENE_STYLES = [
-    {label: '正常', id: 'normal', ambient: [1, 1, 1], sky: [0, 0, 0]},
-    {label: '夜景', id: 'night', ambient: [0.15, 0.15, 0.25], sky: [0.02, 0.02, 0.06]},
-    {label: '黄昏', id: 'sunset', ambient: [0.6, 0.4, 0.2], sky: [0.8, 0.4, 0.15]},
-    {label: '电影感', id: 'cinematic', ambient: [0.2, 0.2, 0.3], sky: [0.05, 0.05, 0.1]},
-    {label: '恐怖', id: 'horror', ambient: [0.08, 0.08, 0.12], sky: [0.01, 0.01, 0.03]}
+    {text: '正常', value: 'normal', ambient: [1, 1, 1], sky: [0, 0, 0]},
+    {text: '夜景', value: 'night', ambient: [0.15, 0.15, 0.25], sky: [0.02, 0.02, 0.06]},
+    {text: '黄昏', value: 'sunset', ambient: [0.6, 0.4, 0.2], sky: [0.8, 0.4, 0.15]},
+    {text: '电影感', value: 'cinematic', ambient: [0.2, 0.2, 0.3], sky: [0.05, 0.05, 0.1]},
+    {text: '恐怖', value: 'horror', ambient: [0.08, 0.08, 0.12], sky: [0.01, 0.01, 0.03]}
 ];
 
 const SWITCHES = [{text: '打开', value: 'on'}, {text: '关闭', value: 'off'}];

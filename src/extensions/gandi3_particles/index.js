@@ -18,13 +18,13 @@ const COLOR = {
 };
 
 const EFFECT_PRESETS = [
-    {label: '火焰', id: 'fire'},
-    {label: '烟雾', id: 'smoke'},
-    {label: '雨', id: 'rain'},
-    {label: '雪', id: 'snow'},
-    {label: '爆炸', id: 'explosion'},
-    {label: '魔法', id: 'magic'},
-    {label: '心形', id: 'hearts'}
+    {text: '火焰', value: 'fire'},
+    {text: '烟雾', value: 'smoke'},
+    {text: '雨', value: 'rain'},
+    {text: '雪', value: 'snow'},
+    {text: '爆炸', value: 'explosion'},
+    {text: '魔法', value: 'magic'},
+    {text: '心形', value: 'hearts'}
 ];
 
 const EMITTER_ACTIONS = [
