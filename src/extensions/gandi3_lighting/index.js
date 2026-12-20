@@ -292,7 +292,7 @@ class Gandi3LightingExtension {
     setLightColor (args) {
         const light = this._getLight(args.NAME);
         if (!light) return;
-        const color = Cast.toRgbColor(args.COLOR);
+        const color = Cast.toRgbColorObject(args.COLOR);
         light.color = color;
         this._syncLights();
     }
@@ -330,7 +330,7 @@ class Gandi3LightingExtension {
     }
 
     flashScreen (args) {
-        const color = Cast.toRgbColor(args.COLOR);
+        const color = Cast.toRgbColorObject(args.COLOR);
         const renderer = this.runtime.renderer;
         if (!renderer || !renderer.lighting || !renderer.lighting.active) return;
         renderer.lighting.setScene({sky: color});
