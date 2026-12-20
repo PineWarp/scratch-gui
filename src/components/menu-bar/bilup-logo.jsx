@@ -9,8 +9,7 @@ const BugIDELogo = ({className, alt}) => (
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.35rem',
-            lineHeight: 1,
-            height: '32px'
+            lineHeight: 1
         }}
     >
         <svg

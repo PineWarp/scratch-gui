@@ -78,8 +78,9 @@
 }
 
 .home-logo {
-    height: 28px;
-    display: block;
+    display: flex;
+    align-items: center;
+    height: auto;
 }
 
 .menu-bar-item {
