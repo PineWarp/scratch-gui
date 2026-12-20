@@ -25,7 +25,7 @@ import {renderMenuItem, calculateActualHeight} from '../../lib/spotlight/renderi
 import {beginPreviewBatch} from '../../lib/block-preview/previewRenderer.js';
 import {catalog, templateText} from '../../lib/tw-quick-add/catalog';
 import {parseSentence, flatten} from '../../lib/tw-quick-add/parse';
-import {insertChain} from '../../lib/tw-quick-add/build';
+import {insertChain, chainXml} from '../../lib/tw-quick-add/build';
 import {freeShift, unionOf} from '../../lib/tw-quick-add/placement';
 import {
     findNextSelectableIndex,
@@ -668,13 +668,14 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
             // 一句话添加：整句 → 积木链，下拉列第一段候选，回车贴进工作区。
             function quickAddUpdate () {
                 while (popupResultBox.firstChild) popupResultBox.removeChild(popupResultBox.firstChild);
-                popupPreviewContainer.style.display = 'none';
+                while (popupPreviewBlocks.firstChild) popupPreviewBlocks.removeChild(popupPreviewBlocks.lastChild);
                 popupInputSuggestion.value = '';
                 quickAddChain = [];
                 quickAddIndex = 0;
                 const text = popupInput.value;
                 if (!text.trim()) {
                     popupResultBox.style.display = 'none';
+                    popupPreviewContainer.style.display = 'none';
                     popupStatusText.textContent = msg('/middle-click-popup/start-typing');
                     return;
                 }
@@ -685,6 +686,7 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
                 quickAddChain = nodes;
                 if (!nodes.length) {
                     popupResultBox.style.display = '';
+                    popupPreviewContainer.style.display = 'none';
                     const li = document.createElement('div');
                     li.className = 'sa-mcp-quickadd-row';
                     li.textContent = msg('/middle-click-popup/quick-add-no-match');
@@ -692,15 +694,39 @@ export default function NativeSpotlight ({vm, locale, activeTabIndex, isPlayerOn
                     popupStatusText.textContent = '';
                     return;
                 }
+                // 渲染积木视觉预览（chainXml → 临时工作区 → SVG）
+                popupPreviewContainer.style.display = '';
+                try {
+                    const xml = chainXml(nodes);
+                    const shed = new Blockly.Workspace();
+                    Blockly.Events.disable();
+                    try {
+                        const block = Blockly.Xml.domToBlock(xml, shed);
+                        if (block) {
+                            const root = block.getSvgRoot();
+                            if (root) {
+                                const clone = root.cloneNode(true);
+                                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                                g.setAttribute('transform', 'translate(8, 4)');
+                                while (clone.firstChild) g.appendChild(clone.firstChild);
+                                popupPreviewBlocks.appendChild(g);
+                        }
+                    }
+                    } finally {
+                        Blockly.Events.enable();
+                        try { shed.dispose(); } catch (e) {}
+                    }
+                } catch (e) {
+                    popupPreviewContainer.style.display = 'none';
+                }
+                // 候选列表（第一段每个候选一行）
                 const clause0 = nodes[0];
                 const variants = clause0.all.length ? clause0.all : [clause0];
-                const tail = nodes.length > 1 ?
-                    ` …${flatten(nodes.slice(1)).map(n => templateText(n.template, n.values, n.blocks)).join(' 然后 ')}` : '';
                 popupResultBox.style.display = '';
                 variants.forEach((candidate, i) => {
                     const row = document.createElement('div');
                     row.className = 'sa-mcp-quickadd-row' + (i === 0 ? ' selected' : '');
-                    row.textContent = `${templateText(candidate.template, candidate.values, candidate.blocks)}${tail}`;
+                    row.textContent = templateText(candidate.template, candidate.values, candidate.blocks);
                     row.addEventListener('mousedown', e => {
                         e.preventDefault();
                         quickAddIndex = i;
