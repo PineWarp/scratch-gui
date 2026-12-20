@@ -8,7 +8,7 @@ const BugIDELogo = ({className, alt}) => (
         style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.35rem',
+            gap: '0.3rem',
             lineHeight: 1,
             height: '28px'
         }}
@@ -54,7 +54,19 @@ const BugIDELogo = ({className, alt}) => (
                 <path d="M256 208 C292 160 326 138 366 140 C334 162 316 182 308 204 C284 192 266 198 256 208 Z"/>
             </g>
         </svg>
-        <span style={{fontSize: '1.05rem', fontWeight: 400, whiteSpace: 'nowrap', letterSpacing: '0.03em'}}>BugIDE</span>
+        <span
+            style={{
+                fontSize: '0.85rem',
+                fontWeight: 400,
+                whiteSpace: 'nowrap',
+                letterSpacing: '0.02em',
+                backgroundImage: 'linear-gradient(135deg, #f7c948 0%, #e8a020 40%, #5cb84a 100%)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                color: 'transparent'
+            }}
+        >BugIDE</span>
     </span>
 );
 
