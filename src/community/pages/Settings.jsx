@@ -94,7 +94,7 @@ const Settings = () => {
             <h1>{t('mw.community.settings.title', 'Settings')}</h1>
             <p className={styles.lead}>
                 {t('mw.community.settings.lead',
-                    'These settings apply across all of Bilup, including the editor and site.')}
+                    'These settings apply across all of BugIDE, including the editor and site.')}
             </p>
 
             <div className={styles.layout}>
@@ -164,7 +164,7 @@ const Settings = () => {
                             <h2>{t('mw.community.settings.projectThemes', 'Project themes')}</h2>
                             <p className={styles.lead}>
                                 {t('mw.community.settings.projectThemesLead',
-                                    'Some projects come with their own Bilup theme. Choose when the player should switch to a project\'s theme automatically.')}
+                                    'Some projects come with their own BugIDE theme. Choose when the player should switch to a project\'s theme automatically.')}
                             </p>
                             <label className={styles.field}>
                                 <span>{t('mw.community.settings.applyProjectThemesFor', 'Apply project themes for')}</span>

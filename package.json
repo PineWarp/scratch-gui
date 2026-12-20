@@ -1,13 +1,13 @@
 {
-  "name": "scratch-gui",
-  "version": "1.2.0",
-  "description": "Graphical User Interface for creating and running Scratch 3.0 projects (Bilup version)",
-  "author": "Bilup",
+  "name": "bugide",
+  "version": "0.1.0",
+  "description": "Graphical User Interface for creating and running Scratch 3.0 projects (BugIDE)",
+  "author": "BugIDE <https://github.com/PYC5635>",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/Bilup/scratch-gui#readme",
+  "homepage": "https://github.com/PYC5635/BugIDE#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Bilup/scratch-gui.git"
+    "url": "https://github.com/PYC5635/BugIDE.git"
   },
   "main": "./dist/scratch-gui.js",
   "scripts": {

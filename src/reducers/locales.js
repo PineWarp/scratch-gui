@@ -14,7 +14,7 @@ const SELECT_LOCALE = 'scratch-gui/locales/SELECT_LOCALE';
 
 const initialState = {
     isRtl: false,
-    locale: 'en',
+    locale: 'zh-cn',
     messagesByLocale: editorMessages,
     messages: editorMessages.en
 };

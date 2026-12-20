@@ -190,7 +190,7 @@ class GUI extends React.Component {
             // Log total loading time
             if (window.BILUP_LOAD_START_TIME) {
                 const totalLoadTime = Date.now() - window.BILUP_LOAD_START_TIME;
-                console.log(`🚀 Bilup project loaded in ${totalLoadTime}ms (${(totalLoadTime / 1000).toFixed(2)}s)`);
+                console.log(`🚀 BugIDE project loaded in ${totalLoadTime}ms (${(totalLoadTime / 1000).toFixed(2)}s)`);
 
                 // Also use Performance API if available
                 if (window.performance && window.performance.mark && window.performance.measure) {

@@ -77,7 +77,7 @@ const NavBar = () => {
                     <img
                         className={styles.logo}
                         src={logo}
-                        alt="Bilup"
+                        alt="BugIDE"
                     />
                 </a>
 

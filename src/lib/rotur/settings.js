@@ -1,17 +1,17 @@
 import {getItem as getStorageItem} from '../utils/safe-storage.js';
 /**
- * Persistent Bilup Accounts integration settings.
+ * Persistent BugIDE Accounts integration settings.
  * Presence text is fixed; users can toggle RPC and the edit-duration timer
  * (native start_time — never written into title/status strings).
  */
 
 const STORAGE_KEY = 'mw:rotur-settings';
-const APP_NAME = 'Bilup';
+const APP_NAME = 'BugIDE';
 
 const DEFAULTS = {
     presenceEnabled: true,
     includeEditDuration: true,
-    // How project extensions may show activity on your Bilup Accounts profile:
+    // How project extensions may show activity on your BugIDE Accounts profile:
     // 'ask' (prompt per project), 'all' (always allow), 'off' (never).
     activitySharing: 'ask'
 };

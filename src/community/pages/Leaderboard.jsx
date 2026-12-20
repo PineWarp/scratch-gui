@@ -53,7 +53,7 @@ const BOARDS = [
         titleKey: 'mw.community.leaderboard.title.followers',
         titleDefault: 'Most followed users',
         leadKey: 'mw.community.leaderboard.lead.followers',
-        leadDefault: 'The most followed public Bilup Accounts accounts.'
+        leadDefault: 'The most followed public BugIDE Accounts accounts.'
     },
     {
         key: 'loves',

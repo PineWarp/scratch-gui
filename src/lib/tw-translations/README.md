@@ -4,7 +4,7 @@
 
 | 文件 | 谁来维护 | 放什么 |
 | --- | --- | --- |
-| `generated-translations.json` | 由 [Bilup/scratch-l10n](https://github.com/Bilup/scratch-l10n) 生成，**不要手改** | 与上游/补丁来源同步的文案（`tw.*` 等） |
+| `generated-translations.json` | 由 [BugIDE/scratch-l10n](https://github.com/BugIDE/scratch-l10n) 生成，**不要手改** | 与上游/补丁来源同步的文案（`tw.*` 等） |
 | `local-messages.js` | 本仓库手写 | 只在本仓库存在的 message id（新组件新增的 `mw.*`、`gui.*`），中英文成对维护 |
 
 合并顺序（后者覆盖前者）：`@bilup/scratch-l10n` → `generated-translations.json` → `local-messages.js`。

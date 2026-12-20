@@ -13,7 +13,7 @@ const Footer = () => (
                 <img
                     className={styles.logo}
                     src={logo}
-                    alt="Bilup"
+                    alt="BugIDE"
                 />
                 <div>
                     <p className={styles.tagline}>
@@ -72,7 +72,7 @@ const Footer = () => (
         </div>
         <div className={styles.legal}>
             <FormattedMessage
-                defaultMessage="Bilup is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation."
+                defaultMessage="BugIDE is a mod of TurboWarp and Scratch. Not affiliated with Scratch or the Scratch Foundation."
                 description="Footer legal text"
                 id="mw.community.footer.legal"
             />

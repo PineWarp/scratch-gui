@@ -156,7 +156,7 @@ import blockCountStyles from './block-count-window.css';
 
 import ChevronDown from './ChevronDown.jsx';
 
-import BilupLogo from './bilup-logo.jsx';
+import BugIDELogo from './bilup-logo.jsx';
 import ninetiesLogo from './nineties_logo.svg';
 import catLogo from './cat_logo.svg';
 import prehistoricLogo from './prehistoric-logo.svg';
@@ -247,13 +247,13 @@ const twMessages = defineMessages({
     },
     bilupHome: {
         id: 'tw.menuBar.bilupHome',
-        defaultMessage: 'Bilup home',
+        defaultMessage: 'BugIDE home',
         description: 'Title for the home link in the menu bar'
     },
     bilupLogoAlt: {
         id: 'tw.menuBar.bilupLogoAlt',
-        defaultMessage: 'Bilup',
-        description: 'Alt text for the Bilup logo'
+        defaultMessage: 'BugIDE',
+        description: 'Alt text for the BugIDE logo'
     },
     moreMenu: {
         id: 'tw.menuBar.moreMenu',
@@ -1737,7 +1737,7 @@ class MenuBar extends React.Component {
                         title={this.props.intl.formatMessage(twMessages.bilupHome)}
                         data-mw-item="__home"
                     >
-                        <BilupLogo
+                        <BugIDELogo
                             className={styles.homeLogo}
                             alt={this.props.intl.formatMessage(twMessages.bilupLogoAlt)}
                         />
@@ -1988,8 +1988,8 @@ class MenuBar extends React.Component {
                                                 <MenuItem onClick={this.handleClickMistWarpShare}>
                                                     <Globe />
                                                     <FormattedMessage
-                                                        defaultMessage="Remix to Bilup"
-                                                        description="File menu item to remix a Bilup project"
+                                                        defaultMessage="Remix to BugIDE"
+                                                        description="File menu item to remix a BugIDE project"
                                                         id="mw.menuBar.remix"
                                                     />
                                                 </MenuItem>
@@ -1999,7 +1999,7 @@ class MenuBar extends React.Component {
                                                     <ExternalLink />
                                                     <FormattedMessage
                                                         defaultMessage="See project page"
-                                                        description="File menu item opening the Bilup project page"
+                                                        description="File menu item opening the BugIDE project page"
                                                         id="mw.menuBar.projectPage"
                                                     />
                                                 </MenuItem>

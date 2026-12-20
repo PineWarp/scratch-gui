@@ -1,17 +1,12 @@
 {
-  "short_name": "Bilup",
-  "name": "Bilup",
-  "description": "A powerful Scratch mod with advanced features and optimizations.",
+  "short_name": "BugIDE",
+  "name": "BugIDE",
+  "description": "菠萝工作台：面向创作者的 Scratch 增强编辑器。",
   "icons": [
     {
-      "src": "images/192.png",
-      "type": "image/png",
-      "sizes": "192x192"
-    },
-    {
-      "src": "images/512.png",
-      "type": "image/png",
-      "sizes": "512x512"
+      "src": "images/bugide-icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
     }
   ],
   "start_url": "editor",

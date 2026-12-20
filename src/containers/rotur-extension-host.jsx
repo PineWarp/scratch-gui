@@ -11,9 +11,9 @@ import {getRoturSettings, setRoturSetting} from '../lib/rotur/settings.js';
 import {isLoggedIn} from '../lib/rotur/client.js';
 import {getState as getRoturIdentityState} from '../lib/rotur/identity.js';
 
-// Attaches a Bilup Accounts "host" onto vm.runtime so builtin Bilup Accounts extensions can act as
+// Attaches a BugIDE Accounts "host" onto vm.runtime so builtin BugIDE Accounts extensions can act as
 // the logged-in user without ever seeing the token. The token stays inside the
-// GUI's Bilup Accounts client (lib/rotur/client.js); this host only exposes identity,
+// GUI's BugIDE Accounts client (lib/rotur/client.js); this host only exposes identity,
 // per-project consent, and gated calls. Mirrors tw-security-manager's modal-lock.
 class RoturExtensionHost extends React.Component {
     constructor (props) {
@@ -153,7 +153,7 @@ class RoturExtensionHost extends React.Component {
 
     async ensureConsent (scopes, meta) {
         if (!this.currentUser().loggedIn) {
-            throw new Error('Log in to Bilup Accounts to let this project connect');
+            throw new Error('Log in to BugIDE Accounts to let this project connect');
         }
         if (hasFullGrant(meta, scopes)) {
             return true;
@@ -194,7 +194,7 @@ class RoturExtensionHost extends React.Component {
                 username: this.currentUser().username
             });
             if (!confirmed) {
-                throw new Error('You cancelled this Bilup Accounts action');
+                throw new Error('You cancelled this BugIDE Accounts action');
             }
         }
         return callRotur(method, args);

@@ -1,7 +1,7 @@
 /**
  * 能快捷添加的积木清单：每块积木拆成「字 / 槽 / 肚子 / 字」。
  *
- * 移植自 Gandi 3 quickadd/catalog.ts，来源换成 Bilup/scratch-gui 的积木栏：
+ * 移植自 Gandi 3 quickadd/catalog.ts，来源换成 BugIDE/scratch-gui 的积木栏：
  * 1. `makeToolboxXML()` —— 标准积木 + 已装扩展（runtime.getBlocksXML）；
  * 2. 变量和列表 —— 从 VM 现取，正在编辑的角色 + 舞台的；
  * 3. 自制积木 —— 从工作区顶层 procedures_definition 现取，字在 mutation 的 proccode 里。

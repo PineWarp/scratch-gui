@@ -787,7 +787,7 @@ class ExtensionLibrary extends React.PureComponent {
             ['mistium', 'Mistium'],
             ['sharkpool', 'SharkPool'],
             ['ae', 'AstraEditor'],
-            ['bilup', 'Bilup'],
+            ['bilup', 'BugIDE'],
             ...this.state.customSources.map(source => [source.id, source.name])
         ];
         // 可删除（自定义）的标签 id 集合，用于侧边栏渲染删除按钮

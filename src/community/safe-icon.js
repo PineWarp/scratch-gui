@@ -1,4 +1,4 @@
-// Bilup Accounts integration is disabled: no rotur-sdk dependency.
+// BugIDE Accounts integration is disabled: no rotur-sdk dependency.
 // Icon payloads come from the (now blocked) accounts API; a raw SVG string
 // is parsed and sanitized directly, anything else renders nothing.
 

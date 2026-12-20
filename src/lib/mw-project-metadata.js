@@ -33,7 +33,7 @@ const VM_META_FIELDS = ['semver', 'vm', 'origin', 'agent', 'platform'];
 
 /**
  * Set (or clear, with null) the account whose name goes on saves.
- * @param {{username: string, id: string}|null} user The signed-in Bilup Accounts user.
+ * @param {{username: string, id: string}|null} user The signed-in BugIDE Accounts user.
  */
 const setProjectAuthor = user => {
     author = user && user.username ? {

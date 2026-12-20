@@ -8,7 +8,7 @@ const manifest = {
       "link": "https://mistium.com/"
     },
     {
-      "name": "Bilup (Translations)",
+      "name": "BugIDE (Translations)",
       "link": "https://www.bilup.org/"
     }
   ],

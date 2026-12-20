@@ -1,7 +1,7 @@
 /**
- * Bilup Android 壳的 Web 侧适配层。
+ * BugIDE Android 壳的 Web 侧适配层。
  *
- * 只在 window.BilupNative 存在时激活；在桌面版 / 浏览器里整个模块是空操作，
+ * 只在 window.BugIDENative 存在时激活；在桌面版 / 浏览器里整个模块是空操作，
  * 对现有行为零影响。
  *
  * 它负责四件事（也就是原生壳与 Web 之间的四个契约）：
@@ -13,7 +13,7 @@
 
 import storage from './persistence/storage';
 
-const native = typeof window === 'undefined' ? null : window.BilupNative;
+const native = typeof window === 'undefined' ? null : window.BugIDENative;
 
 const params = (() => {
     try {
@@ -42,7 +42,7 @@ let dirty = false;
  */
 const log = (kind, detail) => {
     try {
-        if (window.Bilup && window.Bilup.log) window.Bilup.log(kind, detail);
+        if (window.BugIDE && window.BugIDE.log) window.BugIDE.log(kind, detail);
     } catch (e) { /* 日志失败不能影响主流程 */ }
 };
 
@@ -134,7 +134,7 @@ const uploadNewAssets = runtime => {
             const asset = item.asset;
             if (!asset || !asset.data) continue;
             try {
-                const ok = window.Bilup.saveBlob(item.assetId, item.dataFormat, toBase64(asset.data));
+                const ok = window.BugIDE.saveBlob(item.assetId, item.dataFormat, toBase64(asset.data));
                 if (ok) knownAssets.add(name);
                 else log('asset_upload_failed', name);
             } catch (e) {
@@ -166,7 +166,7 @@ const saveNow = () => {
     try {
         uploadNewAssets(vm.runtime);
         const json = JSON.stringify(vm.toJSON());
-        const ok = window.Bilup.save(json);
+        const ok = window.BugIDE.save(json);
         if (ok) {
             dirty = false;
             log('autosave', `${json.length} bytes`);
@@ -229,7 +229,7 @@ const boot = async () => {
     if (!projectId) {
         // 没有指定作品：交给 gui 自己的默认工程
         try {
-            window.Bilup.pageReady();
+            window.BugIDE.pageReady();
         } catch (e) { /* ignore */ }
         return;
     }
@@ -301,13 +301,13 @@ const boot = async () => {
         }, 15000);
 
         // 返回键 / 切后台时，宿主会让页面把最后一个快照刷下去
-        if (window.Bilup) {
-            window.Bilup.onFlush = () => {
+        if (window.BugIDE) {
+            window.BugIDE.onFlush = () => {
                 try {
                     if (!vm) return false;
                     const snapshot = JSON.stringify(vm.toJSON());
                     dirty = false;
-                    return window.Bilup.save(snapshot);
+                    return window.BugIDE.save(snapshot);
                 } catch (e) {
                     return false;
                 }
@@ -315,13 +315,13 @@ const boot = async () => {
         }
 
         log('project_loaded', `${projectId} level=${level}`);
-        window.Bilup.pageReady();
+        window.BugIDE.pageReady();
     } catch (e) {
         log('project_load_failed', `${projectId}: ${e && e.message ? e.message : e}`);
         // 仍然报告 pageReady：页面本身是活的，不该让看门狗把这次失败
         // 误判成"主线程卡死"然后再重载一遍
         try {
-            window.Bilup.pageReady();
+            window.BugIDE.pageReady();
         } catch (e2) { /* ignore */ }
     }
 };

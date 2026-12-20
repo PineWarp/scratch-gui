@@ -142,7 +142,7 @@ const determineAssetHost = (projectUrl, projectId) => {
                 return SCRATCH_ASSET_HOST;
             }
             
-            // Bilup sources
+            // BugIDE sources
             if (hostname === 'bilup.org' || 
                 hostname.endsWith('.bilup.org')) {
                 return BILUP_ASSET_HOST;
@@ -154,7 +154,7 @@ const determineAssetHost = (projectUrl, projectId) => {
                 return SCRATCH_ASSET_HOST;
             }
             
-            // For other URLs, use default Bilup CDN (may not work for all)
+            // For other URLs, use default BugIDE CDN (may not work for all)
             return BILUP_ASSET_HOST;
         } catch (e) {
             // Invalid URL, use default
@@ -170,7 +170,7 @@ const determineAssetHost = (projectUrl, projectId) => {
         }
     }
     
-    // Default to Bilup CDN
+    // Default to BugIDE CDN
     return BILUP_ASSET_HOST;
 };
 

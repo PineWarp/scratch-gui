@@ -45,7 +45,7 @@ const LABELS = {
     'settings': {id: 'mw.menuBar.settings', defaultMessage: 'Settings'},
     'about': {id: 'mw.menuBar.about', defaultMessage: 'About'},
     'project-title': {id: 'mw.menuBar.projectTitle', defaultMessage: 'Project Title'},
-    'rotur-account': {id: 'mw.menuBar.roturAccount', defaultMessage: 'Bilup Accounts Profile'},
+    'rotur-account': {id: 'mw.menuBar.roturAccount', defaultMessage: 'BugIDE Accounts Profile'},
     'collab-presence': {id: 'mw.menuBar.collabPresence', defaultMessage: 'Collaboration Presence'}
 };
 

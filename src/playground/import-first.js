@@ -2,7 +2,7 @@ import './public-path';
 import '../lib/utils/tw-polyfill';
 import '../lib/normalize.css';
 
-// Block all network access to the Bilup Accounts / Bilup API hosts.
+// Block all network access to the BugIDE Accounts / BugIDE API hosts.
 // Any request (fetch) to these hosts is rejected as a network failure so the
 // calling code takes its offline fallback path.
 const BLOCKED_HOST_SUFFIXES = [

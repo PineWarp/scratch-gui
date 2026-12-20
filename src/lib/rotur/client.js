@@ -1,10 +1,10 @@
-// Bilup Accounts integration is disabled: no rotur-sdk dependency.
+// BugIDE Accounts integration is disabled: no rotur-sdk dependency.
 // All methods are stubbed to the "not logged in" path so downstream UI
 // automatically degrades (no sessions, no notifications, no credits).
 
-const ACTIVITY_ID = 'Bilup';
+const ACTIVITY_ID = 'BugIDE';
 const APP_URL = 'https://com.bilup.org/';
-const APP_IMAGE = 'https://raw.githubusercontent.com/Bilup/desktop/master/art/icon.png';
+const APP_IMAGE = 'https://raw.githubusercontent.com/BugIDE/desktop/master/art/icon.png';
 
 const createStubClient = () => ({
     loggedIn: false,
@@ -48,7 +48,7 @@ const buildAuthUrl = (returnTo = (typeof window === 'undefined' ? '' : window.lo
     return `https://accounts.bilup.org/auth?${params.toString()}`;
 };
 
-/** Open the Bilup Accounts login flow (disabled). */
+/** Open the BugIDE Accounts login flow (disabled). */
 const login = async () => {
     const error = new Error('登录已禁用');
     error.needsReauth = true;
@@ -68,7 +68,7 @@ const subscribeNotifications = () => () => {};
 const subscribeNotificationRemovals = () => () => {};
 
 /**
- * Publish Bilup editing presence (disabled).
+ * Publish BugIDE editing presence (disabled).
  */
 const syncActivity = async () => {};
 

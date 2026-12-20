@@ -52,7 +52,7 @@ const RoturConsentModal = ({type, data, onAllow, onDeny, onShareThis, onShareAll
                 }
             >
                 <p className={styles.lead}>
-                    {t('mw.roturConsent.shareBody', '"{name}" wants to show it on your Bilup Accounts profile', {
+                    {t('mw.roturConsent.shareBody', '"{name}" wants to show it on your BugIDE Accounts profile', {
                         name: data.name || t('mw.roturConsent.thisProject', 'This project')
                     })}
                     {data.username ? ` (@${data.username}).` : t('mw.roturConsent.period', '.')}
@@ -67,8 +67,8 @@ const RoturConsentModal = ({type, data, onAllow, onDeny, onShareThis, onShareAll
             title={type === 'confirm' ?
                 (payment ?
                     t('mw.roturConsent.paymentTitle', 'Confirm payment') :
-                    t('mw.roturConsent.confirmTitle', 'Confirm Bilup Accounts action')) :
-                t('mw.roturConsent.connectTitle', 'Connect to Bilup Accounts')}
+                    t('mw.roturConsent.confirmTitle', 'Confirm BugIDE Accounts action')) :
+                t('mw.roturConsent.connectTitle', 'Connect to BugIDE Accounts')}
             onDismiss={onDeny}
             actions={
                 <React.Fragment>
@@ -110,7 +110,7 @@ const RoturConsentModal = ({type, data, onAllow, onDeny, onShareThis, onShareAll
             ) : (
                 <React.Fragment>
                     <p className={styles.lead}>
-                        {t('mw.roturConsent.connectBody', '"{name}" wants to use your Bilup Accounts account', {
+                        {t('mw.roturConsent.connectBody', '"{name}" wants to use your BugIDE Accounts account', {
                             name: data.name || t('mw.roturConsent.thisProject', 'This project')
                         })}
                         {data.username ? ` (@${data.username})` : ''}
@@ -130,7 +130,7 @@ const RoturConsentModal = ({type, data, onAllow, onDeny, onShareThis, onShareAll
                         </div>
                     ))}
                     {(data.scopes || []).length === 0 ? (
-                        <p className={styles.lead}>{t('mw.roturConsent.noScopes', 'This only reads your public Bilup Accounts info.')}</p>
+                        <p className={styles.lead}>{t('mw.roturConsent.noScopes', 'This only reads your public BugIDE Accounts info.')}</p>
                     ) : null}
                 </React.Fragment>
             )}

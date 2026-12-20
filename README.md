@@ -1,14 +1,40 @@
-scratch-gui modified for use in [Bilup](https://www.bilup.org/)
+# BugIDE 🍍
 
-## Setup
+BugIDE 是一个基于 [Bilup/scratch-gui](https://github.com/Bilup/scratch-gui) 深度二开的
+创作工作台：保留 Scratch 3.0 积木编程的全部能力，同时换上自己的名字、图标与默认体验。
 
-See https://docs.bilup.org/contributing/building-running to setup the complete Bilup environment.
+## 是什么
 
-If you just want to play with the GUI then it's the same process as upstream scratch-gui.
+- 面向创作者的 Scratch 增强编辑器（积木编程 + 舞台 + 角色）；
+- 默认中文界面、菠萝图标，精选插件集默认启用（中键 spotlight、一句话添加积木、角色多选批量操作等）；
+- 完整的本地开发/构建链路，参考上游 scratch-gui 的工程结构。
 
-## License
+## 快速开始
 
-Bilup's modifications to Scratch are licensed under the GNU General Public License v3.0. See LICENSE or https://www.gnu.org/licenses/ for details.
+```bash
+pnpm install
+pnpm start          # 开发服务器（默认 http://localhost:8601）
+pnpm run build      # 生产构建
+```
+
+## 结构速览
+
+| 目录 | 内容 |
+| --- | --- |
+| `src/components/` | React 界面组件（积木区、舞台、角色列表、设置窗口……） |
+| `src/addons/` | 插件系统：每个插件一个目录 + manifest，`addons/generated` 为构建注册表 |
+| `src/lib/` | 与界面无关的核心逻辑（VM 桥接、i18n、积木预览渲染……） |
+| `src/reducers/` | Redux 状态分片 |
+| `static/` | 静态资源：图标、manifest、积木媒体 |
+
+品牌常量集中在 `src/lib/constants/brand.js`（`APP_NAME` 等），页面标题与 manifest 由
+`webpack.config.js` 读取该文件生成。
+
+## 致谢与许可
+
+- 基于 Bilup/scratch-gui（由 Scratch Foundation 的 scratch-gui 修改而来）二次开发；
+- Scratch 商标声明见 `TRADEMARK`：Scratch 名称、logo 与角色形象归 MIT 所有，本项目按其许可使用；
+- Bilup 的修改采用 GPL-3.0，上游许可文本保留在下方。
 
 The following is the original license for scratch-gui, which we are required to retain. This is NOT the license of this project.
 
@@ -296,3 +322,5 @@ Here's what will happen in the project state machine:
 ## Donate
 We provide [Scratch](https://scratch.mit.edu) free of charge, and want to keep it that way! Please consider making a [donation](https://www.scratchfoundation.org/donate) to support our continued engineering, design, community, and resource development efforts. Donations of any size are appreciated. Thank you!
 -->
+
+> AI生成

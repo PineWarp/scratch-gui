@@ -33,16 +33,16 @@ import {setAppElement} from 'react-modal';
         };
         if (event.error) {
             // eslint-disable-next-line no-console
-            console.error('[Bilup] Unhandled error', event.error, location);
+            console.error('[BugIDE] Unhandled error', event.error, location);
         } else {
             // eslint-disable-next-line no-console
-            console.error('[Bilup] Unhandled error', location);
+            console.error('[BugIDE] Unhandled error', location);
         }
     });
 
     window.addEventListener('unhandledrejection', event => {
         // eslint-disable-next-line no-console
-        console.error('[Bilup] Unhandled rejection', describeReason(event.reason));
+        console.error('[BugIDE] Unhandled rejection', describeReason(event.reason));
         // 阻止默认的 console 噪声，但保留事件本身
         event.preventDefault();
     });

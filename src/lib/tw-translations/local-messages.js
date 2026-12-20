@@ -1,7 +1,7 @@
 /**
  * 本地新增文案的翻译补丁。
  *
- * `generated-translations.json` 由 https://github.com/Bilup/scratch-l10n 生成，别手工改；
+ * `generated-translations.json` 由 https://github.com/BugIDE/scratch-l10n 生成，别手工改；
  * 这里放**只在这个仓库里存在**的 message id（新组件、新交互引入的文案）的中英文，
  * 在 `index.js` 里最后合并，优先级高于 l10n 包与 tw 补丁。
  *
@@ -131,7 +131,7 @@ const localMessages = {
         'mw.stylePreview.preview': 'Preview',
         'mw.stylePreview.window': 'Window',
         'tw.settingsModal.storeThemeInProjectHelp':
-            'If enabled, the current Bilup theme will also be saved with the project settings.',
+            'If enabled, the current BugIDE theme will also be saved with the project settings.',
         'tw.settingsModal.unsafeOptimisations': 'Unsafe Optimisations',
         'tw.settingsModal.unsafeOptimisationsHelp':
             'Enables optimisations that may break some projects. Use with caution!',
@@ -618,7 +618,7 @@ const localMessages = {
         'mw.stylePreview.code': '代码',
         'mw.stylePreview.preview': '预览',
         'mw.stylePreview.window': '窗口',
-        'tw.settingsModal.storeThemeInProjectHelp': '启用后，当前 Bilup 主题也会随作品设置一起保存。',
+        'tw.settingsModal.storeThemeInProjectHelp': '启用后，当前 BugIDE 主题也会随作品设置一起保存。',
         'tw.settingsModal.unsafeOptimisations': '不安全优化',
         'tw.settingsModal.unsafeOptimisationsHelp': '启用可能使部分作品出错的优化，请谨慎使用！',
 
