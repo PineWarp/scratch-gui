@@ -8,17 +8,17 @@ const BugIDELogo = ({className, alt}) => (
         style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '0.3rem',
+            gap: '0.35rem',
             lineHeight: 1,
-            height: '28px'
+            height: '32px'
         }}
     >
         <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 512 512"
-            width="22"
-            height="22"
+            width="28"
+            height="28"
             style={{flex: '0 0 auto'}}
         >
             <defs>
@@ -56,15 +56,13 @@ const BugIDELogo = ({className, alt}) => (
         </svg>
         <span
             style={{
-                fontSize: '0.85rem',
-                fontWeight: 400,
+                fontSize: '1.1rem',
+                fontWeight: 700,
                 whiteSpace: 'nowrap',
-                letterSpacing: '0.02em',
-                backgroundImage: 'linear-gradient(135deg, #f7c948 0%, #e8a020 40%, #5cb84a 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                color: 'transparent'
+                letterSpacing: '0.04em',
+                color: '#ffffff',
+                textShadow: '0 1px 3px rgba(0,0,0,0.3)',
+                fontStyle: 'italic'
             }}
         >BugIDE</span>
     </span>
