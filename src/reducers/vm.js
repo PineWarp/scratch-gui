@@ -40,6 +40,13 @@ installProjectMetadata(defaultVM);
 // whole project every time. Wraps the VM's save methods, so every save path
 // benefits without knowing about it.
 installSb3SaveCache(defaultVM);
+
+// BugIDE: Gandi 3 光照 + 粒子扩展注册为内置扩展
+const Gandi3Lighting = require('../extensions/gandi3_lighting');
+const Gandi3Particles = require('../extensions/gandi3_particles');
+defaultVM.extensionManager.addBuiltinExtension('gandi3Lighting', Gandi3Lighting);
+defaultVM.extensionManager.addBuiltinExtension('gandi3Particles', Gandi3Particles);
+
 const initialState = defaultVM;
 
 const reducer = function (state, action) {

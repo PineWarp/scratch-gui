@@ -446,6 +446,48 @@ export default [
             />
         ),
         helpLink: 'https://scratch.mit.edu/vernier'
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="光照"
+                description="Name of the Gandi 3 lighting extension"
+                id="tw.gandi3Lighting.name"
+            />
+        ),
+        extensionId: 'gandi3Lighting',
+        iconURL: twIcon,
+        description: (
+            <FormattedMessage
+                defaultMessage="点光、聚光、日月光，软阴影与法线贴图，横版和俯视都能用"
+                description="Description of the Gandi 3 lighting extension"
+                id="tw.gandi3Lighting.description"
+            />
+        ),
+        incompatibleWithScratch: true,
+        tags: ['bilup'],
+        featured: true
+    },
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="粒子"
+                description="Name of the Gandi 3 particles extension"
+                id="tw.gandi3Particles.name"
+            />
+        ),
+        extensionId: 'gandi3Particles',
+        iconURL: twIcon,
+        description: (
+            <FormattedMessage
+                defaultMessage="火、烟、雨雪、爆炸、弹幕：效果在粒子编辑器里做，挂在角色上或摆在场景里"
+                description="Description of the Gandi 3 particles extension"
+                id="tw.gandi3Particles.description"
+            />
+        ),
+        incompatibleWithScratch: true,
+        tags: ['bilup'],
+        featured: true
     }
 ];
 
