@@ -128,7 +128,7 @@ const base = {
                 }
                 const lib = target.startsWith('https:') ? https : http;
                 const proxyReq = lib.get(new URL(target), {
-                    headers: {'User-Agent': 'Mozilla/5.0 (compatible; BilupDevProxy/1.0)'}
+                    headers: {'User-Agent': 'Mozilla/5.0 (compatible; BugIDEDevProxy/1.0)'}
                 }, upstream => {
                     res.status(upstream.statusCode || 200);
                     const contentType = upstream.headers['content-type'];
@@ -530,7 +530,7 @@ module.exports = [
                 chunks: ['editor'],
                 template: 'src/playground/index.ejs',
                 filename: 'editor.html',
-                title: `${APP_NAME} - Elevate your creation`,
+                title: `${APP_NAME} - Where bugs can't hide`,
                 isEditor: true,
                 ...htmlWebpackPluginCommon
             }),
@@ -544,7 +544,7 @@ module.exports = [
                 chunks: ['editor'],
                 template: 'src/playground/index.ejs',
                 filename: 'index.html',
-                title: `${APP_NAME} - Elevate your creation`,
+                title: `${APP_NAME} - Where bugs can't hide`,
                 isEditor: true,
                 ...htmlWebpackPluginCommon
             }),
@@ -552,14 +552,14 @@ module.exports = [
                 chunks: ['player'],
                 template: 'src/playground/index.ejs',
                 filename: 'player.html',
-                title: `${APP_NAME} - Elevate your creation`,
+                title: `${APP_NAME} - Where bugs can't hide`,
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({
                 chunks: ['fullscreen'],
                 template: 'src/playground/index.ejs',
                 filename: 'fullscreen.html',
-                title: `${APP_NAME} - Elevate your creation`,
+                title: `${APP_NAME} - Where bugs can't hide`,
                 ...htmlWebpackPluginCommon
             }),
             new HtmlWebpackPlugin({

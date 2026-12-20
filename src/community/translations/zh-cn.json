@@ -1,6 +1,6 @@
 {
     "zh-cn": {
-        "mw.community.footer.tagline": "让创作锦上添花。",
+        "mw.community.footer.tagline": "让Bug，无处遁形",
         "mw.community.footer.editor": "编辑器",
         "mw.community.footer.community": "社区",
         "mw.community.footer.leaderboard": "排行榜",
@@ -9,7 +9,7 @@
         "mw.community.footer.more": "更多",
         "mw.community.footer.credits": "鸣谢",
         "mw.community.footer.legal": "BugIDE 是 TurboWarp 和 Scratch 的修改版。与 Scratch 或 Scratch 基金会无关。",
-        "mw.community.home.heroTitle": "让创作锦上添花。",
+        "mw.community.home.heroTitle": "让Bug，无处遁形",
         "mw.community.home.heroDescription": "BugIDE 编辑器上的可视化编程社区，每个作品背后都有版本控制、分叉和拉取请求。",
         "mw.community.home.startCreating": "开始创作",
         "mw.community.home.exploreProjects": "浏览作品",

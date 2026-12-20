@@ -18,7 +18,7 @@ const Footer = () => (
                 <div>
                     <p className={styles.tagline}>
                         <FormattedMessage
-                            defaultMessage="Elevate your creation."
+                            defaultMessage="Where bugs can't hide."
                             description="Footer tagline"
                             id="mw.community.footer.tagline"
                         />

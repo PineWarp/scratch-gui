@@ -1,6 +1,6 @@
 const SITE_NAME = 'BugIDE';
 const DEFAULT_DESCRIPTION =
-    'BugIDE is a powerful Scratch mod. Create, share, and explore projects on the BugIDE community.';
+    'BugIDE - where bugs can\'t hide. Create, share, and explore projects on the BugIDE community.';
 
 const setMeta = (attr, key, content) => {
     let el = document.head.querySelector(`meta[${attr}="${key}"]`);

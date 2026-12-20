@@ -426,7 +426,7 @@ const Home = () => {
                 <div className={styles.heroText}>
                     <h1>
                         <FormattedMessage
-                            defaultMessage="Elevate your creation."
+                            defaultMessage="Where bugs can't hide."
                             id="mw.community.home.heroTitle"
                         />
                     </h1>
