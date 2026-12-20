@@ -63,13 +63,13 @@ class Gandi3LightingExtension {
     getInfo () {
         return {
             id: EXTENSION_ID,
-            name: formatMessage({message: EXTENSION_NAME, locale: runtime => runtime.locale}),
+            name: EXTENSION_NAME,
             ...COLOR,
             blocks: [
                 {
                     opcode: 'setStyle',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把画面变成 [STYLE]', locale: runtime => runtime.locale}),
+                    text: '把画面变成 [STYLE]',
                     arguments: {
                         STYLE: {
                             type: ArgumentType.STRING,
@@ -81,7 +81,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'switchLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '让 [NAME] [ONOFF]', locale: runtime => runtime.locale}),
+                    text: '让 [NAME] [ONOFF]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         ONOFF: {type: ArgumentType.BOOLEAN, menu: 'switches', defaultValue: true}
@@ -90,7 +90,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的 [PROP] 设为 [VALUE]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的 [PROP] 设为 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         PROP: {type: ArgumentType.STRING, menu: 'lightProps', defaultValue: 'intensity'},
@@ -100,13 +100,13 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'flashLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '让 [NAME] 闪一下', locale: runtime => runtime.locale}),
+                    text: '让 [NAME] 闪一下',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'lights'}}
                 },
                 {
                     opcode: 'flashAt',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '在 x [X] y [Y] 闪一下', locale: runtime => runtime.locale}),
+                    text: '在 x [X] y [Y] 闪一下',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0}
@@ -115,7 +115,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'flashScreen',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '画面闪一下', locale: runtime => runtime.locale}),
+                    text: '画面闪一下',
                     arguments: {
                         COLOR: {type: ArgumentType.COLOR, defaultValue: 0xFFFFFF}
                     }
@@ -123,14 +123,14 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'brightness',
                     blockType: BlockType.REPORTER,
-                    text: formatMessage({message: '我这里的亮度', locale: runtime => runtime.locale}),
+                    text: '我这里的亮度',
                     disableMonitor: true,
                     arguments: {}
                 },
                 {
                     opcode: 'placeLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '在 x [X] y [Y] 放一盏 [PRESET] 叫 [NAME]', locale: runtime => runtime.locale}),
+                    text: '在 x [X] y [Y] 放一盏 [PRESET] 叫 [NAME]',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -141,7 +141,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'moveLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把灯 [NAME] 移到 x [X] y [Y]', locale: runtime => runtime.locale}),
+                    text: '把灯 [NAME] 移到 x [X] y [Y]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -151,13 +151,13 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'removeLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '删除灯 [NAME]', locale: runtime => runtime.locale}),
+                    text: '删除灯 [NAME]',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'lights'}}
                 },
                 {
                     opcode: 'changeLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的 [PROP] 增加 [VALUE]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的 [PROP] 增加 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         PROP: {type: ArgumentType.STRING, menu: 'lightProps', defaultValue: 'intensity'},
@@ -167,7 +167,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLightColor',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的颜色设为 [COLOR]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的颜色设为 [COLOR]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         COLOR: {type: ArgumentType.COLOR, defaultValue: 0xFF5A4D}
@@ -176,7 +176,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLightFlicker',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的闪烁设为 [FLICKER]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的闪烁设为 [FLICKER]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         FLICKER: {type: ArgumentType.NUMBER, menu: 'flickers', defaultValue: 0}
@@ -185,13 +185,13 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'isLightOn',
                     blockType: BlockType.BOOLEAN,
-                    text: formatMessage({message: '[NAME] 亮着？', locale: runtime => runtime.locale}),
+                    text: '[NAME] 亮着？',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'lights'}}
                 },
                 {
                     opcode: 'resetLight',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 恢复原样', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 恢复原样',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'lights'}}
                 }
             ],

@@ -52,13 +52,13 @@ class Gandi3ParticlesExtension {
     getInfo () {
         return {
             id: EXTENSION_ID,
-            name: formatMessage({message: EXTENSION_NAME, locale: runtime => runtime.locale}),
+            name: EXTENSION_NAME,
             ...COLOR,
             blocks: [
                 {
                     opcode: 'play',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '在 [AT] 播放 [EFFECT]', locale: runtime => runtime.locale}),
+                    text: '在 [AT] 播放 [EFFECT]',
                     arguments: {
                         AT: {type: ArgumentType.STRING, menu: 'places', defaultValue: 'myself'},
                         EFFECT: {type: ArgumentType.STRING, menu: 'effects', defaultValue: 'explosion'}
@@ -67,7 +67,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'playAt',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '在 x [X] y [Y] 播放 [EFFECT]', locale: runtime => runtime.locale}),
+                    text: '在 x [X] y [Y] 播放 [EFFECT]',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -77,7 +77,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'controlEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '让 [NAME] [ACTION]', locale: runtime => runtime.locale}),
+                    text: '让 [NAME] [ACTION]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         ACTION: {type: ArgumentType.STRING, menu: 'actions', defaultValue: 'start'}
@@ -86,7 +86,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'burstEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '让 [NAME] 喷出 [COUNT] 颗', locale: runtime => runtime.locale}),
+                    text: '让 [NAME] 喷出 [COUNT] 颗',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         COUNT: {type: ArgumentType.NUMBER, defaultValue: 20}
@@ -95,7 +95,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'setEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的 [PROP] 设为 [VALUE]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的 [PROP] 设为 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         PROP: {type: ArgumentType.STRING, menu: 'props', defaultValue: 'count'},
@@ -105,7 +105,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'changeEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 的 [PROP] 增加 [VALUE]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 的 [PROP] 增加 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         PROP: {type: ArgumentType.STRING, menu: 'props', defaultValue: 'count'},
@@ -115,13 +115,13 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'isTouching',
                     blockType: BlockType.BOOLEAN,
-                    text: formatMessage({message: '碰到 [EFFECT] 的粒子？', locale: runtime => runtime.locale}),
+                    text: '碰到 [EFFECT] 的粒子？',
                     arguments: {EFFECT: {type: ArgumentType.STRING, menu: 'effects', defaultValue: 'fire'}}
                 },
                 {
                     opcode: 'setEmitterEffect',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 换成 [EFFECT]', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 换成 [EFFECT]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         EFFECT: {type: ArgumentType.STRING, menu: 'effects', defaultValue: 'fire'}
@@ -130,13 +130,13 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'resetEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把 [NAME] 恢复原样', locale: runtime => runtime.locale}),
+                    text: '把 [NAME] 恢复原样',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'emitters'}}
                 },
                 {
                     opcode: 'placeEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '在 x [X] y [Y] 放一个 [EFFECT] 叫 [NAME]', locale: runtime => runtime.locale}),
+                    text: '在 x [X] y [Y] 放一个 [EFFECT] 叫 [NAME]',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -147,7 +147,7 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'moveEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把发射器 [NAME] 移到 x [X] y [Y]', locale: runtime => runtime.locale}),
+                    text: '把发射器 [NAME] 移到 x [X] y [Y]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'emitters'},
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -157,19 +157,19 @@ class Gandi3ParticlesExtension {
                 {
                     opcode: 'removeEmitter',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '删除发射器 [NAME]', locale: runtime => runtime.locale}),
+                    text: '删除发射器 [NAME]',
                     arguments: {NAME: {type: ArgumentType.STRING, menu: 'emitters'}}
                 },
                 {
                     opcode: 'clearAll',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '清空所有粒子', locale: runtime => runtime.locale}),
+                    text: '清空所有粒子',
                     arguments: {}
                 },
                 {
                     opcode: 'setTimeScale',
                     blockType: BlockType.COMMAND,
-                    text: formatMessage({message: '把粒子的时间倍率设为 [VALUE]', locale: runtime => runtime.locale}),
+                    text: '把粒子的时间倍率设为 [VALUE]',
                     arguments: {VALUE: {type: ArgumentType.NUMBER, defaultValue: 1}}
                 }
             ],
