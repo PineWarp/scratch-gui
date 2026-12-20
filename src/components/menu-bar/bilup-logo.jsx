@@ -16,9 +16,7 @@ const BugIDELogo = ({className, alt}) => (
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 512 512"
-            width="28"
-            height="28"
-            style={{flex: '0 0 auto'}}
+            style={{width: '28px', height: '28px', flex: '0 0 auto', display: 'block'}}
         >
             <defs>
                 <linearGradient id="bugideBody" x1="0" y1="0" x2="0" y2="1">
@@ -61,7 +59,8 @@ const BugIDELogo = ({className, alt}) => (
                 letterSpacing: '0.04em',
                 color: '#ffffff',
                 textShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                fontStyle: 'italic'
+                fontStyle: 'italic',
+                lineHeight: '28px'
             }}
         >BugIDE</span>
     </span>
