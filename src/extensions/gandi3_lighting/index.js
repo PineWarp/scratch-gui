@@ -198,9 +198,9 @@ class Gandi3LightingExtension {
                 }
             ],
             menus: {
-                styles: {acceptReporters: true, items: SCENE_STYLES.map(s => ({text: s.label, value: s.id}))},
+                styles: {acceptReporters: true, items: SCENE_STYLES},
                 lights: {acceptReporters: true, items: 'lightMenu'},
-                presets: {acceptReporters: true, items: LIGHT_PRESETS.map(p => ({text: p.label, value: p.id}))},
+                presets: {acceptReporters: true, items: LIGHT_PRESETS},
                 switches: {items: SWITCHES},
                 lightProps: {items: LIGHT_PROPS},
                 flickers: {items: FLICKERS}
