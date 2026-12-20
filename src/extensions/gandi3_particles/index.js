@@ -54,8 +54,8 @@ class Gandi3ParticlesExtension {
             id: EXTENSION_ID,
             name: EXTENSION_NAME,
             ...COLOR,
-            blockIconURI: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2215%22 fill=%22%23e85d04%22/%3E%3C/svg%3E',
-            menuIconURI: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Ccircle cx=%2220%22 cy=%2220%22 r=%2215%22 fill=%22%23e85d04%22/%3E%3C/svg%3E',
+            blockIconURI: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMTUiIGZpbGw9IiNlODVkMDQiLz48L3N2Zz4=',
+            menuIconURI: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMTUiIGZpbGw9IiNlODVkMDQiLz48L3N2Zz4=',
             blocks: [
                 {
                     opcode: 'play',

@@ -1,4 +1,4 @@
-import {updateRestore} from "../../../reducers/restore-deletion";
+import {setRestore} from "../../../reducers/restore-deletion";
 
 export default async function ({addon, console}) {
     const {tab, msg} = addon;
@@ -142,7 +142,7 @@ export default async function ({addon, console}) {
                     if (typeof restore === 'function') restores.push(restore);
                 }
                 if (restores.length) {
-                    tab.redux.dispatch(updateRestore({
+                    tab.redux.dispatch(setRestore({
                         restoreFun: () => Promise.all(restores.map(f => f())),
                         deletedItem: 'Sprite'
                     }));
