@@ -1,6 +1,6 @@
 // Rendering and block preview utilities
 
-import {renderPreviewBlock} from '../block-preview/previewRenderer.js';
+import {renderPreviewBlock, renderXmlPreview} from '../block-preview/previewRenderer.js';
 import {
     createSpritePreviewItem,
     createCostumePreviewItem,
@@ -59,6 +59,11 @@ const renderMenuItem = (result, svgBlock, previewWidth, previewScale, Blockly, v
             foreignObject.appendChild(item);
             svgBlock.appendChild(foreignObject);
             renderedBlock = {width: previewWidth / previewScale, height: height};
+        }
+    } else if (result.isQuickAdd && result.quickAddXml) {
+        renderedBlock = renderXmlPreview(result.quickAddXml, svgBlock, Blockly);
+        if (renderedBlock) {
+            height = renderedBlock.rowHeight;
         }
     } else if (result.block) {
         renderedBlock = renderPreviewBlock(result.block, svgBlock, Blockly);

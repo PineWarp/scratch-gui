@@ -699,10 +699,50 @@ const renderBlockTypePreview = (blockType, fields, container, Blockly) => {
     return rendered;
 };
 
+/**
+ * Renders a block (or a chain of blocks) from a ScratchBlocks XML element into `container`.
+ * The temporary block is built in the main workspace, cloned, measured and disposed again,
+ * exactly like the other preview helpers so it looks identical to a palette preview.
+ * @param {Element} xmlElement A `<block>` element (may carry nested `<next>` / `<statement>`).
+ * @param {SVGElement} container The SVG element to render into.
+ * @param {*} Blockly The Blockly instance.
+ * @returns {object|null} The rendered block, or null when it could not be rendered.
+ */
+const renderXmlPreview = (xmlElement, container, Blockly) => {
+    if (!Blockly || !xmlElement || !container || typeof container.appendChild !== 'function') {
+        return null;
+    }
+    const workspace = Blockly.getMainWorkspace && Blockly.getMainWorkspace();
+    if (!workspace) return null;
+
+    refreshPreviewTheme(Blockly);
+
+    let block = null;
+    let draft = null;
+    Blockly.Events.disable();
+    try {
+        block = Blockly.Xml.domToBlock(xmlElement, workspace);
+        if (!block) return null;
+        if (typeof block.initSvg === 'function' && !block.getSvgRoot()) block.initSvg();
+        if (typeof block.render === 'function') block.render();
+        const parts = typeof block.getDescendants === 'function' ? block.getDescendants(false) : [block];
+        draft = startPreviewClone(parts, container);
+    } catch (error) {
+        if (draft) container.removeChild(draft.holder);
+        return null;
+    } finally {
+        if (block && block.workspace) block.dispose(false, false);
+        Blockly.Events.enable();
+    }
+
+    return finishPreview(draft, container);
+};
+
 export {
     renderPreviewBlock,
     renderWorkspaceBlockPreview,
     renderBlockTypePreview,
+    renderXmlPreview,
     beginPreviewBatch,
     clearPreviewCache,
     BLOCK_ROW_INSET
