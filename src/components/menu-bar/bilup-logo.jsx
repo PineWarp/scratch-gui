@@ -5,14 +5,20 @@ const BugIDELogo = ({className, alt}) => (
         className={className}
         role="img"
         aria-label={alt}
-        style={{display: 'inline-flex', alignItems: 'center', gap: '0.5rem', lineHeight: 1}}
+        style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.35rem',
+            lineHeight: 1,
+            height: '28px'
+        }}
     >
         <svg
             version="1.1"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 512 512"
-            width="30"
-            height="30"
+            width="22"
+            height="22"
             style={{flex: '0 0 auto'}}
         >
             <defs>
@@ -48,7 +54,7 @@ const BugIDELogo = ({className, alt}) => (
                 <path d="M256 208 C292 160 326 138 366 140 C334 162 316 182 308 204 C284 192 266 198 256 208 Z"/>
             </g>
         </svg>
-        <span style={{fontSize: '1.5rem', fontWeight: 700, whiteSpace: 'nowrap', letterSpacing: '0.01em'}}>BugIDE</span>
+        <span style={{fontSize: '1.05rem', fontWeight: 400, whiteSpace: 'nowrap', letterSpacing: '0.03em'}}>BugIDE</span>
     </span>
 );
 
