@@ -69,7 +69,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setStyle',
                     blockType: BlockType.COMMAND,
-                    text: '把画面变成 [STYLE]',
+                    text: '把画面变成\n[STYLE]',
                     arguments: {
                         STYLE: {
                             type: ArgumentType.STRING,
@@ -81,7 +81,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'switchLight',
                     blockType: BlockType.COMMAND,
-                    text: '让 [NAME] [ONOFF]',
+                    text: '让 [NAME]\n[ONOFF]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         ONOFF: {type: ArgumentType.BOOLEAN, menu: 'switches', defaultValue: true}
@@ -90,7 +90,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLight',
                     blockType: BlockType.COMMAND,
-                    text: '把 [NAME] 的 [PROP] 设为 [VALUE]',
+                    text: '把 [NAME] 的 [PROP]\n设为 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         PROP: {type: ArgumentType.STRING, menu: 'lightProps', defaultValue: 'intensity'},
@@ -106,7 +106,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'flashAt',
                     blockType: BlockType.COMMAND,
-                    text: '在 x [X] y [Y] 闪一下',
+                    text: '在 x [X] y [Y]\n闪一下',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0}
@@ -130,7 +130,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'placeLight',
                     blockType: BlockType.COMMAND,
-                    text: '在 x [X] y [Y] 放一盏 [PRESET] 叫 [NAME]',
+                    text: '在 x [X] y [Y]\n放一盏 [PRESET] 叫 [NAME]',
                     arguments: {
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
                         Y: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -141,7 +141,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'moveLight',
                     blockType: BlockType.COMMAND,
-                    text: '把灯 [NAME] 移到 x [X] y [Y]',
+                    text: '把灯 [NAME] 移到\nx [X] y [Y]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         X: {type: ArgumentType.NUMBER, defaultValue: 0},
@@ -157,7 +157,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'changeLight',
                     blockType: BlockType.COMMAND,
-                    text: '把 [NAME] 的 [PROP] 增加 [VALUE]',
+                    text: '把 [NAME] 的 [PROP]\n增加 [VALUE]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         PROP: {type: ArgumentType.STRING, menu: 'lightProps', defaultValue: 'intensity'},
@@ -167,7 +167,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLightColor',
                     blockType: BlockType.COMMAND,
-                    text: '把 [NAME] 的颜色设为 [COLOR]',
+                    text: '把 [NAME] 的颜色\n设为 [COLOR]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         COLOR: {type: ArgumentType.COLOR, defaultValue: 0xFF5A4D}
@@ -176,7 +176,7 @@ class Gandi3LightingExtension {
                 {
                     opcode: 'setLightFlicker',
                     blockType: BlockType.COMMAND,
-                    text: '把 [NAME] 的闪烁设为 [FLICKER]',
+                    text: '把 [NAME] 的闪烁\n设为 [FLICKER]',
                     arguments: {
                         NAME: {type: ArgumentType.STRING, menu: 'lights'},
                         FLICKER: {type: ArgumentType.NUMBER, menu: 'flickers', defaultValue: 0}
