@@ -326,11 +326,47 @@ export const catalog = (ScratchBlocks, vm, workspace) => {
     try {
         const target = vm.editingTarget;
         const extensionXML = vm.runtime.getBlocksXML ? vm.runtime.getBlocksXML(target) : [];
-        xml = makeToolboxXML(false, target.isStage, target.id, extensionXML);
+        // 补全 makeToolboxXML 参数（和 blocks.jsx 一致），否则变量/列表积木字段为空
+        const targetCostumes = target.getCostumes ? target.getCostumes() : [];
+        const costumeName = targetCostumes.length > 0 ? targetCostumes[targetCostumes.length - 1].name : '';
+        const stage = vm.runtime.getTargetForStage ? vm.runtime.getTargetForStage() : null;
+        const stageCostumes = stage && stage.getCostumes ? stage.getCostumes() : [];
+        const backdropName = stageCostumes.length > 0 ? stageCostumes[stageCostumes.length - 1].name : '';
+        const targetSounds = target.getSounds ? target.getSounds() : [];
+        const soundName = targetSounds.length > 0 ? targetSounds[targetSounds.length - 1].name : '';
+        xml = makeToolboxXML(false, target.isStage, target.id, extensionXML,
+            costumeName, backdropName, soundName);
     } catch (e) {
         return cached && cached.list ? cached.list : [];
     }
-    const dynamic = procedureSources(workspace);
+    // Gandi 3 的 catalog 从三个来源凑齐积木栏里能看到的一切：
+    // 1. makeToolboxXML —— 标准积木 + 扩展
+    // 2. Blockly.DataCategory —— 变量和列表（现生成的，不在 XML 里）
+    // 3. Blockly.Procedures.flyoutCategory —— 自制积木
+    const dynamic = [];
+    if (workspace) {
+        try {
+            const dataEls = ScratchBlocks.DataCategory(workspace);
+            for (const el of dataEls) {
+                if (el && el.tagName === 'block') {
+                    dynamic.push({el, category: 'data', categoryKey: 'data', colour: '#FF8C1A'});
+                }
+            }
+        } catch (e) {
+            // 没有变量或积木库版本不同：跳过。
+        }
+        try {
+            const procEls = ScratchBlocks.Procedures.flyoutCategory(workspace);
+            for (const el of procEls) {
+                if (el && el.tagName === 'block') {
+                    dynamic.push({el, category: 'more', categoryKey: 'procedures', colour: '#FF6680'});
+                }
+            }
+        } catch (e) {
+            // 同上。
+        }
+    }
+    dynamic.push(...procedureSources(workspace));
 
     const key = xml + dynamic.map(s => s.el.outerHTML || '').join('');
     if (cached && cached.key === key) {
