@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BugIDE — 让Bug，无处遁形</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-1: #0f172a;
+    --bg-2: #1e293b;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --accent: #f7c948;
+    --accent-2: #5cb84a;
+    --card-bg: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+  }
+
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 50%, #0c1220 100%);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 背景装饰光斑 */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::before { width: 400px; height: 400px; background: rgba(247,201,72,0.08); top: -100px; right: -80px; }
+  body::after  { width: 500px; height: 500px; background: rgba(92,184,74,0.06); bottom: -150px; left: -100px; }
+
+  /* ===== 吸顶导航栏 ===== */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 2rem;
+    background: rgba(15,23,42,0.55);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-brand svg { width: 28px; height: 28px; }
+  .nav-links { display: flex; gap: 1.5rem; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ===== Hero 区 ===== */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 5rem 2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .hero-icon {
+    width: 80px;
+    height: 80px;
+    animation: heroFloat 3s ease-in-out infinite;
+  }
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, var(--accent) 0%, #fff 60%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-slogan {
+    font-size: 1.15rem;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== 卡片网格 ===== */
+  .features {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 2rem 5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1.8rem;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .card.show { opacity: 1; transform: translateY(0); }
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
+  .card p  { font-size: 0.9rem; line-height: 1.6; color: var(--text-dim); }
+
+  /* 页脚 */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 2rem; }
+    .features { grid-template-columns: 1fr; }
+    .nav-links { gap: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 吸顶导航 -->
+<nav class="nav">
+  <a class="nav-brand" href="#">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="nb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c948"/><stop offset="0.55" stop-color="#e8a020"/><stop offset="1" stop-color="#c97a10"/></linearGradient>
+        <linearGradient id="nl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb84a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient>
+      </defs>
+      <ellipse cx="256" cy="330" rx="150" ry="160" fill="url(#nb)"/>
+      <g stroke="#a35c0e" stroke-width="10" stroke-linecap="round" opacity="0.55" fill="none">
+        <path d="M120 240 L392 420"/><path d="M160 200 L352 460"/><path d="M200 170 L312 490"/>
+        <path d="M80 290 L272 490"/><path d="M112 220 L232 470"/><path d="M392 240 L120 420"/>
+        <path d="M352 200 L160 460"/><path d="M312 170 L200 490"/><path d="M272 290 L80 490"/>
+        <path d="M232 220 L112 470"/>
+      </g>
+      <ellipse cx="256" cy="330" rx="150" ry="160" fill="none" stroke="#8a4a08" stroke-width="12"/>
+      <g fill="url(#nl)" stroke="#1b5e20" stroke-width="6">
+        <path d="M256 210 C236 150 214 120 176 108 C196 140 200 168 190 196 C224 178 244 186 256 210 Z"/>
+        <path d="M256 210 C276 148 300 118 342 110 C318 142 314 170 326 198 C292 180 270 188 256 210 Z"/>
+        <path d="M256 206 C250 140 252 96 256 60 C260 96 262 140 256 206 Z"/>
+        <path d="M256 208 C220 160 186 138 146 140 C178 162 196 182 204 204 C226 192 244 198 256 208 Z"/>
+        <path d="M256 208 C292 160 326 138 366 140 C334 162 316 182 308 204 C284 192 266 198 256 208 Z"/>
+      </g>
+    </svg>
+    BugIDE
+  </a>
+  <div class="nav-links">
+    <a href="#features">特色功能</a>
+    <a href="#start">开始使用</a>
+    <a href="editor?locale=zh-cn">进入编辑器</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <svg class="hero-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7c948"/><stop offset="0.55" stop-color="#e8a020"/><stop offset="1" stop-color="#c97a10"/></linearGradient>
+      <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb84a"/><stop offset="1" stop-color="#2e7d32"/></linearGradient>
+    </defs>
+    <ellipse cx="256" cy="330" rx="150" ry="160" fill="url(#hb)"/>
+    <g stroke="#a35c0e" stroke-width="10" stroke-linecap="round" opacity="0.55" fill="none">
+      <path d="M120 240 L392 420"/><path d="M160 200 L352 460"/><path d="M200 170 L312 490"/>
+      <path d="M80 290 L272 490"/><path d="M112 220 L232 470"/><path d="M392 240 L120 420"/>
+      <path d="M352 200 L160 460"/><path d="M312 170 L200 490"/><path d="M272 290 L80 490"/>
+      <path d="M232 220 L112 470"/>
+    </g>
+    <ellipse cx="256" cy="330" rx="150" ry="160" fill="none" stroke="#8a4a08" stroke-width="12"/>
+    <g fill="url(#hl)" stroke="#1b5e20" stroke-width="6">
+      <path d="M256 210 C236 150 214 120 176 108 C196 140 200 168 190 196 C224 178 244 186 256 210 Z"/>
+      <path d="M256 210 C276 148 300 118 342 110 C318 142 314 170 326 198 C292 180 270 188 256 210 Z"/>
+      <path d="M256 206 C250 140 252 96 256 60 C260 96 262 140 256 206 Z"/>
+      <path d="M256 208 C220 160 186 138 146 140 C178 162 196 182 204 204 C226 192 244 198 256 208 Z"/>
+      <path d="M256 208 C292 160 326 138 366 140 C334 162 316 182 308 204 C284 192 266 198 256 208 Z"/>
+    </g>
+  </svg>
+  <h1>BugIDE</h1>
+  <p class="hero-slogan">让Bug，无处遁形</p>
+</section>
+
+<!-- 特色功能卡片 -->
+<section class="features" id="features">
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f7c948" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    </div>
+    <h3>中键 Spotlight 全局搜索</h3>
+    <p>中键点击积木工作区空白处弹出 spotlight 面板，实时搜索积木、角色、造型、声音、变量，支持拼音首字母与全拼匹配，选中即插入。</p>
+  </div>
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5cb84a" stroke-width="2" stroke-linecap="round"><path d="M4 20L14 4"/><circle cx="4" cy="20" r="2" fill="#5cb84a"/><circle cx="9" cy="9" r="2" fill="#5cb84a"/><circle cx="19" cy="9" r="2" fill="#5cb84a"/></svg>
+    </div>
+    <h3>一句话添加积木</h3>
+    <p>输入整句如「说你好然后移动十步」自动拆解为积木链，支持中文数字、拼音、漏字容错，回车直接贴入工作区。</p>
+  </div>
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </div>
+    <h3>角色多选批量操作</h3>
+    <p>插件式多选模式：绿色勾选标记，批量删除（一次撤销全部恢复）、批量显示/隐藏、全选/清空，关闭插件即恢复原样。</p>
+  </div>
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f7c948" stroke-width="2" stroke-linecap="round"><path d="M13 2L3 14h7l-2 8 10-12h-7l2-8z"/></svg>
+    </div>
+    <h3>Warp 超时熔断</h3>
+    <p>编译线程 warp 模式可配置毫秒阈值（默认 2000ms），超时强制让出一次避免编辑器冻结，阈值 ≤0 零开销关闭。</p>
+  </div>
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#5cb84a" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+    </div>
+    <h3>插件生态</h3>
+    <p>完整的插件系统：每个插件独立目录 + manifest，支持 userstyle/userscript/settings，热重载、动态启停，社区已贡献 90+ 插件。</p>
+  </div>
+  <div class="card">
+    <div class="card-icon">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#e8a020" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/></svg>
+    </div>
+    <h3>编译器与性能优化</h3>
+    <p>内置 Scratch 编译器将积木编译为高性能 JS，支持自定义编译选项、帧率控制、补帧、高清画笔渲染等运行时调优。</p>
+  </div>
+</section>
+
+<!-- 开始使用 -->
+<section id="start" style="position:relative;z-index:1;text-align:center;padding:2rem 2rem 4rem;">
+  <a href="editor?locale=zh-cn" style="display:inline-block;padding:0.8rem 2.5rem;border-radius:10px;background:linear-gradient(135deg,#f7c948,#e8a020);color:#1a1a1a;font-weight:700;font-size:1.05rem;text-decoration:none;box-shadow:0 4px 20px rgba(247,201,72,0.3);">进入 BugIDE 编辑器 →</a>
+</section>
+
+<footer class="footer">
+  BugIDE — 基于 Bilup/scratch-gui 二开 · GPL-3.0 · Scratch 商标归 MIT 所有
+</footer>
+
+<script>
+  // 卡片渐显：IntersectionObserver 触发
+  const cards = document.querySelectorAll('.card');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(cards).indexOf(entry.target);
+        setTimeout(() => entry.target.classList.add('show'), idx * 120);
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  cards.forEach(c => io.observe(c));
+</script>
+</body>
+</html>
